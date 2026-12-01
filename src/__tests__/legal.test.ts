@@ -52,12 +52,16 @@ describe('документы: маршруты, заголовки и мета (
 	it('у каждого документа редакция, дата и якоря подзаголовков уникальны', () => {
 		LEGAL_LINKS.forEach(d => {
 			expect(d.version).toMatch(/^\d+\.\d+$/)
-			expect(formatLegalDate(d.effectiveDate)).toBe('22 октября 2026 г.')
+			expect(d.effectiveDate).toMatch(/^\d{4}-\d{2}-\d{2}$/)
 			const ids = d.blocks.flatMap(b => (b.type === 'h2' ? [b.id] : []))
 			expect(new Set(ids).size).toBe(ids.length)
 			expect(ids.length).toBeGreaterThanOrEqual(5)
 		})
 		expect(LEGAL_DOCS.privacy.toc).toBe(true)
+		// 1.1 от 09.11.2026 — переезд сервера на Рег.облако; cookie-страница не менялась, уведомление заново не показывается
+		expect(formatLegalDate(LEGAL_DOCS.privacy.effectiveDate)).toBe('9 ноября 2026 г.')
+		expect(formatLegalDate(LEGAL_DOCS.consent.effectiveDate)).toBe('9 ноября 2026 г.')
+		expect(formatLegalDate(LEGAL_DOCS.cookies.effectiveDate)).toBe('22 октября 2026 г.')
 	})
 })
 
@@ -110,8 +114,11 @@ describe('документы: факты оператора и отсутств�
 		expect(texts.privacy).toMatch(/в Telegram автоматически не пересылается/)
 	})
 
-	it('фактические обработчики: Beget (Россия) и Google Fonts раскрыты; Яндекс Метрика — с оговоркой «после подключения»', () => {
+	it('фактические обработчики: сервер — Рег.облако, почта — Beget (Россия), Google Fonts раскрыты; Яндекс Метрика — с оговоркой «после подключения»', () => {
+		expect(texts.privacy).toMatch(/Регистратор доменных имён РЕГ\.РУ/)
+		expect(texts.consent).toMatch(/Регистратор доменных имён РЕГ\.РУ/)
 		expect(texts.privacy).toMatch(/Бегет/)
+		expect(texts.consent).toMatch(/Бегет/)
 		expect(texts.privacy).toMatch(/Google Fonts/)
 		expect(texts.privacy).toMatch(/Яндекс Метрики .* до подключения эти данные не собираются/)
 		expect(texts.cookies).toMatch(/до подключения аналитические cookie не устанавливаются/)

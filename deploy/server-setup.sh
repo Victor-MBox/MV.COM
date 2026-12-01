@@ -140,16 +140,12 @@ visudo -cf /etc/sudoers.d/mvcom-deploy
 
 # --- nginx: только свой файл сайта ----------------------------------------------------------------------------------
 install -m 644 "$NGINX_CONF" "/etc/nginx/sites-available/$DOMAIN"
-# Сервером по умолчанию (голый IP, незнакомый Host) nginx делает первый блок по алфавиту файлов sites-enabled, если нигде
-# нет default_server. На этом сервере его нет, и «matsakov-victor.com» встал бы раньше «norandoms-*» — подключаем под именем
-# zz-<домен>, чтобы поведение по умолчанию не изменилось. Если default_server объявлен — обычное имя. (-R: файлы там симлинки)
-if grep -Rqs 'default_server' /etc/nginx/nginx.conf /etc/nginx/conf.d/ /etc/nginx/sites-enabled/; then
-    ENABLED_NAME=$DOMAIN
-    rm -f "/etc/nginx/sites-enabled/zz-$DOMAIN"
-else
-    ENABLED_NAME=zz-$DOMAIN
-    rm -f "/etc/nginx/sites-enabled/$DOMAIN"
-fi
+# Сервером по умолчанию (голый IP, незнакомый Host) nginx делает первый блок по алфавиту файлов sites-enabled для каждого
+# порта, где нет default_server. На Рег.облаке default_server объявлен только для :80 (norandoms-stub), для :443 его нет,
+# и «matsakov-victor.com» встал бы раньше «norandoms-*» — поэтому всегда имя zz-<домен>: оно последнее и поведение
+# по умолчанию не меняет ни на одном порту. Прежнее имя без префикса убираем
+ENABLED_NAME=zz-$DOMAIN
+rm -f "/etc/nginx/sites-enabled/$DOMAIN"
 ln -sfn "/etc/nginx/sites-available/$DOMAIN" "/etc/nginx/sites-enabled/$ENABLED_NAME"
 nginx -t
 systemctl reload nginx
@@ -167,7 +163,7 @@ cat <<MSG
 3. Push в main (или workflow «Deploy» вручную) — сайт и обработчик появятся по IP, DNS ещё не нужен.
    Проверка обработчика:  curl -s -H 'Host: $DOMAIN' http://127.0.0.1/api/contact/health   → {"ok":true,"telegram":true,"mail":true}
    Журнал:  journalctl -u $CONTACT_SERVICE -n 20   (после правки $CONTACT_ENV: sudo systemctl restart $CONTACT_SERVICE)
-4. В панели Beget направить A-записи $DOMAIN и www.$DOMAIN на IP этого сервера; дождаться 'dig +short $DOMAIN'.
+4. В DNS домена направить A-записи $DOMAIN и www.$DOMAIN на IP этого сервера; дождаться 'dig +short $DOMAIN'.
 5. Сертификат (автопродление уже настроено certbot для NoRandoms, новый домен просто добавится):
    sudo certbot --nginx -d $DOMAIN -d www.$DOMAIN --redirect -m <email> --agree-tos -n
 MSG

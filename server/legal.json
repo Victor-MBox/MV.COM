@@ -1,11 +1,11 @@
 {
   "consent": {
-    "version": "1.0",
-    "sha256": "1c8bd8908100e85fce86d94c9988105a46b7e6e598c75eda074bbc0aa4c0cd6b"
+    "version": "1.1",
+    "sha256": "bb912ac2a4885c8de598e5737961ed01595e4b057ad57b81fd38321f8eb30d3a"
   },
   "policy": {
-    "version": "1.0",
-    "sha256": "eea67dac2738ad121303e40298129378252d1878eb0c9a66fe7d9406573242a8"
+    "version": "1.1",
+    "sha256": "d4e36157327e375b2381fdc8e49146556aca03cb6b8f560a782eb28309415996"
   },
   "cookies": {
     "version": "1.0",

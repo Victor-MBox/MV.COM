@@ -1,9 +1,11 @@
 import norandomsCover from '../resources/norandoms/cover.webp'
 import rgsCover from '../resources/rgs/cover.webp'
+import abrCover from '../resources/abr/cover.webp'
 import { NORANDOMS_STORY } from './caseStory'
 import type { CaseStory } from './caseStory'
 import { NORANDOMS_VIDEO } from './caseVideoNorandoms'
 import { RGS_VIDEO } from './caseVideoRgs'
+import { ABR_VIDEO } from './caseVideoAbr'
 import type { CaseVideo } from './caseVideo'
 import type { StatRange } from '../components/stat/formatStat'
 import type { PreviewKitKey } from '../components/floatingPreview/kits'
@@ -18,8 +20,10 @@ type Unconfirmed = { hidden?: string }
 export type NorandomsMetricKey = 'pages' | 'indexed' | 'top10' | 'visitors' | 'signups'
 /** Ключи показателей «ЖК Несчастье»: счётчики финала видео-рассказа (data/caseVideoRgs.ts) */
 export type RgsMetricKey = 'states' | 'games' | 'minutes'
+/** Ключи показателей «АБР Право»: счётчики финала видео-рассказа (data/caseVideoAbr.ts) */
+export type AbrMetricKey = 'queries' | 'pagespeed' | 'promo'
 /** По ключу счётчики видео-рассказа берут значения из `metrics` проекта: сами числа хранятся только там */
-export type MetricKey = NorandomsMetricKey | RgsMetricKey
+export type MetricKey = NorandomsMetricKey | RgsMetricKey | AbrMetricKey
 
 export type ProjectMetric = Unconfirmed & {
 	/** Ключ для ссылок из сюжета кейса: значение хранится только здесь */
@@ -281,6 +285,68 @@ export const PROJECTS: Project[] = [
 			{ key: 'minutes', label: 'минут на всё прохождение', value: 5, prefix: '≈' },
 		],
 		video: RGS_VIDEO,
+	},
+	// Третий кейс (01.12.2026): лендинг юридического центра «АБР Право» под ключ — сайт, промо-ролик, реклама в Директе.
+	// Материалы — ~/Desktop/Работа/АБР Право (только чтение): site/ — лендинг, promo/ — ролик на Remotion, реклама/ —
+	// семантика и объявления Директа, portfolio-scroll/ — видео-рассказ. Числа 100+ и 95+ — со слов владельца 01.12.2026;
+	// топ-3 — позиции рекламных объявлений в Директе, не органика (уточнение владельца 01.12.2026)
+	{
+		slug: 'abr-pravo',
+		title: 'АБР Право',
+		tagline: 'Лендинг юридического центра в Омске под ключ: дизайн, разработка, промо-ролик и реклама в Яндекс Директе.',
+		kind: 'Лендинг и реклама для юридического центра',
+		summary:
+			'Сайт юридического центра в Омске под ключ: дизайн, вёрстка, отправка заявок на почту и в мессенджер, моушн-ролик о центре и запуск рекламы в Яндекс Директе.',
+		line: 'Лендинг, промо-ролик и реклама в Директе под ключ: быстрый сайт и заявки на почту и в мессенджер',
+		// Те же значения, что в metrics (тест сверяет)
+		highlights: [
+			{ value: '100+', label: 'запросов с рекламой в топ-3 Яндекса' },
+			{ value: '95+', label: 'баллов Google PageSpeed' },
+		],
+		// TODO (владелец): срок — по договору от 20.10.2026 и запуску сайта 18.11.2026
+		client: 'Юридический центр в Омске',
+		year: 2026,
+		role: 'Под ключ: дизайн, разработка, промо-ролик и реклама в Яндекс Директе',
+		duration: 'Около месяца',
+		status: 'Сайт работает',
+		stack: ['HTML', 'CSS', 'JavaScript', 'PHP', 'Remotion', 'HLS', 'Яндекс Директ', 'Яндекс Метрика', 'SmartCaptcha'],
+		categories: ['Лендинг', 'Веб-разработка', 'Контекстная реклама'],
+		link: 'https://abr-pravo.ru',
+		// Первый экран сайта 16:10 — «Примеры» услуг и соседние кейсы; на карточках главной и портфолио — живая сцена
+		cover: abrCover,
+		preview: {
+			kit: 'abr',
+			label: 'Интерфейс лендинга «АБР Право»: логотип, ответ формы «Заявка отправлена», карточка «Сколько стоит» с переключателем «Физлицам / Бизнесу» и ценами, кнопки «Записаться на консультацию» и «О нас за 47 секунд», кнопка мессенджера MAX',
+			// У вёрстки размер — scale; главная — кнопка ролика: она остаётся на телефоне крупной (текст карточки цен на
+			// узкой сцене вышел бы мельче 10 px)
+			layers: [
+				{ element: 'logo', name: 'Логотип «АБР Право»', x: 36, y: 30, scale: 1.2, depth: 0.1, phone: { x: 18, y: 18, scale: 1 } },
+				{ element: 'sent', name: 'Ответ формы «Заявка отправлена»', x: 28, y: 84, width: 300, scale: 0.8, depth: 0.25 },
+				{ element: 'price', name: 'Карточка «Сколько стоит»', x: 372, y: 22, scale: 0.78, depth: 0.4 },
+				{ element: 'cta', name: 'Кнопка «Записаться на консультацию»', x: 36, y: 316, depth: 0.55, phone: { x: 18, y: 168, scale: 0.95 } },
+				{
+					element: 'video',
+					name: 'Кнопка «О нас за 47 секунд»',
+					x: 376,
+					y: 296,
+					scale: 1.15,
+					depth: 0.75,
+					main: true,
+					phone: { x: 18, y: 78, scale: 1.15 },
+				},
+				{ element: 'max', name: 'Кнопка мессенджера MAX', x: 470, y: 376, depth: 1, phone: { x: 186, y: 12 } },
+			],
+		},
+		task: 'Юридическому центру в Омске нужен был сайт, который приводит клиентов: человек с проблемой должен сразу понять, чем помогут, сколько это стоит и как записаться. И запуск рекламы, чтобы сайт начали находить.',
+		solution:
+			'Сделал под ключ: дизайн, лендинг на чистом HTML, CSS и JavaScript, отправку заявок на почту и в мессенджер с невидимой капчей, цели Метрики, моушн-ролик о центре на Remotion в двух форматах и рекламную кампанию в Яндекс Директе по услугам.',
+		result: 'Сайт работает и быстро открывается даже на мобильном интернете, реклама в Директе показывается в топе выдачи Яндекса по запросам об услугах, заявки приходят на почту и в мессенджер.',
+		metrics: [
+			{ key: 'queries', label: 'запросов с рекламой в топ-3 Яндекса', value: 100, suffix: '+' },
+			{ key: 'pagespeed', label: 'баллов Google PageSpeed', value: 95, suffix: '+' },
+			{ key: 'promo', label: 'секунд — промо-ролик с озвучкой', value: 47 },
+		],
+		video: ABR_VIDEO,
 	},
 ]
 
