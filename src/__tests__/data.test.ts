@@ -143,6 +143,31 @@ describe('кейс «ЖК Несчастье»', () => {
 	})
 })
 
+describe('кейс «АБР Право»', () => {
+	const abr = () => {
+		const p = getProject('abr-pravo')
+		if (!p) throw new Error('кейс abr-pravo не найден')
+		return p
+	}
+
+	it('идёт третьим, не главный; есть видео-рассказ, живая обложка, картинка-обложка, ссылка на сайт и статус', () => {
+		expect(PROJECTS[2].slug).toBe('abr-pravo')
+		const p = abr()
+		expect(p.featured).toBeFalsy()
+		expect(p.video?.chapters.length).toBe(10)
+		expect(p.preview?.kit).toBe('abr')
+		expect(p.cover).toMatch(/cover.*\.webp$/)
+		expect(p.link).toBe('https://abr-pravo.ru')
+		expect(p.status).toBeTruthy()
+	})
+
+	it('факты карточки — 100+ и 95+; пример на страницах «Лендинги» и «Контекстная реклама»', () => {
+		const p = abr()
+		expect(p.highlights?.map(h => h.value)).toEqual(['100+', '95+'])
+		expect(p.categories).toEqual(expect.arrayContaining(['Лендинг', 'Контекстная реклама']))
+	})
+})
+
 describe('faq', () => {
 	it('ключи уникальны, тринадцать вопросов, у каждого есть ответ', () => {
 		const keys = FAQ.map(f => f.key)

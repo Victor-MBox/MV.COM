@@ -20,14 +20,16 @@ const WITH_PREVIEW = PROJECTS.filter((p): p is Project & { preview: ProjectPrevi
 const KIT_STYLES: Record<PreviewKitKey, string[]> = {
 	norandoms: ['src/components/floatingPreview/norandoms/nr-cover.css', 'src/components/floatingPreview/norandoms/cover.scss'],
 	rgs: ['src/components/floatingPreview/rgs/cover.scss'],
+	abr: ['src/components/floatingPreview/abr/cover.scss'],
 }
 
 const cssOf = (file: string) => (file.endsWith('.scss') ? compile(resolve(file)).css : readFileSync(resolve(file), 'utf8'))
 
-it('обложки есть у NoRandoms и «ЖК Несчастье»', () => {
+it('обложки есть у NoRandoms, «ЖК Несчастье» и «АБР Право»', () => {
 	expect(WITH_PREVIEW.map(p => [p.slug, p.preview.kit])).toEqual([
 		['norandoms', 'norandoms'],
 		['zhk-neschastye', 'rgs'],
+		['abr-pravo', 'abr'],
 	])
 })
 
@@ -144,5 +146,22 @@ describe('наборы обложек', () => {
 		expect(plain('panel')).toBe('Помогите починить сгоревшую техникуПомочь')
 		// Логотип — Lottie из шапки игры: в разметке только пилюля, SVG анимации плеер вставляет в браузере
 		expect(renderToStaticMarkup(kit.elements.logo)).toBe('<span class="rgs-logo"></span>')
+	})
+
+	it('«АБР Право» — шрифт сайта Onest, тексты как на лендинге, без медиазапросов и z-index раскладки сайта', () => {
+		const kit = PREVIEW_KITS.abr
+		expect(kit.className).toBe('abr-cover')
+		expect(kit.fonts).toBe('family=Onest:wght@400;500;600;700')
+		const css = cssOf(KIT_STYLES.abr[0])
+		expect(css).toMatch(/"Onest"|'Onest'/)
+		expect(css).not.toMatch(/@media|z-index:\s*\d{2}|position:\s*fixed/i)
+		const plain = (key: keyof typeof kit.elements) => renderToStaticMarkup(kit.elements[key]).replace(/<[^>]+>/g, '').replace(/\u00a0/g, ' ')
+		expect(plain('logo')).toBe('АБР Право')
+		expect(plain('video')).toBe('О нас за 47 секундСмотреть видео')
+		expect(plain('cta')).toBe('Записаться на консультацию')
+		expect(plain('price')).toBe(
+			'Сколько стоитФизлицамБизнесуКонсультацияот 500 ₽Анализ договораот 3 000 ₽Исковое заявлениеот 3 000 ₽Ведение дела в судеот 30 000 ₽Весь прайс '
+		)
+		expect(plain('sent')).toMatch(/^Заявка отправлена/)
 	})
 })

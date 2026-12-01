@@ -1,11 +1,14 @@
 import type { ReactNode } from 'react'
 import { NrGameCard, NrHeroActions, NrLogo, NrPlayerCard, NrVoiceBenefit } from './norandoms/elements'
 import { RgsCoin, RgsConsultant, RgsFlag, RgsGift, RgsLogo, RgsPanel, RgsReplica } from './rgs/elements'
+import { AbrCta, AbrLogo, AbrMax, AbrPrice, AbrSent, AbrVideo } from './abr/elements'
 // Стили живого norandoms.team (собраны `node scripts/nr-product-css.mjs --cover`) и поправки под холст
 import './norandoms/nr-cover.css'
 import './norandoms/cover.scss'
 // Десктопные стили игры «ЖК Несчастье», перенесённые вручную
 import './rgs/cover.scss'
+// Десктопные стили лендинга «АБР Право», перенесённые вручную
+import './abr/cover.scss'
 
 /** Холсты сцены 16:10 в px продукта: элементы стоят в своих настоящих размерах, холст целиком масштабируется под сцену */
 export const PREVIEW_CANVAS = {
@@ -50,6 +53,19 @@ export const PREVIEW_KITS = {
 			logo: <RgsLogo />,
 			panel: <RgsPanel />,
 			coin: <RgsCoin />,
+		},
+	},
+	// Лендинг «АБР Право» (abr-pravo.ru): шрифт сайта — Onest
+	abr: {
+		className: 'abr-cover',
+		fonts: 'family=Onest:wght@400;500;600;700',
+		elements: {
+			logo: <AbrLogo />,
+			sent: <AbrSent />,
+			price: <AbrPrice />,
+			cta: <AbrCta />,
+			video: <AbrVideo />,
+			max: <AbrMax />,
 		},
 	},
 } satisfies Record<string, PreviewKit>

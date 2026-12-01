@@ -33,10 +33,10 @@ export const OPERATOR = {
 } as const
 
 /** Редакции документов. Версия согласия уходит в заявке и проверяется сервером (server/legal.json) */
-export const LEGAL_VERSIONS = { privacy: '1.0', consent: '1.0', cookies: '1.0' } as const
+export const LEGAL_VERSIONS = { privacy: '1.1', consent: '1.1', cookies: '1.0' } as const
 
-/** Дата, с которой действуют редакции 1.0 (ISO) */
-export const LEGAL_EFFECTIVE_DATE = '2026-10-22'
+/** Даты, с которых действуют текущие редакции (ISO). 1.1 от 09.11.2026 — сервер переехал с Beget на Рег.облако */
+export const LEGAL_EFFECTIVE_DATES = { privacy: '2026-11-09', consent: '2026-11-09', cookies: '2026-10-22' } as const
 
 /**
  * Сроки — продуктовые решения ТЗ (§5.6, §10), не требования закона: обращения без договора — до 180 дней с последнего
@@ -102,7 +102,7 @@ const PRIVACY: LegalDoc = {
 	title: 'Политика в отношении обработки персональных данных',
 	footerLabel: 'Политика конфиденциальности',
 	version: LEGAL_VERSIONS.privacy,
-	effectiveDate: LEGAL_EFFECTIVE_DATE,
+	effectiveDate: LEGAL_EFFECTIVE_DATES.privacy,
 	toc: true,
 	blocks: [
 		{ type: 'h2', id: 'operator', text: '1. Общие положения и оператор' },
@@ -189,9 +189,15 @@ const PRIVACY: LegalDoc = {
 			head: ['Получатель', 'Роль', 'Что получает', 'Где'],
 			rows: [
 				[
+					'ООО «Регистратор доменных имён РЕГ.РУ» (Рег.облако)',
+					'Облачный сервер, на котором работает сайт и обработчик формы и хранится запись о согласии',
+					'Данные формы при передаче через обработчик, запись о согласии, серверные журналы',
+					'Россия',
+				],
+				[
 					'ООО «Бегет» (Beget)',
-					`Облачный сервер, на котором работает сайт и обработчик формы и хранится запись о согласии; почтовый сервис домена matsakov-victor.com — приём и хранение писем с заявками`,
-					'Данные формы в составе письма, запись о согласии, серверные журналы',
+					'Почтовый сервис домена matsakov-victor.com — отправка, приём и хранение писем с заявками',
+					'Данные формы в составе письма',
 					'Россия',
 				],
 				[
@@ -220,7 +226,7 @@ const PRIVACY: LegalDoc = {
 		{ type: 'h2', id: 'location', text: '6. Где хранятся данные и трансграничная передача' },
 		{
 			type: 'p',
-			text: 'Сайт, обработчик формы и запись о согласии размещены на сервере в России (ООО «Бегет»). Письма с заявками хранятся в почтовом ящике домена на почтовом сервисе Beget в России. Запись, систематизация, хранение и уточнение персональных данных, полученных через форму, выполняются с использованием баз данных на территории Российской Федерации.',
+			text: 'Сайт, обработчик формы и запись о согласии размещены на сервере в России (ООО «Регистратор доменных имён РЕГ.РУ» (Рег.облако)). Письма с заявками хранятся в почтовом ящике домена на почтовом сервисе Beget в России. Запись, систематизация, хранение и уточнение персональных данных, полученных через форму, выполняются с использованием баз данных на территории Российской Федерации.',
 		},
 		{
 			type: 'p',
@@ -283,7 +289,7 @@ const PRIVACY: LegalDoc = {
 			text: 'Политика может обновляться при изменении обработки. Новая редакция публикуется на этой странице с датой и номером версии. Изменение политики не означает автоматического согласия на новые цели: если появится новая цель, требующая согласия, оно будет запрошено отдельно.',
 		},
 		{ type: 'p', text: `Оператор: ${operatorLine} Электронная почта: ${contactLink}.` },
-		{ type: 'note', text: `Редакция ${LEGAL_VERSIONS.privacy} от ${formatLegalDate(LEGAL_EFFECTIVE_DATE)}` },
+		{ type: 'note', text: `Редакция ${LEGAL_VERSIONS.privacy} от ${formatLegalDate(LEGAL_EFFECTIVE_DATES.privacy)}` },
 	],
 }
 
@@ -295,7 +301,7 @@ const CONSENT: LegalDoc = {
 	title: 'Согласие на обработку персональных данных',
 	footerLabel: 'Согласие на обработку данных',
 	version: LEGAL_VERSIONS.consent,
-	effectiveDate: LEGAL_EFFECTIVE_DATE,
+	effectiveDate: LEGAL_EFFECTIVE_DATES.consent,
 	toc: false,
 	blocks: [
 		{
@@ -330,7 +336,8 @@ const CONSENT: LegalDoc = {
 		{
 			type: 'ul',
 			items: [
-				'ООО «Бегет» (Россия) — сервер, на котором работает обработчик формы и хранится запись о согласии, и почтовый сервис домена matsakov-victor.com, через который заявка доставляется оператору и в котором хранится письмо.',
+				'ООО «Регистратор доменных имён РЕГ.РУ» (Рег.облако, Россия) — сервер, на котором работает обработчик формы и хранится запись о согласии.',
+				'ООО «Бегет» (Россия) — почтовый сервис домена matsakov-victor.com, через который заявка доставляется оператору и в котором хранится письмо.',
 			],
 		},
 		{
@@ -360,7 +367,7 @@ const CONSENT: LegalDoc = {
 			text: `Как оператор обрабатывает данные, описано в ${privacyLink('Политике в отношении обработки персональных данных')}. Этот документ — согласие на перечисленные действия с данными, а не «согласие с политикой».`,
 		},
 		{ type: 'p', text: `Оператор: ${operatorLine} Электронная почта: ${contactLink}.` },
-		{ type: 'note', text: `Редакция ${LEGAL_VERSIONS.consent} от ${formatLegalDate(LEGAL_EFFECTIVE_DATE)}. Текст доступен по ссылке у чекбокса до его отметки` },
+		{ type: 'note', text: `Редакция ${LEGAL_VERSIONS.consent} от ${formatLegalDate(LEGAL_EFFECTIVE_DATES.consent)}. Текст доступен по ссылке у чекбокса до его отметки` },
 	],
 }
 
@@ -400,7 +407,7 @@ const COOKIES: LegalDoc = {
 	title: 'Использование файлов cookie и локального хранилища',
 	footerLabel: 'Использование cookie',
 	version: LEGAL_VERSIONS.cookies,
-	effectiveDate: LEGAL_EFFECTIVE_DATE,
+	effectiveDate: LEGAL_EFFECTIVE_DATES.cookies,
 	toc: false,
 	blocks: [
 		{ type: 'h2', id: 'what', text: '1. Что это такое' },
@@ -460,7 +467,7 @@ const COOKIES: LegalDoc = {
 			text: `Как обрабатываются персональные данные из формы обращения — в ${privacyLink()}. Вопросы по этой странице — на ${contactLink}.`,
 		},
 		{ type: 'p', text: `Оператор: ${operatorLine}` },
-		{ type: 'note', text: `Редакция ${LEGAL_VERSIONS.cookies} от ${formatLegalDate(LEGAL_EFFECTIVE_DATE)}` },
+		{ type: 'note', text: `Редакция ${LEGAL_VERSIONS.cookies} от ${formatLegalDate(LEGAL_EFFECTIVE_DATES.cookies)}` },
 	],
 }
 

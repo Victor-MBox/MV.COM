@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { CaseVideo, VideoTimeline } from '../data/caseVideo'
 import { NORANDOMS_TIMELINE, NORANDOMS_VIDEO } from '../data/caseVideoNorandoms'
 import { RGS_TIMELINE, RGS_VIDEO } from '../data/caseVideoRgs'
+import { ABR_TIMELINE, ABR_VIDEO } from '../data/caseVideoAbr'
 import { PROJECTS, getProject, isPublic } from '../data/projects'
 import { PROOF } from '../data/home'
 import { NBSP, RANGE_DASH, formatStat, parseStat } from '../components/stat/formatStat'
@@ -29,6 +30,7 @@ import {
 const CASES: { slug: string; video: CaseVideo; timeline: VideoTimeline }[] = [
 	{ slug: 'norandoms', video: NORANDOMS_VIDEO, timeline: NORANDOMS_TIMELINE },
 	{ slug: 'zhk-neschastye', video: RGS_VIDEO, timeline: RGS_TIMELINE },
+	{ slug: 'abr-pravo', video: ABR_VIDEO, timeline: ABR_TIMELINE },
 ]
 
 const video = NORANDOMS_VIDEO
@@ -217,6 +219,40 @@ describe('видео-рассказ «ЖК Несчастье»: своё', () =
 		expect(all).not.toMatch(/перетаск|бонусн\w* игр|скопир|сервер|CrossFade|preload|Lottie-логотип/i)
 		// Другие игры — только в тексте и со словами «в других играх» / «в полной версии», в маркерах их нет
 		chapters.flatMap(c => c.markers ?? []).forEach(m => expect(m.text).not.toMatch(/затоплен|пожар|краж|огнетушител/i))
+	})
+})
+
+describe('видео-рассказ «АБР Право»: своё', () => {
+	const abr = () => project('abr-pravo')
+	const { chapters } = ABR_VIDEO
+
+	it('ролик: 70 с, 10 глав, фон карточки — цвет краёв ролика #0c2620', () => {
+		expect(ABR_VIDEO.duration).toBe(70)
+		expect(chapters.length).toBe(10)
+		expect(ABR_VIDEO.background).toBe('#0c2620')
+		expect(ABR_VIDEO.sources.desktop).toMatch(/abr-scroll\.mp4$/)
+	})
+
+	it('у проекта есть ссылка на сайт — в финале будет «Открыть сайт»; в главах 02–09 есть маркеры', () => {
+		expect(abr().link).toBe('https://abr-pravo.ru')
+		expect(chapters.slice(1, 9).every(c => c.markers?.length)).toBe(true)
+	})
+
+	it('счётчики — только в финале: 100+ запросов, 95+ PageSpeed, 47 секунд ролика — значения из metrics', () => {
+		expect(chapters.filter(c => c.counters).map(c => c.key)).toEqual(['outro'])
+		const shown = chapters.at(-1)!.counters!.map(cn => {
+			const m = abr().metrics.find(x => x.key === cn.metric)!
+			expect(isPublic(m)).toBe(true)
+			return `${m.prefix ?? ''}${formatStat(m.value)}${m.suffix ?? ''}`
+		})
+		expect(shown).toEqual(['100+', '95+', '47'])
+	})
+
+	it('о чём просил владелец: моушн-ролик, лендинг под ключ, Директ, заявки на почту и в мессенджер, скорость, адаптив', () => {
+		const all = chapters.map(chapterText).join(' ')
+		;[/под ключ/, /ролик/i, /Директ/, /на почту и в мессенджер/, /быстр/, /телефон/i].forEach(re => expect(all).toMatch(re))
+		// Без обещаний, которых нет в материалах: гарантий выигрыша и выдуманных сроков
+		expect(all).not.toMatch(/гарант|100\s?%/i)
 	})
 })
 

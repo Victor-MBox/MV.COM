@@ -1,0 +1,420 @@
+// Элементы лендинга «АБР Право» на холсте обложки. Десктопные правила перенесены вручную из стилей сайта
+// (~/Desktop/Работа/АБР Право/site/assets/css/style.css и home3.css, только чтение; список правил — скрипт
+// portfolio-scroll/scripts/css-rules.mjs на 1920×1080): токены :root, .icon, .btn, .btn--primary, .btn--ghost, .vbtn,
+// .logo, .hero3__quick, .price-head, .seg, .prow, .price, .more-link, .success, .maxfab. Медиазапросов нет — холст
+// всегда «десктопный»; position / z-index раскладки сайта (fixed у .maxfab) не перенесены — место задаёт слой; своей
+// тени у карточек нет — тень даёт FloatingPreview (--preview-shadow). Всё — под .abr-cover
+.abr-cover {
+	// Токены сайта (style.css :root)
+	--ink: #0e1116;
+	--muted: #5d6470;
+	--line: #dce0e5;
+	--line-2: #e9ecef;
+	--bg-2: #e1e5e2;
+	--accent: #0b6b53;
+	--mint: #dcefe6;
+	--deep: #0c2620;
+	--ease: cubic-bezier(0.2, 0.75, 0.25, 1);
+
+	// Шрифт сайта — Onest (FloatingPreview догружает только буквы холста)
+	font-family: 'Onest', system-ui, sans-serif;
+	font-size: 16px;
+	line-height: 1.5;
+	color: var(--ink);
+	user-select: none;
+	-webkit-font-smoothing: antialiased;
+
+	// Глобальный `* { font-family: body }` сайта-портфолио не должен перебивать шрифт лендинга
+	* {
+		font-family: inherit;
+		box-sizing: border-box;
+	}
+
+	// В светлой теме сайта белые карточки стоят на светлой подложке — тень мягче
+	&:where(body.light *) {
+		--preview-shadow: drop-shadow(0 14px 22px rgba(9, 20, 16, 0.16));
+		--preview-shadow-hover: drop-shadow(0 22px 30px rgba(9, 20, 16, 0.22));
+	}
+
+	.icon {
+		display: block;
+		width: 20px;
+		height: 20px;
+		flex: 0 0 auto;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.8;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	// ---------- Логотип (шапка; на тёмной подложке — белый, как в футере сайта: .footer .logo) ----------
+	.logo {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		font-weight: 700;
+		font-size: 19px;
+		letter-spacing: -0.025em;
+		line-height: 1;
+		color: #fff;
+	}
+
+	&:where(body.light *) .logo {
+		color: var(--ink);
+	}
+
+	.logo__mark {
+		width: 16px;
+		height: 16px;
+		border-radius: 5px;
+		background: var(--accent);
+		transition: transform 0.5s var(--ease);
+	}
+
+	.logo:hover .logo__mark {
+		transform: rotate(90deg);
+	}
+
+	// ---------- Кнопки ----------
+	.btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 10px;
+		min-height: 54px;
+		padding: 0 24px;
+		border-radius: 12px;
+		font-weight: 600;
+		font-size: 15.5px;
+		line-height: 1.2;
+		white-space: nowrap;
+		transition:
+			background-color 0.2s,
+			color 0.2s,
+			box-shadow 0.2s;
+	}
+
+	.btn--primary {
+		background: var(--accent);
+		color: #fff;
+
+		&:hover {
+			background: #095c47;
+		}
+	}
+
+	.btn .arrow {
+		width: 18px;
+		height: 18px;
+		transition: transform 0.3s var(--ease);
+	}
+
+	.btn:hover .arrow {
+		transform: translateX(3px);
+	}
+
+	.btn--ghost {
+		background: #fff;
+		color: var(--ink);
+		box-shadow: inset 0 0 0 1px var(--line);
+	}
+
+	// Кнопка видео (home3.css)
+	.vbtn {
+		gap: 12px;
+		padding: 0 22px 0 5px;
+		text-align: left;
+	}
+
+	.vbtn__thumb {
+		position: relative;
+		flex: 0 0 auto;
+		width: 44px;
+		height: 44px;
+		border-radius: 9px;
+		overflow: hidden;
+		background: var(--deep);
+		animation: abr-vpulse 2.6s ease-out infinite;
+
+		img {
+			display: block;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			transition: transform 0.6s var(--ease);
+		}
+	}
+
+	.vbtn__play {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-items: center;
+		background: rgba(12, 38, 32, 0.18);
+
+		&::before {
+			content: '';
+			position: absolute;
+			left: 50%;
+			top: 50%;
+			width: 26px;
+			height: 26px;
+			margin: -13px 0 0 -13px;
+			border-radius: 50%;
+			background: rgba(255, 255, 255, 0.94);
+			box-shadow: 0 3px 10px rgba(9, 20, 16, 0.3);
+			transition: transform 0.35s var(--ease);
+		}
+
+		.icon {
+			position: relative;
+			width: 12px;
+			height: 12px;
+			margin-left: 2px;
+			fill: var(--accent);
+			stroke: none;
+		}
+	}
+
+	.vbtn__text {
+		display: flex;
+		flex-direction: column;
+		gap: 3px;
+	}
+
+	.vbtn__title {
+		font-weight: 600;
+		font-size: 15.5px;
+		line-height: 1.15;
+		white-space: nowrap;
+	}
+
+	.vbtn__meta {
+		font-size: 12.5px;
+		font-weight: 500;
+		line-height: 1.1;
+		color: var(--muted);
+		transition: color 0.2s;
+	}
+
+	.vbtn:hover {
+		.vbtn__thumb img {
+			transform: scale(1.1);
+		}
+
+		.vbtn__play::before {
+			transform: scale(1.14);
+		}
+
+		.vbtn__meta {
+			color: var(--accent);
+		}
+	}
+
+	// ---------- Карточка «Сколько стоит» (home3.css .hero3__quick; ширина — 400 px, как на десктопе) ----------
+	.hero3__quick {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		width: 400px;
+		padding: 22px 24px 20px;
+		border-radius: 22px;
+		background: rgba(255, 255, 255, 0.96);
+	}
+
+	.price-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		margin-bottom: 8px;
+	}
+
+	.price-head__title {
+		font-size: 19px;
+		font-weight: 600;
+		letter-spacing: -0.02em;
+		line-height: 1.12;
+	}
+
+	.seg {
+		position: relative;
+		display: inline-grid;
+		grid-auto-flow: column;
+		grid-auto-columns: 1fr;
+		padding: 4px;
+		border-radius: 12px;
+		background: var(--bg-2);
+	}
+
+	.seg__thumb {
+		position: absolute;
+		top: 4px;
+		bottom: 4px;
+		left: 4px;
+		width: calc(50% - 4px);
+		border-radius: 9px;
+		background: #fff;
+		box-shadow: 0 1px 3px rgba(14, 17, 22, 0.14);
+	}
+
+	.seg__btn {
+		position: relative;
+		z-index: 1;
+		padding: 10px 14px;
+		border-radius: 9px;
+		font-weight: 600;
+		font-size: 14px;
+		line-height: 1.2;
+		color: var(--muted);
+		white-space: nowrap;
+
+		&.is-on {
+			color: var(--ink);
+		}
+	}
+
+	.prows {
+		display: block;
+	}
+
+	.prow {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 18px;
+		padding: 11px 0;
+		border-top: 1px solid var(--line-2);
+		font-size: 15px;
+		line-height: 1.45;
+	}
+
+	.price {
+		font-weight: 600;
+		white-space: nowrap;
+		font-variant-numeric: tabular-nums;
+		text-align: right;
+	}
+
+	.more-link {
+		display: inline-flex;
+		align-items: center;
+		align-self: flex-start;
+		gap: 6px;
+		margin-top: 12px;
+		font-weight: 600;
+		color: var(--accent);
+		white-space: nowrap;
+
+		.icon {
+			width: 18px;
+			height: 18px;
+		}
+	}
+
+	// ---------- «Заявка отправлена» (style.css .success) в белой карточке формы ----------
+	.form-card {
+		display: block;
+		padding: 28px 30px 30px;
+		border-radius: 22px;
+		background: #fff;
+	}
+
+	.success {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 14px;
+	}
+
+	.success__icon {
+		display: grid;
+		place-items: center;
+		width: 60px;
+		height: 60px;
+		border-radius: 50%;
+		background: var(--mint);
+		color: var(--accent);
+
+		.icon {
+			width: 28px;
+			height: 28px;
+			stroke-width: 2.2;
+		}
+	}
+
+	.success__title {
+		font-size: 22px;
+		font-weight: 600;
+		letter-spacing: -0.02em;
+		line-height: 1.12;
+	}
+
+	.success__text {
+		color: var(--muted);
+	}
+
+	// ---------- Кнопка MAX (style.css .maxfab, подпись видна всегда) ----------
+	.maxfab {
+		--max-grad: conic-gradient(
+			from 90deg,
+			#8315ff 0deg,
+			#713fff 60deg,
+			#5174ff 90deg,
+			#20bbff 135deg,
+			#1699ff 180deg,
+			#2049ff 240deg,
+			#3336ff 270deg,
+			#621dff 315deg,
+			#8315ff 360deg
+		);
+
+		display: flex;
+		align-items: center;
+		gap: 10px;
+	}
+
+	.maxfab__label {
+		padding: 9px 14px;
+		border-radius: 999px;
+		background: #fff;
+		color: var(--ink);
+		font-size: 14px;
+		font-weight: 600;
+		line-height: 1.5;
+		white-space: nowrap;
+	}
+
+	.maxfab__btn {
+		position: relative;
+		flex: 0 0 auto;
+		display: grid;
+		place-items: center;
+		width: 56px;
+		height: 56px;
+		border-radius: 50%;
+		background: var(--max-grad);
+		transition: transform 0.25s var(--ease);
+
+		svg {
+			position: relative;
+			display: block;
+		}
+	}
+
+	.maxfab:hover .maxfab__btn {
+		transform: scale(1.06);
+	}
+}
+
+@keyframes abr-vpulse {
+	0% {
+		box-shadow: 0 0 0 0 rgba(11, 107, 83, 0.42);
+	}
+
+	70%,
+	100% {
+		box-shadow: 0 0 0 9px rgba(11, 107, 83, 0);
+	}
+}
