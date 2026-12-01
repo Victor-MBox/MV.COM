@@ -45,7 +45,7 @@ export default function CaseCard({ project, wide: wideProp, teaser }: Props) {
 
 	const meta = teaser
 		? project.kind
-		: [project.year, project.duration.split(',')[0].toLowerCase(), project.client.toLowerCase()].join(' · ')
+		: [project.year, project.duration?.split(',')[0].toLowerCase(), project.client.toLowerCase()].filter(Boolean).join(' · ')
 	const stats = teaser ? [] : (project.highlights ?? []).filter(isPublic).slice(0, wide ? 2 : 1)
 	const tags = project.stack.slice(0, MAX_TAGS)
 	const rest = project.stack.length - tags.length

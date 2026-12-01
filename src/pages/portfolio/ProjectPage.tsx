@@ -132,7 +132,8 @@ export default function ProjectPage() {
 	const meta = (
 		<>
 			<span className='projectPage__facts'>
-				<Link to='/portfolio'>Портфолио</Link> · {lower(project.client)} · {project.year} · {lower(project.duration)}
+				<Link to='/portfolio'>Портфолио</Link> · {lower(project.client)} · {project.year}
+				{project.duration && ` · ${lower(project.duration)}`}
 				{project.status && (
 					<>
 						{' · '}

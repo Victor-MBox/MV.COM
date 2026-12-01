@@ -133,7 +133,7 @@ describe('кейс «ЖК Несчастье»', () => {
 
 	it('мета-строка карточки: год · срок · клиент; факты карточки — 300+ и 5', () => {
 		const p = rgs()
-		expect([p.year, p.duration.toLowerCase(), p.client.toLowerCase()].join(' · ')).toBe('2025 · около двух месяцев · росгосстрах')
+		expect([p.year, p.duration?.toLowerCase(), p.client.toLowerCase()].join(' · ')).toBe('2025 · около двух месяцев · росгосстрах')
 		expect(p.highlights?.map(h => h.value)).toEqual(['300+', '5'])
 	})
 
@@ -164,6 +164,8 @@ describe('кейс «АБР Право»', () => {
 	it('факты карточки — 100+ и 95+; пример на страницах «Лендинги» и «Контекстная реклама»', () => {
 		const p = abr()
 		expect(p.highlights?.map(h => h.value)).toEqual(['100+', '95+'])
+		// Срок убран по просьбе владельца (01.12.2026): в мета-строке только год и клиент
+		expect(p.duration).toBeUndefined()
 		expect(p.categories).toEqual(expect.arrayContaining(['Лендинг', 'Контекстная реклама']))
 	})
 })
