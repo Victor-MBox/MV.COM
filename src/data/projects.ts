@@ -107,7 +107,8 @@ export type Project = {
 	client: string
 	year: number
 	role: string
-	duration: string
+	/** Срок в мета-строке карточки и шапке кейса; без него срок не выводится (у «АБР Право» убран по просьбе владельца) */
+	duration?: string
 	stack: string[]
 	categories: string[]
 	link?: string
@@ -303,11 +304,10 @@ export const PROJECTS: Project[] = [
 			{ value: '100+', label: 'запросов с рекламой в топ-3 Яндекса' },
 			{ value: '95+', label: 'баллов Google PageSpeed' },
 		],
-		// TODO (владелец): срок — по договору от 20.10.2026 и запуску сайта 18.11.2026
+		// Срока нет: «около месяца» владелец попросил убрать (01.12.2026)
 		client: 'Юридический центр в Омске',
 		year: 2026,
 		role: 'Под ключ: дизайн, разработка, промо-ролик и реклама в Яндекс Директе',
-		duration: 'Около месяца',
 		status: 'Сайт работает',
 		stack: ['HTML', 'CSS', 'JavaScript', 'PHP', 'Remotion', 'HLS', 'Яндекс Директ', 'Яндекс Метрика', 'SmartCaptcha'],
 		categories: ['Лендинг', 'Веб-разработка', 'Контекстная реклама'],
