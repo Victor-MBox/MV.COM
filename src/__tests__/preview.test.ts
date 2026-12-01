@@ -21,15 +21,17 @@ const KIT_STYLES: Record<PreviewKitKey, string[]> = {
 	norandoms: ['src/components/floatingPreview/norandoms/nr-cover.css', 'src/components/floatingPreview/norandoms/cover.scss'],
 	rgs: ['src/components/floatingPreview/rgs/cover.scss'],
 	abr: ['src/components/floatingPreview/abr/cover.scss'],
+	xhuman: ['src/components/floatingPreview/xhuman/cover.scss'],
 }
 
 const cssOf = (file: string) => (file.endsWith('.scss') ? compile(resolve(file)).css : readFileSync(resolve(file), 'utf8'))
 
-it('обложки есть у NoRandoms, «ЖК Несчастье» и «АБР Право»', () => {
+it('обложки есть у NoRandoms, «ЖК Несчастье», «АБР Право» и xHuman', () => {
 	expect(WITH_PREVIEW.map(p => [p.slug, p.preview.kit])).toEqual([
 		['norandoms', 'norandoms'],
 		['zhk-neschastye', 'rgs'],
 		['abr-pravo', 'abr'],
+		['xhuman', 'xhuman'],
 	])
 })
 
@@ -163,5 +165,21 @@ describe('наборы обложек', () => {
 			'Сколько стоитФизлицамБизнесуКонсультацияот 500 ₽Анализ договораот 3 000 ₽Исковое заявлениеот 3 000 ₽Ведение дела в судеот 30 000 ₽Весь прайс '
 		)
 		expect(plain('sent')).toMatch(/^Заявка отправлена/)
+	})
+
+	it('xHuman — шрифты сайта Geologica и Manrope, тексты как на сайте, без медиазапросов и раскладки сайта', () => {
+		const kit = PREVIEW_KITS.xhuman
+		expect(kit.className).toBe('xhuman-cover')
+		expect(kit.fonts).toBe('family=Geologica:wght@300;400&family=Manrope:wght@500;600')
+		const css = cssOf(KIT_STYLES.xhuman[0])
+		expect(css).toMatch(/"Geologica"|'Geologica'/)
+		expect(css).not.toMatch(/@media|z-index|position:\s*(fixed|absolute|sticky)/i)
+		const plain = (key: keyof typeof kit.elements) => renderToStaticMarkup(kit.elements[key]).replace(/<[^>]+>/g, '').replace(/\u00a0/g, ' ')
+		expect(plain('scale')).toBe('Не знаем, как масштабироваться')
+		expect(plain('leads')).toBe('Команда плохо отрабатывает лиды')
+		expect(plain('cta')).toBe('Оставить заявку')
+		expect(plain('case')).toBe('Образование для взрослых (B2С)Продажи на аутсорседо45 млнКратно увеличили объем продаж за 2 месяца')
+		// Карточка кейса — без логотипа клиента; логотип и курсоры — картинки сайта
+		expect(renderToStaticMarkup(kit.elements.case)).not.toMatch(/<img/)
 	})
 })

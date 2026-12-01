@@ -170,6 +170,32 @@ describe('кейс «АБР Право»', () => {
 	})
 })
 
+describe('кейс xHuman', () => {
+	const xh = () => {
+		const p = getProject('xhuman')
+		if (!p) throw new Error('кейс xhuman не найден')
+		return p
+	}
+
+	it('идёт четвёртым, не главный; есть видео-рассказ, живая обложка, картинка-обложка и ссылка на сайт; срока нет', () => {
+		expect(PROJECTS[3].slug).toBe('xhuman')
+		const p = xh()
+		expect(p.featured).toBeFalsy()
+		expect(p.video?.chapters.length).toBe(10)
+		expect(p.preview?.kit).toBe('xhuman')
+		expect(p.cover).toMatch(/cover.*\.webp$/)
+		expect(p.link).toBe('https://xhuman.ru')
+		expect(p.duration).toBeUndefined()
+	})
+
+	it('стек — как назвал владелец; пример на «Лендингах» и «Субподряде для агентств» (категория «Анимация»)', () => {
+		const p = xh()
+		expect(p.stack).toEqual(['JavaScript', 'GSAP', 'GSAP ScrollTrigger', 'HTML', 'SCSS'])
+		expect(p.highlights?.map(h => h.value)).toEqual(['22', '7'])
+		expect(p.categories).toEqual(expect.arrayContaining(['Анимация', 'Лендинг']))
+	})
+})
+
 describe('faq', () => {
 	it('ключи уникальны, тринадцать вопросов, у каждого есть ответ', () => {
 		const keys = FAQ.map(f => f.key)
