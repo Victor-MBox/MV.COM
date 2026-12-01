@@ -3,6 +3,7 @@ import type { CaseVideo, VideoTimeline } from '../data/caseVideo'
 import { NORANDOMS_TIMELINE, NORANDOMS_VIDEO } from '../data/caseVideoNorandoms'
 import { RGS_TIMELINE, RGS_VIDEO } from '../data/caseVideoRgs'
 import { ABR_TIMELINE, ABR_VIDEO } from '../data/caseVideoAbr'
+import { XHUMAN_TIMELINE, XHUMAN_VIDEO } from '../data/caseVideoXhuman'
 import { PROJECTS, getProject, isPublic } from '../data/projects'
 import { PROOF } from '../data/home'
 import { NBSP, RANGE_DASH, formatStat, parseStat } from '../components/stat/formatStat'
@@ -31,6 +32,7 @@ const CASES: { slug: string; video: CaseVideo; timeline: VideoTimeline }[] = [
 	{ slug: 'norandoms', video: NORANDOMS_VIDEO, timeline: NORANDOMS_TIMELINE },
 	{ slug: 'zhk-neschastye', video: RGS_VIDEO, timeline: RGS_TIMELINE },
 	{ slug: 'abr-pravo', video: ABR_VIDEO, timeline: ABR_TIMELINE },
+	{ slug: 'xhuman', video: XHUMAN_VIDEO, timeline: XHUMAN_TIMELINE },
 ]
 
 const video = NORANDOMS_VIDEO
@@ -253,6 +255,42 @@ describe('видео-рассказ «АБР Право»: своё', () => {
 		;[/под ключ/, /ролик/i, /Директ/, /на почту и в мессенджер/, /быстр/, /телефон/i].forEach(re => expect(all).toMatch(re))
 		// Без обещаний, которых нет в материалах: гарантий выигрыша и выдуманных сроков
 		expect(all).not.toMatch(/гарант|100\s?%/i)
+	})
+})
+
+describe('видео-рассказ xHuman: своё', () => {
+	const xh = () => project('xhuman')
+	const { chapters } = XHUMAN_VIDEO
+
+	it('ролик: 74 с, 10 глав, фон карточки — цвет краёв ролика #1b1923', () => {
+		expect(XHUMAN_VIDEO.duration).toBe(74)
+		expect(chapters.length).toBe(10)
+		expect(XHUMAN_VIDEO.background).toBe('#1b1923')
+		expect(XHUMAN_VIDEO.sources.desktop).toMatch(/xhuman-scroll\.mp4$/)
+	})
+
+	it('ссылка на сайт есть — в финале «Открыть сайт»; в главах 02–09 есть маркеры', () => {
+		expect(xh().link).toBe('https://xhuman.ru')
+		expect(chapters.slice(1, 9).every(c => c.markers?.length)).toBe(true)
+	})
+
+	it('счётчики — только в финале: 22 сцены, 7 иллюстраций, 11 блоков — значения из metrics', () => {
+		expect(chapters.filter(c => c.counters).map(c => c.key)).toEqual(['outro'])
+		const shown = chapters.at(-1)!.counters!.map(cn => {
+			const m = xh().metrics.find(x => x.key === cn.metric)!
+			expect(isPublic(m)).toBe(true)
+			return `${m.prefix ?? ''}${formatStat(m.value)}${m.suffix ?? ''}`
+		})
+		expect(shown).toEqual(['22', '7', '11'])
+	})
+
+	it('роль — frontend и анимации в студии Grids, стек — со слов владельца', () => {
+		const all = chapters.map(chapterText).join(' ')
+		expect(all).toMatch(/Grids/)
+		expect(all).toMatch(/frontend/)
+		expect(chapters[0].stack?.items).toEqual(['JavaScript', 'GSAP', 'GSAP ScrollTrigger', 'HTML', 'SCSS'])
+		// Дизайн не приписываем: кто его делал, не подтверждено
+		expect(all).not.toMatch(/дизайн/i)
 	})
 })
 

@@ -1,11 +1,13 @@
 import norandomsCover from '../resources/norandoms/cover.webp'
 import rgsCover from '../resources/rgs/cover.webp'
 import abrCover from '../resources/abr/cover.webp'
+import xhumanCover from '../resources/xhuman/cover.webp'
 import { NORANDOMS_STORY } from './caseStory'
 import type { CaseStory } from './caseStory'
 import { NORANDOMS_VIDEO } from './caseVideoNorandoms'
 import { RGS_VIDEO } from './caseVideoRgs'
 import { ABR_VIDEO } from './caseVideoAbr'
+import { XHUMAN_VIDEO } from './caseVideoXhuman'
 import type { CaseVideo } from './caseVideo'
 import type { StatRange } from '../components/stat/formatStat'
 import type { PreviewKitKey } from '../components/floatingPreview/kits'
@@ -22,8 +24,10 @@ export type NorandomsMetricKey = 'pages' | 'indexed' | 'top10' | 'visitors' | 's
 export type RgsMetricKey = 'states' | 'games' | 'minutes'
 /** Ключи показателей «АБР Право»: счётчики финала видео-рассказа (data/caseVideoAbr.ts) */
 export type AbrMetricKey = 'queries' | 'pagespeed' | 'promo'
+/** Ключи показателей xHuman: счётчики финала видео-рассказа (data/caseVideoXhuman.ts) */
+export type XhumanMetricKey = 'scenes' | 'illustrations' | 'sections'
 /** По ключу счётчики видео-рассказа берут значения из `metrics` проекта: сами числа хранятся только там */
-export type MetricKey = NorandomsMetricKey | RgsMetricKey | AbrMetricKey
+export type MetricKey = NorandomsMetricKey | RgsMetricKey | AbrMetricKey | XhumanMetricKey
 
 export type ProjectMetric = Unconfirmed & {
 	/** Ключ для ссылок из сюжета кейса: значение хранится только здесь */
@@ -347,6 +351,67 @@ export const PROJECTS: Project[] = [
 			{ key: 'promo', label: 'секунд — промо-ролик с озвучкой', value: 47 },
 		],
 		video: ABR_VIDEO,
+	},
+	// Четвёртый кейс (01.12.2026): промо-сайт xHuman, сделанный в студии Grids (в футере сайта «Сделано в Grids», автор
+	// темы — Grids). Папки проекта нет — всё с живого xhuman.ru; роль и стек — со слов владельца. Числа посчитаны на живом
+	// сайте 01.12.2026: сцены ScrollTrigger на главной (1920×1080), анимированные иллюстрации услуг, блоки страницы
+	{
+		slug: 'xhuman',
+		title: 'xHuman',
+		tagline: 'Промо-сайт технологической компании с большим количеством интерактивных анимаций. Реализовал frontend: сложные анимации по прокрутке, переходы и интерактивные элементы.',
+		kind: 'Промо-сайт с интерактивными анимациями',
+		summary:
+			'Промо-сайт технологической компании, где почти каждый блок оживает при прокрутке. Реализовал frontend: сложные scroll-анимации на GSAP и ScrollTrigger, переходы и интерактивные элементы.',
+		line: 'Frontend промо-сайта: анимации по прокрутке на GSAP, переходы и интерактив почти в каждом блоке',
+		// Те же значения, что в metrics (тест сверяет)
+		highlights: [
+			{ value: '22', label: 'сцены на ScrollTrigger' },
+			{ value: '7', label: 'анимированных иллюстраций' },
+		],
+		client: 'xHuman',
+		// TODO (владелец): год — файлы темы на сайте от 14.04.2025, работа в Grids — 07.2024–03.2025
+		year: 2025,
+		role: 'Frontend в студии Grids: сложные scroll-анимации, переходы и интерактивные элементы',
+		status: 'Сайт работает',
+		stack: ['JavaScript', 'GSAP', 'GSAP ScrollTrigger', 'HTML', 'SCSS'],
+		categories: ['Анимация', 'Лендинг', 'Веб-разработка'],
+		link: 'https://xhuman.ru',
+		// Первый экран сайта 16:10 — «Примеры» услуг и соседние кейсы; на карточках главной и портфолио — живая сцена
+		cover: xhumanCover,
+		preview: {
+			kit: 'xhuman',
+			label: 'Интерфейс промо-сайта xHuman: логотип, карточка кейса «до 45 млн», уведомления «Не знаем, как масштабироваться» и «Команда плохо отрабатывает лиды», курсоры «Маркетолог» и «Менеджер», кнопка «Оставить заявку»',
+			// У картинок размер — width слоя, у вёрстки — scale. Главная — уведомление: оно остаётся на телефоне крупным
+			// (подписи карточки кейса на узкой сцене вышли бы мельче 10 px)
+			layers: [
+				{ element: 'logo', name: 'Логотип xHuman', x: 30, y: 26, depth: 0.1, phone: { x: 14, y: 12, scale: 0.9 } },
+				{ element: 'case', name: 'Карточка кейса «до 45 млн»', x: 36, y: 96, scale: 0.74, depth: 0.25 },
+				{ element: 'manager', name: 'Курсор «Менеджер»', x: 604, y: 40, width: 94, depth: 0.35 },
+				{ element: 'scale', name: 'Уведомление «Не знаем, как масштабироваться»', x: 392, y: 104, scale: 1.05, depth: 0.5 },
+				{
+					element: 'leads',
+					name: 'Уведомление «Команда плохо отрабатывает лиды»',
+					x: 372,
+					y: 196,
+					scale: 1.15,
+					depth: 0.65,
+					main: true,
+					phone: { x: 70, y: 78, scale: 1.1 },
+				},
+				{ element: 'marketer', name: 'Курсор «Маркетолог»', x: 540, y: 282, width: 140, depth: 0.8, phone: { x: 252, y: 10, width: 120 } },
+				{ element: 'cta', name: 'Кнопка «Оставить заявку»', x: 402, y: 360, scale: 0.9, depth: 1, phone: { x: 96, y: 168, scale: 0.9 } },
+			],
+		},
+		task: 'Компании xHuman, внешней команде продаж, нужен был промо-сайт, который выделяется среди однотипных сайтов агентств: живой, с движением в каждом блоке, но быстрый и понятный. Сайт делала студия Grids, где я работал frontend-разработчиком.',
+		solution:
+			'Реализовал frontend: вёрстку на HTML и SCSS, сложные анимации по прокрутке на GSAP и ScrollTrigger — стопки уведомлений, ряды кейсов, иллюстрации услуг, подсветку текста, — переходы, слайдеры, интерактивные элементы и мобильную версию.',
+		result: 'Сайт работает на xhuman.ru: почти каждый блок оживает при прокрутке и откатывается назад так же плавно, текст остаётся текстом, а сцены перестроены и под телефон.',
+		metrics: [
+			{ key: 'scenes', label: 'сцены на ScrollTrigger на одной странице', value: 22 },
+			{ key: 'illustrations', label: 'анимированных иллюстраций услуг', value: 7 },
+			{ key: 'sections', label: 'блоков на одной странице', value: 11 },
+		],
+		video: XHUMAN_VIDEO,
 	},
 ]
 

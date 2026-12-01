@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { NrGameCard, NrHeroActions, NrLogo, NrPlayerCard, NrVoiceBenefit } from './norandoms/elements'
 import { RgsCoin, RgsConsultant, RgsFlag, RgsGift, RgsLogo, RgsPanel, RgsReplica } from './rgs/elements'
 import { AbrCta, AbrLogo, AbrMax, AbrPrice, AbrSent, AbrVideo } from './abr/elements'
+import { XhCase, XhCta, XhCursorManager, XhCursorMarketer, XhLogo, XhProblemLeads, XhProblemScale } from './xhuman/elements'
 // Стили живого norandoms.team (собраны `node scripts/nr-product-css.mjs --cover`) и поправки под холст
 import './norandoms/nr-cover.css'
 import './norandoms/cover.scss'
@@ -9,6 +10,8 @@ import './norandoms/cover.scss'
 import './rgs/cover.scss'
 // Десктопные стили лендинга «АБР Право», перенесённые вручную
 import './abr/cover.scss'
+// Десктопные стили промо-сайта xHuman, перенесённые вручную
+import './xhuman/cover.scss'
 
 /** Холсты сцены 16:10 в px продукта: элементы стоят в своих настоящих размерах, холст целиком масштабируется под сцену */
 export const PREVIEW_CANVAS = {
@@ -66,6 +69,20 @@ export const PREVIEW_KITS = {
 			cta: <AbrCta />,
 			video: <AbrVideo />,
 			max: <AbrMax />,
+		},
+	},
+	// Промо-сайт xHuman (xhuman.ru): заголовки и кнопки — Geologica, мелкий текст карточек — Manrope
+	xhuman: {
+		className: 'xhuman-cover',
+		fonts: 'family=Geologica:wght@300;400&family=Manrope:wght@500;600',
+		elements: {
+			logo: <XhLogo />,
+			case: <XhCase />,
+			scale: <XhProblemScale />,
+			leads: <XhProblemLeads />,
+			marketer: <XhCursorMarketer />,
+			manager: <XhCursorManager />,
+			cta: <XhCta />,
 		},
 	},
 } satisfies Record<string, PreviewKit>
