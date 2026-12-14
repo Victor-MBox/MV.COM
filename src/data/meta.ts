@@ -121,7 +121,7 @@ export const SITE_META = {
 	},
 } satisfies Record<string, PageMeta>
 
-/** «От 180 000 ₽» — стартовая цена оффера из тех же данных, что бейджи и блок стоимости его страницы */
+/** «От 150 000 ₽» — стартовая цена оффера из тех же данных, что бейджи и блок стоимости его страницы */
 const startPrice = (key: string) => {
 	const price = getOffer(key)?.priceFrom ?? ''
 	return price.charAt(0).toUpperCase() + price.slice(1)
