@@ -1,5 +1,6 @@
 import SectionHead from '../../../components/sectionHead/SectionHead'
 import Reveal from '../../../components/reveal/Reveal'
+import LanguageList from '../../../components/languageList/LanguageList'
 import { useI18n } from '../../../i18n/I18nContext'
 import '../../../components/processSteps/ProcessSteps.scss'
 
@@ -32,14 +33,7 @@ export default function WorkFormat() {
 					))}
 				</ol>
 				<Reveal className='homeFormat__languages'>
-					<dl>
-						{format.languages.map(l => (
-							<div key={l.label}>
-								<dt>{l.label}</dt>
-								<dd>{l.value}</dd>
-							</div>
-						))}
-					</dl>
+					<LanguageList items={format.languages} />
 				</Reveal>
 			</div>
 		</section>

@@ -4,11 +4,13 @@ import SectionHead from '../../components/sectionHead/SectionHead'
 import LeadForm from '../../components/leadForm/LeadForm'
 import DimAccordion from '../../components/dimAccordion/DimAccordion'
 import Reveal from '../../components/reveal/Reveal'
+import DirectContactsList from '../../components/directContacts/DirectContactsList'
+import LanguageList from '../../components/languageList/LanguageList'
 import { CONTACTS, CONTACT_LINKS } from '../../data/contacts'
+import type { DirectContacts } from '../../data/contacts'
 import { CONTACTS_FAQ_KEYS, getFaq } from '../../data/faq'
 import { FORM_COPY } from '../../data/leadForm'
 import { useFormVisible } from '../../components/leadForm/useDeliveryReady'
-import { SITE_META } from '../../data/meta'
 import { useDocumentMeta } from '../../hooks/useDocumentMeta'
 import { useI18n } from '../../i18n/I18nContext'
 import type { Ui } from '../../i18n/ui.ru'
@@ -63,17 +65,54 @@ const channels = (t: Ui['contacts']): Channel[] => [
 const COPIED_MS = 1600
 
 /**
- * Контакты (docs/design-spec.md §9; ТЗ от 21.10.2026, §14): шапка со статусом → каналы строками (с 22.10.2026 MAX — первый,
- * дальше почта, Telegram и телефон — настоящие из contacts.ts, кроме MAX с копированием в буфер), под ними GitHub как ссылка на код, а не канал для
- * заказа; справа форма первого обращения в единственной панели страницы → четыре вопроса аккордеоном. Футер здесь
- * без формы — второй раз она не повторяется
+ * Контакты (docs/design-spec.md §9; ТЗ от 21.10.2026, §14). Русская версия — форма заявки и каналы (FormContacts),
+ * английская — прямые контакты без формы (DirectContactsPage, bundle.direct: формы в /en нет до документов,
+ * docs/en-version-plan.md §6). Футер здесь без формы и без блока контактов — второй раз они не повторяются
+ * (SiteFooter сравнивает путь без префикса языка)
  */
 export default function ContactsPage() {
+	const { direct } = useI18n()
+	return direct ? <DirectContactsPage direct={direct} /> : <FormContacts />
+}
+
+/** Строка GitHub под каналами: ссылка на код, а не канал для заказа */
+function CodeLink({ label, className }: { label: string; className?: string }) {
+	return (
+		<p className={className ? `contactsPage__code ${className}` : 'contactsPage__code'}>
+			{label}
+			{'\u00a0'}
+			<a href={CONTACT_LINKS.github} target='_blank' rel='noopener noreferrer'>
+				github.com/{CONTACTS.github}
+				<span aria-hidden='true'> ↗</span>
+			</a>
+		</p>
+	)
+}
+
+/** Статус в шапке: «Открыт для проектов» с точкой и формат работы */
+function Status({ t }: { t: Ui['contacts'] }) {
+	return (
+		<div className='contactsPage__status'>
+			<p className='contactsPage__statusLine'>
+				<i aria-hidden='true' />
+				{t.status}
+			</p>
+			<p className='contactsPage__place'>{t.place}</p>
+		</div>
+	)
+}
+
+/**
+ * Русская версия: шапка со статусом → каналы строками (с 22.10.2026 MAX — первый, дальше почта, Telegram и телефон —
+ * настоящие из contacts.ts, кроме MAX с копированием в буфер), под ними GitHub; справа форма первого обращения
+ * в единственной панели страницы → четыре вопроса аккордеоном
+ */
+function FormContacts() {
 	const [copied, setCopied] = useState<string | null>(null)
-	const { ui } = useI18n()
+	const { ui, meta } = useI18n()
 	const t = ui.contacts
 	const formVisible = useFormVisible()
-	useDocumentMeta(SITE_META.contacts)
+	useDocumentMeta(meta.contacts)
 	const faq = getFaq(CONTACTS_FAQ_KEYS).map(f => ({ id: f.key, title: f.q, content: <p>{f.a}</p> }))
 
 	const copy = async (ch: Channel) => {
@@ -93,15 +132,7 @@ export default function ContactsPage() {
 				label={t.label}
 				title={t.title}
 				lead={formVisible ? t.leadWithForm : t.leadNoForm}
-				aside={
-					<div className='contactsPage__status'>
-						<p className='contactsPage__statusLine'>
-							<i aria-hidden='true' />
-							{t.status}
-						</p>
-						<p className='contactsPage__place'>{CONTACTS.location}</p>
-					</div>
-				}
+				aside={<Status t={t} />}
 			/>
 
 			<section className='section' id='channels'>
@@ -160,14 +191,7 @@ export default function ContactsPage() {
 								)
 							})}
 						</Reveal>
-						<p className='contactsPage__code'>
-							{t.code}
-							{'\u00a0'}
-							<a href={CONTACT_LINKS.github} target='_blank' rel='noopener noreferrer'>
-								github.com/{CONTACTS.github}
-								<span aria-hidden='true'> ↗</span>
-							</a>
-						</p>
+						<CodeLink label={t.code} />
 					</div>
 
 					<Reveal className='contactsPage__panel' delay={0.08}>
@@ -183,6 +207,41 @@ export default function ContactsPage() {
 					<Reveal>
 						<DimAccordion idPrefix='contacts-faq' items={faq} multiple />
 					</Reveal>
+				</div>
+			</section>
+		</div>
+	)
+}
+
+/**
+ * Английская версия (docs/en-version-plan.md §4, §8): формы, телефона, MAX и вопросов нет (вопросы русской страницы —
+ * про ИП, созвон и цены офферов; убраны до решения о договоре с зарубежными — владелец 14.12.2026). Слева — заголовок
+ * каналов и что прислать, языки и GitHub; справа, на месте формы, — прямые контакты (почта, Telegram, WhatsApp,
+ * LinkedIn). На ≤992 список идёт сразу после заголовка (области сетки, ContactsPage.scss). Запроса готовности формы
+ * (/api/contact/health) здесь нет
+ */
+function DirectContactsPage({ direct }: { direct: DirectContacts }) {
+	const { ui, meta, home } = useI18n()
+	const t = ui.contacts
+	const languages = home.format?.languages
+	useDocumentMeta(meta.contacts)
+
+	return (
+		<div className='contactsPage'>
+			<PageHead label={t.label} title={t.title} lead={t.leadNoForm} aside={<Status t={t} />} />
+
+			<section className='section' id='channels'>
+				<div className='container contactsPage__direct'>
+					<SectionHead className='contactsPage__directHead' label={t.channelsLabel} title={t.channels} lead={direct.lead} />
+					<Reveal className='contactsPage__directList' delay={0.08}>
+						<DirectContactsList contacts={direct} />
+					</Reveal>
+					{languages && (
+						<Reveal className='contactsPage__languages'>
+							<LanguageList items={languages} />
+						</Reveal>
+					)}
+					<CodeLink label={t.code} className='contactsPage__directCode' />
 				</div>
 			</section>
 		</div>

@@ -2,8 +2,36 @@ import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { EXPERIENCE, STACK_COPY, STACK_GROUPS, formatPeriod } from '../data/experience'
-import { ABOUT_AREAS, ABOUT_INTRO, ABOUT_TEAMS } from '../data/about'
+import { ABOUT, ABOUT_AREAS, ABOUT_INTRO, ABOUT_TEAMS } from '../data/about'
+import type { AboutContent } from '../data/about'
+import { ABOUT_EN } from '../data/about.en'
+import { formatPeriodEn } from '../data/experience.en'
 import { SITE_META } from '../data/meta'
+
+/** Все видимые тексты набора «Обо мне» одной строкой */
+function aboutText(a: AboutContent) {
+	return [
+		a.intro.label,
+		a.intro.title,
+		a.intro.role,
+		a.intro.text,
+		a.intro.resume?.label ?? '',
+		a.intro.contact ?? '',
+		a.intro.works.label,
+		a.intro.photoAlt,
+		...Object.values(a.sections).flatMap(s => [s.label, s.title.text]),
+		...a.areas.flatMap(x => [x.title, x.text]),
+		...a.experience.flatMap(e => [e.title, e.role, a.period(e), ...e.details]),
+		a.stack.lead,
+		a.stack.also,
+		...a.stack.groups.flatMap(g => [g.title, ...g.items]),
+		a.teams.text,
+		a.teams.cta,
+		a.teams.github,
+		a.teams.agencies.label,
+		...(a.languages ?? []).flatMap(l => [l.label, l.value]),
+	].join('\n')
+}
 
 describe('«Обо мне»: опыт по резюме (ТЗ от 21.10.2026)', () => {
 	it('периоды: обратная хронология, без длительностей, «настоящее время» — только у текущей работы', () => {
@@ -44,5 +72,57 @@ describe('«Обо мне»: опыт по резюме (ТЗ от 21.10.2026)',
 		const { href } = ABOUT_INTRO.resume
 		expect(href).toMatch(/^\/[\w.-]+\.pdf$/)
 		expect(existsSync(resolve(process.cwd(), 'public', href.slice(1)))).toBe(true)
+	})
+})
+
+describe('«Обо мне» по-английски (14.12.2026)', () => {
+	it('русский набор — те же константы, что раньше: страница не изменилась', () => {
+		expect(ABOUT.intro).toBe(ABOUT_INTRO)
+		expect(ABOUT.experience).toBe(EXPERIENCE)
+		expect(ABOUT.teams).toBe(ABOUT_TEAMS)
+		expect(ABOUT.stack.groups).toBe(STACK_GROUPS)
+		expect(ABOUT.languages).toBeUndefined()
+	})
+
+	it('те же места, даты, группы и технологии, что в русской версии', () => {
+		expect(ABOUT_EN.experience.map(e => [e.from, e.to])).toEqual(EXPERIENCE.map(e => [e.from, e.to]))
+		expect(ABOUT_EN.experience.map(e => e.details.length)).toEqual(EXPERIENCE.map(e => e.details.length))
+		expect(ABOUT_EN.experience.slice(0, 2).map(e => e.title)).toEqual(['Logicode', 'Grids'])
+		expect(ABOUT_EN.stack.groups.map(g => g.items.length)).toEqual(STACK_GROUPS.map(g => g.items.length))
+		// Латиница вместо кириллицы — только у 1С-Битрикс
+		const ru = STACK_GROUPS.flatMap(g => g.items).map(i => i.replace('1С-Битрикс', '1C-Bitrix'))
+		expect(ABOUT_EN.stack.groups.flatMap(g => g.items)).toEqual(ru)
+		expect(ABOUT_EN.areas).toHaveLength(ABOUT_AREAS.length)
+	})
+
+	it('периоды по-английски: месяц словом, «present» у текущей работы', () => {
+		expect(ABOUT_EN.experience.map(formatPeriodEn)).toEqual([
+			'March 2025 – present',
+			'July 2024 – March 2025',
+			'September 2022 – July 2024',
+			'December 2019 – September 2022',
+		])
+	})
+
+	it('без кириллицы, рублей и машинописных апострофов; без снятых утверждений и неподтверждённых технологий', () => {
+		const text = aboutText(ABOUT_EN)
+		expect(text).not.toMatch(/[А-Яа-яЁё]/)
+		expect(text).not.toMatch(/₽|rub/i)
+		expect(text).not.toMatch(/\w'\w/)
+		expect(text).not.toMatch(/Senior|Lead|mentor|founder|freelanc|2017|2018|\d\s?%|\d+\+|since \d/i)
+		expect(text).not.toMatch(/PostgreSQL|Redis|TypeScript|Alpine|Vite|Framer|WooCommerce|CI\/CD|amoCRM|Bitrix24|Reverb|Steam/)
+		expect(text).not.toMatch(/NoRandoms/)
+		// Ни возраста, ни гражданства, ни города (content.md §5.4, решение владельца от 20.10.2026)
+		expect(text).not.toMatch(/\bage\b|years old|citizen|Tbilisi|Georgia|Moscow|Russia\b|GMT/i)
+	})
+
+	it('уровень языков — честно; резюме нет до английского PDF (решение владельца 14.12.2026) — первая кнопка — окно связи', () => {
+		expect(ABOUT_EN.languages?.map(l => `${l.label}: ${l.value}`)).toEqual([
+			'Russian: native',
+			'English: basic — technical documentation and written communication',
+		])
+		expect(ABOUT_EN.intro.resume).toBeUndefined()
+		expect(ABOUT_EN.intro.contact).toBeTruthy()
+		expect(ABOUT_INTRO.resume).toBeTruthy()
 	})
 })

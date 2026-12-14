@@ -10,6 +10,8 @@ import { EN_INDEXED, EN_PAGES, HREFLANG_ENABLED } from '../data/enPages'
 import { PRERENDER_PATHS, SITEMAP_PATHS } from '../data/sitemap'
 import { getProject } from '../data/projects'
 import { fileForPath, prerenderAll, renderPage } from '../entry-server'
+import { NOT_FOUND_FILES } from '../app/staticRoutes'
+import { ABOUT_EN } from '../data/about.en'
 
 const SITE = 'https://example.com'
 const read = (file: string) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8')
@@ -116,8 +118,16 @@ describe('пререндер: head', () => {
 		expect(alternateLinks('/', SITE)).toEqual(pair)
 		expect(alternateLinks('/en', SITE)).toEqual(pair)
 		expect(alternateLinks('/en/', SITE)).toEqual(pair)
-		expect(alternateLinks('/about', SITE)).toEqual([])
+		expect(alternateLinks('/services', SITE)).toEqual([])
 		expect(alternateLinks('/', undefined)).toEqual([])
+		// Пара «Обо мне» (14.12.2026) — та же с обеих сторон
+		const about = [
+			{ hreflang: 'ru', href: `${SITE}/about` },
+			{ hreflang: 'en', href: `${SITE}/en/about` },
+			{ hreflang: 'x-default', href: `${SITE}/en/about` },
+		]
+		expect(alternateLinks('/about', SITE)).toEqual(about)
+		expect(alternateLinks('/en/about', SITE)).toEqual(about)
 	})
 
 	it('documentHtml: <html lang>, og:locale, og:site_name и hreflang по версии; у русской шаблон не меняется', () => {
@@ -200,7 +210,53 @@ describe('пререндер: рендер приложения без DOM', () 
 
 	it('русская страница: переключатель ведёт на английскую пару, без пары — на /en', async () => {
 		expect((await renderPage('/')).html).toMatch(/<a class="localeSwitch" href="\/en" hrefLang="en">/)
-		expect((await renderPage('/about')).html).toMatch(/<a class="localeSwitch" href="\/en" hrefLang="en">/)
+		expect((await renderPage('/about')).html).toMatch(/<a class="localeSwitch" href="\/en\/about" hrefLang="en">/)
+		expect((await renderPage('/contacts')).html).toMatch(/<a class="localeSwitch" href="\/en\/contacts" hrefLang="en">/)
+		expect((await renderPage('/services')).html).toMatch(/<a class="localeSwitch" href="\/en" hrefLang="en">/)
+	})
+
+	it('/en/about — английская «Обо мне»: свой текст и мета, без резюме и ссылок на непереведённые страницы, языки', async () => {
+		const page = await renderPage('/en/about')
+		expect(page.notFound).toBe(false)
+		expect(page.head).toMatchObject({ lang: 'en', title: META_EN.about.title, noindex: true })
+		expect(page.html).toMatch(/<a class="localeSwitch" href="\/about" hrefLang="ru">/)
+		expect(page.html).toContain(ABOUT_EN.intro.text)
+		expect(page.html).toContain('March 2025 – present')
+		expect(page.html).toContain('languageList')
+		expect(page.html).not.toContain('.pdf')
+		// Портфолио и условия для агентств не переведены: «See projects» ведёт к кейсам английской главной
+		expect(page.html).toContain('href="/en#projects"')
+		expect(page.html).not.toContain('href="/services/agencies"')
+		expect(page.html).not.toContain('href="/portfolio"')
+		// Меню /en: About подсвечен, Contact рядом, непереведённых разделов нет
+		expect(page.html).toMatch(/aria-current="page" class="is-active[^"]*"[^>]*href="\/en\/about"/)
+		expect(page.html).toContain('href="/en/contacts"')
+		expect(page.html).not.toContain('href="/services"')
+		expect(page.html).not.toContain('<form')
+		expect(ownText(page.html)).not.toMatch(/[А-Яа-яЁё]/)
+	})
+
+	it('/en/contacts — без формы, вопросов, телефона и MAX; прямые контакты один раз — футер без блока', async () => {
+		const page = await renderPage('/en/contacts')
+		expect(page.notFound).toBe(false)
+		expect(page.head).toMatchObject({ lang: 'en', title: META_EN.contacts.title, noindex: true })
+		expect(page.html).toMatch(/<a class="localeSwitch" href="\/contacts" hrefLang="ru">/)
+		expect(page.html).not.toContain('<form')
+		expect(page.html).not.toMatch(/tel:|max\.ru/)
+		expect(page.html).not.toContain('id="faq"')
+		expect(page.html).not.toContain('href="/privacy"')
+		expect(page.html.match(/class="directContacts"/g)).toHaveLength(1)
+		expect(page.html).toContain('siteFooter siteFooter--bare')
+		expect(page.html).not.toContain('siteFooter__main')
+		expect(page.html).toContain('languageList')
+		expect(page.html).toMatch(/aria-current="page" class="is-active[^"]*"[^>]*href="\/en\/contacts"/)
+		expect(ownText(page.html)).not.toMatch(/[А-Яа-яЁё]/)
+
+		// Русские контакты — по-прежнему форма на странице и футер без формы
+		const ru = await renderPage('/contacts')
+		expect(ru.html).toContain('<form')
+		expect(ru.html).toContain('siteFooter siteFooter--bare')
+		expect(ru.html).not.toContain('directContacts')
 	})
 
 	it('/en/… без перевода — страница 404 английской версии', async () => {
@@ -211,10 +267,26 @@ describe('пререндер: рендер приложения без DOM', () 
 		}
 	})
 
-	it('prerenderAll: все адреса и 404.html, ни один адрес списка не стал 404', async () => {
+	it('prerenderAll: все адреса и страницы 404 обеих версий, ни один адрес списка не стал 404', async () => {
 		const files = await prerenderAll(TEMPLATE)
-		expect(files.map(f => f.file)).toEqual([...PRERENDER_PATHS.map(fileForPath), '404.html'])
-		for (const f of files.slice(0, -1)) expect(f.html, f.file).toMatch(/<h1[\s>]/)
-		expect(files.at(-1)!.html).toContain('content="noindex"')
+		expect(files.map(f => f.file)).toEqual([...PRERENDER_PATHS.map(fileForPath), NOT_FOUND_FILES.ru, NOT_FOUND_FILES.en])
+		for (const f of files.slice(0, -2)) expect(f.html, f.file).toMatch(/<h1[\s>]/)
+
+		const [ru, en] = files.slice(-2).map(f => f.html)
+		for (const html of [ru, en]) {
+			expect(html).toContain('<meta name="robots" content="noindex" />')
+			expect(html).not.toContain('rel="canonical"')
+			// Одна страница на любые адреса — без гидратации
+			expect(html).not.toContain('data-prerendered')
+		}
+		expect(ru).toContain('<html lang="ru">')
+		expect(ru).toContain(`<title>${SITE_META.notFound.title}</title>`)
+		// Английская 404 — английский текст сразу в HTML, ссылка на английскую главную
+		expect(en).toContain('<html lang="en">')
+		expect(en).toContain(`<title>${META_EN.notFound.title}</title>`)
+		expect(en).toContain('<meta property="og:locale" content="en_US" />')
+		expect(en).toContain('href="/en"')
+		const root = en.slice(en.indexOf('<div id="root">'))
+		expect(ownText(root)).not.toMatch(/[А-Яа-яЁё]/)
 	}, 30_000)
 })

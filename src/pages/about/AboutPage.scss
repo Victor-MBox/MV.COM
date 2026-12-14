@@ -39,6 +39,14 @@
 		gap: 12px 24px;
 	}
 
+	// Языки в блоке для команд — только английская версия (LanguageList): на разделителе, перед кнопками
+	&__languages {
+		max-width: 760px;
+		margin-bottom: 32px;
+		padding-top: 24px;
+		border-top: 1px solid var(--border);
+	}
+
 	&__details {
 		display: flex;
 		flex-direction: column;

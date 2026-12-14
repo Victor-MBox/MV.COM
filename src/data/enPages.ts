@@ -5,7 +5,7 @@
  * префикса: '/' — это /en. Страница переведена → добавить путь сюда; тесты sitemap.test.ts и prerender.test.ts
  * проверят маршрут, готовый HTML и 404 у остальных
  */
-export const EN_PAGES: string[] = ['/']
+export const EN_PAGES: string[] = ['/', '/about', '/contacts']
 
 /**
  * Английская версия открыта для индекса (этап 6 плана). Пока false: у /en-страниц meta robots noindex и их нет в

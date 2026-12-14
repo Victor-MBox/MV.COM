@@ -1,4 +1,5 @@
 import { NBSP } from '../components/stat/formatStat'
+import { CONTACTS } from '../data/contacts'
 import type { Headline } from '../components/sectionHead/SectionHead'
 
 /**
@@ -143,6 +144,8 @@ export const UI_RU = {
 		leadWithForm: 'Напишите в Telegram или отправьте сообщение через форму.',
 		leadNoForm: 'Напишите в Telegram или на почту.',
 		status: 'Открыт для проектов',
+		/** Формат работы под статусом — без города и часового пояса (решение владельца от 20.10.2026) */
+		place: CONTACTS.location,
 		channelsLabel: 'каналы',
 		// TODO (владелец): заголовки колонок и блока вопросов
 		channels: { text: 'Как связаться' } as Headline,

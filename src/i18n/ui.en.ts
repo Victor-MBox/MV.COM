@@ -4,7 +4,7 @@ import type { Ui } from './ui.ru'
 /**
  * Строки интерфейса английской версии — пара ui.ru.ts того же типа `Ui` (TypeScript не соберёт набор без строки).
  * Американский английский, коротко (docs/en-version-plan.md §4). Подписи страниц, которых в /en ещё нет (услуги,
- * кейсы, контакты, портфолио), — черновик: их вычитка идёт вместе с переводом страницы (план §9, этап 4)
+ * кейсы, портфолио), — черновик: их вычитка идёт вместе с переводом страницы (план §9, этап 4)
  */
 
 const enPlural = new Intl.PluralRules('en')
@@ -110,12 +110,16 @@ export const UI_EN: Ui = {
 		home: 'Home',
 		services: 'Services',
 	},
+	// Страница /en/contacts (14.12.2026): формы нет — шапка, прямые контакты, языки, GitHub (ContactsPage, DirectContactsPage).
+	// Строки формы, вопросов и подписи каналов MAX и телефона в английской версии не выводятся — пара для типа Ui
+	// TODO (владелец): H1, вступление и заголовок каналов
 	contacts: {
 		label: 'contact',
-		title: { text: 'Let’s talk about your project', accent: 'your project' } as Headline,
+		title: { text: 'Let’s discuss your project', accent: 'your project' } as Headline,
 		leadWithForm: 'Message me on Telegram or send a note through the form.',
 		leadNoForm: 'Message me on Telegram or by email.',
 		status: 'Open to projects',
+		place: 'Working remotely',
 		channelsLabel: 'channels',
 		channels: { text: 'How to reach me' } as Headline,
 		formLabel: 'request',

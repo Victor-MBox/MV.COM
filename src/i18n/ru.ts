@@ -3,6 +3,7 @@ import { UI_RU } from './ui.ru'
 import { HOME } from '../data/home'
 import { PROJECT_COPY } from '../data/projects'
 import { RU_META } from '../data/meta'
+import { ABOUT } from '../data/about'
 
 /** Набор русской версии — в основном бандле; значения — те же данные, что были в компонентах и src/data */
 export const RU: Bundle = {
@@ -11,5 +12,6 @@ export const RU: Bundle = {
 	home: HOME,
 	projects: PROJECT_COPY,
 	meta: RU_META,
+	about: ABOUT,
 	direct: null,
 }

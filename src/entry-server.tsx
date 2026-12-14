@@ -6,7 +6,8 @@ import { HeadReportContext, documentHtml, headTags } from './app/head'
 import type { HeadMeta, HeadTags } from './app/head'
 import { SITE_URL } from './data/meta'
 import { PRERENDER_PATHS } from './data/sitemap'
-import { localeOf } from './i18n/locale'
+import { EN_PREFIX, localeOf } from './i18n/locale'
+import { NOT_FOUND_FILES } from './app/staticRoutes'
 import { loadEn } from './i18n/loadEn'
 
 /**
@@ -16,8 +17,14 @@ import { loadEn } from './i18n/loadEn'
  * window и document, живёт в эффектах, а порталы ждут клиента (hooks/useIsClient.ts)
  */
 
-/** Адрес, которого нет ни в одном маршруте: по нему рендерится 404.html */
-const NOT_FOUND_PROBE = '/__prerender-not-found__'
+/**
+ * Адреса, которых нет ни в одном маршруте: по ним рендерятся страницы 404 версий — 404.html и en/404.html
+ * (app/staticRoutes.ts NOT_FOUND_FILES; nginx отдаёт английскую на /en/…)
+ */
+const NOT_FOUND_PROBES = {
+	ru: '/__prerender-not-found__',
+	en: `${EN_PREFIX}/__prerender-not-found__`,
+} as const
 
 /** `notFound` — отрендерилась страница 404 (её мета с noindex); noindex английской версии до индексации — не 404 */
 export type RenderedPage = { html: string; head: HeadTags; notFound: boolean }
@@ -50,7 +57,8 @@ export async function renderPage(path: string): Promise<RenderedPage> {
 export const fileForPath = (path: string) => (path === '/' ? 'index.html' : `${path.replace(/^\/+|\/+$/g, '')}/index.html`)
 
 /**
- * Все страницы сборки: HTML каждого адреса PRERENDER_PATHS и 404.html. `template` — dist/index.html клиентской сборки
+ * Все страницы сборки: HTML каждого адреса PRERENDER_PATHS и страницы 404 версий — 404.html и en/404.html (path null:
+ * без гидратации, приложение рендерится заново на любом адресе). `template` — dist/index.html клиентской сборки
  * (с подключёнными скриптами и стилями). Адрес из списка, который отрендерился страницей 404, — ошибка сборки:
  * значит, список и данные разошлись
  */
@@ -61,7 +69,10 @@ export async function prerenderAll(template: string) {
 		if (page.notFound) throw new Error(`Пререндер: ${path} отрендерился как 404 — адреса нет в данных сайта`)
 		files.push({ file: fileForPath(path), html: documentHtml(template, { path, ...page }) })
 	}
-	const notFound = await renderPage(NOT_FOUND_PROBE)
-	files.push({ file: '404.html', html: documentHtml(template, { path: null, ...notFound }) })
+	for (const locale of ['ru', 'en'] as const) {
+		const notFound = await renderPage(NOT_FOUND_PROBES[locale])
+		if (!notFound.notFound) throw new Error(`Пререндер: ${NOT_FOUND_PROBES[locale]} не отрендерился как 404`)
+		files.push({ file: NOT_FOUND_FILES[locale], html: documentHtml(template, { path: null, ...notFound }) })
+	}
 	return files
 }

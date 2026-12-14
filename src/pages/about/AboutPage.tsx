@@ -5,35 +5,37 @@ import DimAccordion from '../../components/dimAccordion/DimAccordion'
 import Reveal from '../../components/reveal/Reveal'
 import Button from '../../components/button/Button'
 import Chip from '../../components/chip/Chip'
+import LanguageList from '../../components/languageList/LanguageList'
 import { useContactModal } from '../../components/contactModal/ContactModalContext'
-import { EXPERIENCE, STACK_COPY, STACK_GROUPS, formatPeriod } from '../../data/experience'
-import { ABOUT_AREAS, ABOUT_INTRO, ABOUT_SECTIONS, ABOUT_TEAMS } from '../../data/about'
 import { CONTACT_LINKS } from '../../data/contacts'
 import portraitDark from '../../resources/victor-about.webp'
 import portraitLight from '../../resources/victor-about-light.webp'
 import { useTheme } from '../../hooks/useTheme'
 import { useDocumentMeta } from '../../hooks/useDocumentMeta'
-import { SITE_META } from '../../data/meta'
+import { useI18n, useLocalePath } from '../../i18n/I18nContext'
 import './AboutPage.scss'
-
-const S = ABOUT_SECTIONS
 
 /**
  * «Обо мне» (ТЗ от 21.10.2026 «реальный опыт» и правка того же дня; docs/design-spec.md §9): представление с фото →
  * опыт аккордеоном → задачи → технологии → для агентств и команд; финал — общий футер. Проектов здесь нет — они
- * в портфолио. Тексты — data/about.ts и data/experience.ts. Опыт не прячется за Reveal: содержание видно без
- * декоративной анимации
+ * в портфолио. Тексты — набор версии (bundle.about: data/about.ts, английская пара — about.en.ts), мета — bundle.meta.
+ * Ссылки — в своей версии (useLocalePath); на страницу без перевода — не показываются. В английской версии нет
+ * резюме (этап 5 плана) — первая кнопка открывает окно связи; в блоке для команд — языки. Опыт не прячется за Reveal:
+ * содержание видно без декоративной анимации
  */
 export default function AboutPage() {
 	const { open } = useContactModal()
 	const { isLight } = useTheme()
-	useDocumentMeta(SITE_META.about)
+	const { about, meta } = useI18n()
+	const paths = useLocalePath()
+	useDocumentMeta(meta.about)
+	const { intro, sections: S, teams } = about
 
-	const experience = EXPERIENCE.map((e, i) => ({
+	const experience = about.experience.map((e, i) => ({
 		id: e.from,
 		number: String(i + 1).padStart(2, '0'),
 		title: e.title,
-		meta: `${e.role} · ${formatPeriod(e)}`,
+		meta: `${e.role} · ${about.period(e)}`,
 		content: (
 			<ul className='aboutPage__details'>
 				{e.details.map(d => (
@@ -46,30 +48,36 @@ export default function AboutPage() {
 	return (
 		<div className='aboutPage'>
 			<PageHead
-				label={ABOUT_INTRO.label}
-				title={{ text: ABOUT_INTRO.title }}
-				lead={ABOUT_INTRO.text}
-				meta={ABOUT_INTRO.role.split(' · ').map((part, i) => (
+				label={intro.label}
+				title={{ text: intro.title }}
+				lead={intro.text}
+				meta={intro.role.split(' · ').map((part, i) => (
 					// Переносится только после «·»: «PHP / Laravel / React» не рвётся на узком экране
 					<Fragment key={part}>
-						{i > 0 && '\u00a0· '}
+						{i > 0 && ' · '}
 						<span className='aboutPage__nowrap'>{part}</span>
 					</Fragment>
 				))}
 				asideFirst
 				actions={
 					<>
-						<Button href={ABOUT_INTRO.resume.href} newTab arrow arrowGlyph='↗'>
-							{ABOUT_INTRO.resume.label}
-						</Button>
-						<Button variant='secondary' to={ABOUT_INTRO.works.to}>
-							{ABOUT_INTRO.works.label}
+						{intro.resume ? (
+							<Button href={intro.resume.href} newTab arrow arrowGlyph='↗'>
+								{intro.resume.label}
+							</Button>
+						) : (
+							<Button arrow onClick={() => open()}>
+								{intro.contact}
+							</Button>
+						)}
+						<Button variant='secondary' to={paths.to(intro.works.to)}>
+							{intro.works.label}
 						</Button>
 					</>
 				}
 				aside={
 					<div className='aboutPage__photo'>
-						<img src={isLight ? portraitLight : portraitDark} alt={ABOUT_INTRO.photoAlt} width={720} height={900} />
+						<img src={isLight ? portraitLight : portraitDark} alt={intro.photoAlt} width={720} height={900} />
 					</div>
 				}
 			/>
@@ -85,7 +93,7 @@ export default function AboutPage() {
 				<div className='container'>
 					<SectionHead label={S.areas.label} title={S.areas.title} />
 					<ul className='aboutPage__areas'>
-						{ABOUT_AREAS.map((a, i) => (
+						{about.areas.map((a, i) => (
 							<Reveal as='li' key={a.title} index={i} className='aboutPage__area'>
 								<span className='aboutPage__num' aria-hidden='true'>
 									{String(i + 1).padStart(2, '0')}
@@ -100,10 +108,10 @@ export default function AboutPage() {
 
 			<section className='section' id='stack'>
 				<div className='container'>
-					<SectionHead label={S.stack.label} title={S.stack.title} lead={STACK_COPY.lead} />
+					<SectionHead label={S.stack.label} title={S.stack.title} lead={about.stack.lead} />
 					<Reveal>
 						<ul className='aboutPage__stack'>
-							{STACK_GROUPS.map(g => (
+							{about.stack.groups.map(g => (
 								<li key={g.title} className='aboutPage__stackRow'>
 									<h3 className='aboutPage__stackTitle'>{g.title}</h3>
 									<ul className='aboutPage__chips'>
@@ -116,24 +124,31 @@ export default function AboutPage() {
 								</li>
 							))}
 						</ul>
-						<p className='aboutPage__also'>{STACK_COPY.also}</p>
+						<p className='aboutPage__also'>{about.stack.also}</p>
 					</Reveal>
 				</div>
 			</section>
 
 			<section className='section' id='teams'>
 				<div className='container'>
-					<SectionHead label={S.teams.label} title={S.teams.title} lead={ABOUT_TEAMS.text} />
+					<SectionHead label={S.teams.label} title={S.teams.title} lead={teams.text} />
+					{about.languages && (
+						<Reveal className='aboutPage__languages'>
+							<LanguageList items={about.languages} />
+						</Reveal>
+					)}
 					<Reveal className='aboutPage__actions'>
-						<Button variant='secondary' arrow onClick={() => open(ABOUT_TEAMS.topic)}>
-							{ABOUT_TEAMS.cta}
+						<Button variant='secondary' arrow onClick={() => open(teams.topic)}>
+							{teams.cta}
 						</Button>
 						<Button variant='text' href={CONTACT_LINKS.github} arrowGlyph='↗'>
-							{ABOUT_TEAMS.github}
+							{teams.github}
 						</Button>
-						<Button variant='text' to={ABOUT_TEAMS.agencies.to}>
-							{ABOUT_TEAMS.agencies.label}
-						</Button>
+						{paths.has(teams.agencies.to) && (
+							<Button variant='text' to={paths.to(teams.agencies.to)}>
+								{teams.agencies.label}
+							</Button>
+						)}
 					</Reveal>
 				</div>
 			</section>

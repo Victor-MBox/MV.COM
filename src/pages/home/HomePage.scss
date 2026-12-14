@@ -220,37 +220,11 @@
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 	}
 
+	// Языки (components/languageList) на разделителе под колонками
 	&__languages {
 		margin-top: 40px;
 		padding-top: 24px;
 		border-top: 1px solid var(--border);
-
-		dl {
-			display: grid;
-			gap: 12px;
-		}
-
-		div {
-			display: grid;
-			grid-template-columns: 160px minmax(0, 1fr);
-			gap: 24px;
-			align-items: baseline;
-		}
-
-		dt {
-			font-family: var(--font-mono);
-			font-size: 13px;
-			line-height: 1.4;
-			letter-spacing: 0;
-			color: var(--text-muted);
-		}
-
-		dd {
-			font-size: 17px;
-			line-height: 1.5;
-			letter-spacing: -0.01em;
-			color: var(--text-body);
-		}
 	}
 }
 
@@ -416,11 +390,6 @@
 			padding-top: 24px;
 			border-top: 1px solid var(--border);
 		}
-	}
-
-	.homeFormat__languages div {
-		grid-template-columns: 1fr;
-		gap: 4px;
 	}
 
 	.homeAbout {

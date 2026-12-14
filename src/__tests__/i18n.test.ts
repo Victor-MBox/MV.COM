@@ -5,6 +5,9 @@ import { HOME_EN } from '../data/home.en'
 import { PROJECTS } from '../data/projects'
 import { PROJECT_COPY_EN } from '../data/projects.en'
 import { DIRECT_EN } from '../data/contacts.en'
+import { ABOUT_EN } from '../data/about.en'
+import { META_EN } from '../data/meta.en'
+import { RU_META } from '../data/meta'
 import { UI_RU } from '../i18n/ui.ru'
 import { UI_EN } from '../i18n/ui.en'
 import { alternatePath, basePath, hasPage, localeOf, localePath, pathIn } from '../i18n/locale'
@@ -53,9 +56,21 @@ describe('i18n: адреса версий', () => {
 		expect(alternatePath('/')).toBe('/en')
 		expect(alternatePath('/en')).toBe('/')
 		expect(alternatePath('/en/')).toBe('/')
-		expect(alternatePath('/about')).toBe('/en')
+		expect(alternatePath('/services')).toBe('/en')
 		expect(alternatePath('/portfolio/norandoms?x=1')).toBe('/en')
 		expect(alternatePath('/en/portfolio/norandoms')).toBe('/portfolio/norandoms')
+	})
+
+	it('«Обо мне» и контакты переведены (14.12.2026): переключатель ведёт на пару в обе стороны', () => {
+		expect(EN_PAGES).toEqual(['/', '/about', '/contacts'])
+		for (const p of ['/about', '/contacts']) {
+			expect(alternatePath(p)).toBe(`/en${p}`)
+			expect(alternatePath(`/en${p}`)).toBe(p)
+			expect(alternatePath(`/en${p}/`)).toBe(p)
+			expect(localePath(p, 'en')).toBe(`/en${p}`)
+		}
+		// Сравнения путей без префикса (футер на /contacts, подсветка меню) — через basePath
+		expect(basePath('/en/contacts')).toBe('/contacts')
 	})
 })
 
@@ -87,11 +102,19 @@ describe('i18n: словари и данные', () => {
 		expect(text).not.toMatch(/₽|руб/)
 		// Типографика: апостроф ’, не машинописный '
 		expect(text).not.toMatch(/\w'\w/)
-		expect(JSON.stringify([UI_EN, PROJECT_COPY_EN, DIRECT_EN])).not.toMatch(/\w'\w/)
+		expect(JSON.stringify([UI_EN, PROJECT_COPY_EN, DIRECT_EN, ABOUT_EN, META_EN])).not.toMatch(/\w'\w/)
 		// Своя структура: без процесса, цен и FAQ русской главной — с блоком «How I work»
 		expect(HOME_EN.sections).toEqual(['projects', 'services', 'format', 'about'])
 		expect(HOME.sections).toEqual(['projects', 'services', 'process', 'pricing', 'about', 'faq'])
 		expect(HOME_EN.format?.languages.map(l => l.value).join(' ')).toMatch(/basic/)
+	})
+
+	it('мета английских страниц: у каждой страницы версии своя, без кириллицы и рублей; ключи — как у русской', () => {
+		expect(Object.keys(META_EN).sort()).toEqual(Object.keys(RU_META).sort())
+		const text = JSON.stringify(META_EN)
+		expect(text).not.toMatch(/[А-Яа-яЁё]|₽/)
+		const titles = Object.values(META_EN).map(m => m.title)
+		expect(new Set(titles).size).toBe(titles.length)
 	})
 
 	it('прямые контакты английской версии: почта, Telegram, WhatsApp, LinkedIn — без телефона и MAX', () => {
