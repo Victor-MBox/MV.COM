@@ -5,6 +5,7 @@ import { PROJECT_COPY_EN } from '../data/projects.en'
 import { META_EN } from '../data/meta.en'
 import { DIRECT_EN } from '../data/contacts.en'
 import { ABOUT_EN } from '../data/about.en'
+import { CATALOG_EN } from '../data/catalog.en'
 
 /**
  * Набор английской версии — отдельный чанк: импортируется только динамически (loadEn.ts), русские посетители его не
@@ -17,5 +18,6 @@ export const EN: Bundle = {
 	projects: PROJECT_COPY_EN,
 	meta: META_EN,
 	about: ABOUT_EN,
+	catalog: CATALOG_EN,
 	direct: DIRECT_EN,
 }

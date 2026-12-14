@@ -63,12 +63,14 @@ export function localePath(path: string, locale: Locale): string {
 export const otherLocale = (locale: Locale): Locale => (locale === 'ru' ? 'en' : 'ru')
 
 /**
- * Пара адреса `pathname` в другой версии — для переключателя RU / EN и hreflang. С английской — всегда русская страница
- * (у русской версии есть всё); с русской — английская пара, а если перевода нет — английская главная
+ * Пара адреса `pathname` в другой версии — для переключателя RU / EN и hreflang. С английской страницы — русская
+ * (у русской версии есть всё); с русской — английская пара, а если перевода нет — английская главная. Страница 404
+ * ведёт на главную другой версии: английский адрес не из EN_PAGES — это 404 (так и `en/404.html`, пререндеренная по
+ * служебному адресу), русский неизвестный адрес пары не имеет и уже ведёт на /en
  */
 export function alternatePath(pathname: string): string {
 	const locale = localeOf(pathname)
 	const base = trimSlash(splitPath(basePath(pathname))[0])
-	if (locale === 'en') return base
+	if (locale === 'en') return hasPage(base, 'en') ? base : '/'
 	return hasPage(base, 'en') ? pathIn(base, 'en') : EN_PREFIX
 }

@@ -140,13 +140,15 @@ export type HeroCopy = {
  */
 export type HomeSection = 'projects' | 'services' | 'process' | 'pricing' | 'format' | 'about' | 'faq'
 
-/** Карточка услуги без цены и страницы — английская главная (набор утверждён владельцем 14.12.2026, план §5) */
+/** Карточка услуги без цены — английская главная (набор утверждён владельцем 14.12.2026, план §5) */
 export type ServiceCard = {
 	key: string
 	/** Мини-интерфейс карточки — композиция одного из русских офферов */
 	visual: MiniUiVariant
 	title: string
 	line: string
+	/** Страница услуги — русский путь (/services/web-service); ссылку на версию строит useLocalePath */
+	to: string
 }
 
 /** «Как я работаю» — формат работы и языки (английская главная, план §4 «Подача») */

@@ -1,4 +1,4 @@
-import type { Experience, StackGroup } from './experience'
+import type { Experience, ProcessStep, StackGroup } from './experience'
 
 /**
  * Опыт и технологии «Обо мне» английской версии — пары EXPERIENCE, STACK_GROUPS и STACK_COPY (experience.ts) того же
@@ -79,4 +79,38 @@ export const STACK_GROUPS_EN: StackGroup[] = [
 export const STACK_COPY_EN = {
 	lead: 'I choose tools for the task and work with what your project already runs on.',
 	also: 'I’ve also worked with Python bots, jQuery, OpenCart and Tilda.',
+}
+
+/**
+ * Процесс новой разработки английской версии — пара PROCESS и PROCESS_COPY: /en/services и страницы услуг без своих
+ * шагов. «Every week» в шаге 03 — то же обязательство, что в русском. Вступление — без «договора» (форма работы с
+ * зарубежными не выбрана, план §1): «agree on terms with me directly»
+ */
+// TODO (владелец): вступление про ответственность — «agree on terms» вместо «заключаете договор»
+export const PROCESS_EN: ProcessStep[] = [
+	{
+		step: '01',
+		title: 'Goals and estimate',
+		text: 'We discuss your business, your users, the features you need and any constraints. If the estimate requires studying an existing project, we first agree on the scope of that review.',
+	},
+	{
+		step: '02',
+		title: 'Structure and interface',
+		text: 'We agree on pages and user flows. I design the interface or work from your mockups.',
+	},
+	{
+		step: '03',
+		title: 'Build and testing',
+		text: 'I build the agreed features and show you a working version every week. Before launch, we test forms, integrations and the main flows.',
+	},
+	{
+		step: '04',
+		title: 'Launch and handover',
+		text: 'I deploy the project to your domain, hand over access and show you how to use the admin tools.',
+	},
+]
+
+export const PROCESS_COPY_EN = {
+	lead: 'You discuss the project and agree on terms with me directly. I lead the work and I’m responsible to you for the agreed result. If needed, I bring in specialists, assign tasks and review their work. We agree on the team and the cost before work starts.',
+	note: 'New tasks outside the agreed scope are estimated separately first.',
 }

@@ -13,6 +13,9 @@ import { PROJECT_COPY_EN } from '../data/projects.en'
 import { fileForPath, prerenderAll, renderPage } from '../entry-server'
 import { NOT_FOUND_FILES } from '../app/staticRoutes'
 import { ABOUT_EN } from '../data/about.en'
+import { OFFERS, offerPath } from '../data/offers'
+import { OFFERS_EN } from '../data/offers.en'
+import { SUPPORT_PACKAGES_EN } from '../data/pricing.en'
 
 const SITE = 'https://example.com'
 const read = (file: string) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8')
@@ -107,7 +110,7 @@ describe('пререндер: head', () => {
 			alternates: [],
 		})
 		// 404 английской версии — как русская: без canonical
-		expect(headTags(META_EN.notFound, '/en/services', SITE)).toMatchObject({ lang: 'en', url: undefined, noindex: true })
+		expect(headTags(META_EN.notFound, '/en/services/landing', SITE)).toMatchObject({ lang: 'en', url: undefined, noindex: true })
 	})
 
 	it('hreflang: у страницы с парой — ru, en и x-default (→ en), одинаково с обеих версий; без пары и без домена — нет', () => {
@@ -119,8 +122,13 @@ describe('пререндер: head', () => {
 		expect(alternateLinks('/', SITE)).toEqual(pair)
 		expect(alternateLinks('/en', SITE)).toEqual(pair)
 		expect(alternateLinks('/en/', SITE)).toEqual(pair)
-		expect(alternateLinks('/services', SITE)).toEqual([])
+		// Без пары: лендинг и продвижение в /en не переводятся
+		expect(alternateLinks('/services/landing', SITE)).toEqual([])
+		expect(alternateLinks('/services/promotion/seo', SITE)).toEqual([])
 		expect(alternateLinks('/', undefined)).toEqual([])
+		// Пара каталога услуг (14.12.2026)
+		expect(alternateLinks('/en/services/support', SITE)).toEqual(alternateLinks('/services/support', SITE))
+		expect(alternateLinks('/services/support', SITE)[1]).toEqual({ hreflang: 'en', href: `${SITE}/en/services/support` })
 		// Пара «Обо мне» (14.12.2026) — та же с обеих сторон
 		const about = [
 			{ hreflang: 'ru', href: `${SITE}/about` },
@@ -217,7 +225,16 @@ describe('пререндер: рендер приложения без DOM', () 
 		expect((await renderPage('/')).html).toMatch(/<a class="localeSwitch" href="\/en" hrefLang="en">/)
 		expect((await renderPage('/about')).html).toMatch(/<a class="localeSwitch" href="\/en\/about" hrefLang="en">/)
 		expect((await renderPage('/contacts')).html).toMatch(/<a class="localeSwitch" href="\/en\/contacts" hrefLang="en">/)
-		expect((await renderPage('/services')).html).toMatch(/<a class="localeSwitch" href="\/en" hrefLang="en">/)
+		// Услуги (14.12.2026) — каталог и шесть страниц на свою пару; лендинг (внутри «Websites & landing pages»), магазин,
+		// мобильные приложения и продвижение без пары — на /en
+		expect((await renderPage('/services')).html).toMatch(/<a class="localeSwitch" href="\/en\/services" hrefLang="en">/)
+		for (const o of OFFERS_EN) {
+			const html = (await renderPage(offerPath(o))).html
+			expect(html).toContain(`<a class="localeSwitch" href="/en${offerPath(o)}" hrefLang="en">`)
+		}
+		for (const path of ['/services/landing', '/services/ecommerce', '/services/mobile-apps', '/services/promotion', '/services/promotion/seo']) {
+			expect((await renderPage(path)).html, path).toContain('<a class="localeSwitch" href="/en" hrefLang="en">')
+		}
 		// Портфолио и кейсы (14.12.2026) — на свою пару; «кейс изнутри» без пары — на /en
 		expect((await renderPage('/portfolio')).html).toMatch(/<a class="localeSwitch" href="\/en\/portfolio" hrefLang="en">/)
 		for (const p of PROJECTS) {
@@ -289,13 +306,15 @@ describe('пререндер: рендер приложения без DOM', () 
 		expect(page.html).toContain('March 2025 – present')
 		expect(page.html).toContain('languageList')
 		expect(page.html).not.toContain('.pdf')
-		// «See projects» — английское портфолио (14.12.2026); условия для агентств не переведены — ссылки нет
+		// «See projects» — английское портфолио, «Terms for agencies» — английская страница агентств (14.12.2026)
 		expect(page.html).toContain('href="/en/portfolio"')
+		expect(page.html).toMatch(/href="\/en\/services\/agencies"[^>]*>(<[^>]+>)*Terms for agencies/)
 		expect(page.html).not.toContain('href="/services/agencies"')
 		expect(page.html).not.toContain('href="/portfolio"')
-		// Меню /en: About подсвечен, Contact рядом, непереведённых разделов нет
+		// Меню /en: About подсвечен, Services и Contact рядом, русских разделов нет
 		expect(page.html).toMatch(/aria-current="page" class="is-active[^"]*"[^>]*href="\/en\/about"/)
 		expect(page.html).toContain('href="/en/contacts"')
+		expect(page.html).toContain('href="/en/services"')
 		expect(page.html).not.toContain('href="/services"')
 		expect(page.html).not.toContain('<form')
 		expect(ownText(page.html)).not.toMatch(/[А-Яа-яЁё]/)
@@ -324,8 +343,81 @@ describe('пререндер: рендер приложения без DOM', () 
 		expect(ru.html).not.toContain('directContacts')
 	})
 
+	it('/en/services — каталог: мета, две группы с оглавлением, карточки на /en/services/…, без вопросов и продвижения', async () => {
+		const page = await renderPage('/en/services')
+		expect(page.notFound).toBe(false)
+		expect(page.head).toMatchObject({ lang: 'en', title: META_EN.services.title, noindex: true })
+		expect(page.html).toMatch(/<a class="localeSwitch" href="\/services" hrefLang="ru">/)
+		expect(page.html.match(/<h1[\s>]/g)).toHaveLength(1)
+		// Оглавление групп в шапке — ссылки на якоря английского каталога
+		expect(page.html).toContain('href="/en/services#catalog-build"')
+		expect(page.html).toContain('href="/en/services#catalog-integrate"')
+		for (const o of OFFERS_EN) expect(page.html, o.key).toContain(`href="/en${offerPath(o)}"`)
+		// Ни одной ссылки на русские услуги и непереведённые разделы
+		const links = page.html.replace(/<a class="localeSwitch"[^>]*>/, '')
+		expect(links).not.toMatch(/href="\/services/)
+		expect(links).not.toMatch(/href="\/en\/services\/(landing|ecommerce|mobile-apps|promotion)/)
+		expect(page.html).not.toContain('id="faq"')
+		expect(page.html).not.toContain('<form')
+		// Блок цен — английские форматы, «See plans» — на пакеты поддержки
+		expect(page.html).toContain('Fixed-scope project')
+		expect(page.html).toContain('href="/en/services/support#packages"')
+		// Меню: Services подсвечен
+		expect(page.html).toMatch(/aria-current="page" class="is-active[^"]*"[^>]*href="\/en\/services"/)
+		const own = ownText(page.html)
+		expect(own).not.toMatch(/[А-Яа-яЁё]|₽/)
+		expect(own).not.toMatch(/\w'\w/)
+	})
+
+	it('/en/services/:offer — страница услуги: мета, номер по английскому списку, примеры и соседи только в /en', async () => {
+		for (const [i, o] of OFFERS_EN.entries()) {
+			const path = `/en${offerPath(o)}`
+			const page = await renderPage(path)
+			expect(page.notFound, path).toBe(false)
+			expect(page.head, path).toMatchObject({ lang: 'en', ...META_EN.offer(o.key), noindex: true })
+			expect(page.html).toContain(`<a class="localeSwitch" href="${offerPath(o)}" hrefLang="ru">`)
+			expect(page.html.match(/<h1[\s>]/g), path).toHaveLength(1)
+			expect(page.html).toContain(`service 0${i + 1}`)
+			expect(page.html).toContain(o.priceFrom)
+			// Крошка и «All services» — английский каталог; русских адресов нет, кроме переключателя
+			expect(page.html).toContain('href="/en/services"')
+			const links = page.html.replace(/<a class="localeSwitch"[^>]*>/, '')
+			expect(links, path).not.toMatch(/href="\/(services|portfolio)/)
+			expect(links, path).not.toMatch(/href="\/en\/services\/(landing|ecommerce|mobile-apps|promotion)/)
+			// Примеры — английские кейсы
+			for (const m of page.html.matchAll(/href="(\/en\/portfolio\/[^"]+)"/g)) {
+				expect(EN_PAGES.map(p => `/en${p}`), path).toContain(m[1])
+			}
+			// Вопросов нет (решение владельца 14.12.2026), формы нет — «Discuss…» открывает прямые контакты
+			expect(page.html).not.toContain('id="faq"')
+			expect(page.html).not.toContain('<form')
+			expect(page.html).toMatch(/aria-current="page" class="is-active[^"]*"[^>]*href="\/en\/services"/)
+			const own = ownText(page.html)
+			expect(own, path).not.toMatch(/[А-Яа-яЁё]|₽/)
+			expect(own, path).not.toMatch(/\w'\w/)
+		}
+		// Сайты и лендинги — одна страница: обе цены в шапке
+		const corporate = (await renderPage('/en/services/corporate')).html
+		expect(corporate).toContain('Website')
+		expect(corporate).toContain('Landing page')
+		// Пакеты поддержки — под якорем #packages
+		const support = (await renderPage('/en/services/support')).html
+		expect(support).toContain('id="packages"')
+		for (const p of SUPPORT_PACKAGES_EN) expect(support).toContain(p.label)
+		// Примеры на странице веб-сервисов — английский кейс NoRandoms
+		expect((await renderPage('/en/services/web-service')).html).toContain('href="/en/portfolio/norandoms"')
+	})
+
+	it('русские страницы услуг — прежние: вопросы, русский номер и ссылки', async () => {
+		const page = await renderPage('/services/web-service')
+		expect(page.html).toContain('id="faq"')
+		expect(page.html).toContain(`услуга 0${OFFERS.findIndex(o => o.key === 'web-service') + 1}`)
+		expect((await renderPage('/services')).html).toContain('id="faq"')
+	})
+
 	it('/en/… без перевода — страница 404 английской версии', async () => {
-		for (const path of ['/en/services', '/en/portfolio/nope', '/en/portfolio/norandoms/inside', '/en/nope']) {
+		const untranslated = ['/en/services/landing', '/en/services/ecommerce', '/en/services/mobile-apps', '/en/services/promotion', '/en/services/promotion/seo', '/en/services/nope']
+		for (const path of [...untranslated, '/en/portfolio/nope', '/en/portfolio/norandoms/inside', '/en/nope']) {
 			const page = await renderPage(path)
 			expect(page.notFound, path).toBe(true)
 			expect(page.head).toMatchObject({ lang: 'en', title: META_EN.notFound.title, url: undefined })
@@ -346,6 +438,9 @@ describe('пререндер: рендер приложения без DOM', () 
 		}
 		expect(ru).toContain('<html lang="ru">')
 		expect(ru).toContain(`<title>${SITE_META.notFound.title}</title>`)
+		// Переключатель на 404 — на главную другой версии (исправлено 14.12.2026: с английской вёл на русскую 404)
+		expect(ru).toContain('<a class="localeSwitch" href="/en" hrefLang="en">')
+		expect(en).toContain('<a class="localeSwitch" href="/" hrefLang="ru">')
 		// Английская 404 — английский текст сразу в HTML, ссылка на английскую главную
 		expect(en).toContain('<html lang="en">')
 		expect(en).toContain(`<title>${META_EN.notFound.title}</title>`)

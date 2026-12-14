@@ -7,6 +7,16 @@
  */
 export const EN_PAGES: string[] = [
 	'/',
+	// Каталог и шесть услуг (14.12.2026, docs/en-version-plan.md §5): у каждой услуги свой путь — непереведённые
+	// (/services/landing, ecommerce, mobile-apps) и раздел продвижения /services/promotion… остаются 404. Новая услуга —
+	// добавить сюда и в offers.en.ts (тест i18n сверяет список с OFFERS_EN)
+	'/services',
+	'/services/web-service',
+	'/services/corporate',
+	'/services/interactive',
+	'/services/integrations',
+	'/services/support',
+	'/services/agencies',
 	'/about',
 	'/contacts',
 	// Портфолио и кейсы (14.12.2026): у каждого кейса свой путь — /en/portfolio/<неизвестный> и «кейс изнутри»

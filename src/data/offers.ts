@@ -1050,11 +1050,15 @@ export const PROMOTION_OFFERS = OFFERS.filter(o => o.parent === 'promotion')
 /** «Также могу помочь» на главной — пять новых услуг обычными ссылками под шестью основными карточками */
 export const MORE_OFFERS = pick(['mobile-apps', 'interactive', 'seo', 'context', 'analytics'])
 
-/** Ссылки «смежные услуги» на странице услуги: ключи офферов и 'promotion' — обзор способов продвижения */
-export function relatedLinks(o: Pick<Offer, 'related'>): { label: string; to: string }[] {
+/**
+ * Ссылки «смежные услуги» на странице услуги: ключи офферов и 'promotion' — обзор способов продвижения. `offers` —
+ * каталог версии: названия из него, ключа там нет — ссылки нет. Пути — русские (адрес версии и проверку, есть ли
+ * страница в версии, делает OfferPage)
+ */
+export function relatedLinks(o: Pick<Offer, 'related'>, offers: Offer[] = OFFERS): { label: string; to: string }[] {
 	return (o.related ?? []).flatMap(key => {
 		if (key === 'promotion') return [{ label: 'Все способы продвижения', to: PROMOTION_PATH }]
-		const offer = getOffer(key)
+		const offer = offers.find(x => x.key === key)
 		return offer ? [{ label: offer.title, to: offerPath(offer) }] : []
 	})
 }

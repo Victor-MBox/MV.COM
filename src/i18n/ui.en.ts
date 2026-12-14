@@ -3,8 +3,9 @@ import type { Ui } from './ui.ru'
 
 /**
  * Строки интерфейса английской версии — пара ui.ru.ts того же типа `Ui` (TypeScript не соберёт набор без строки).
- * Американский английский, коротко (docs/en-version-plan.md §4). Подписи страниц, которых в /en ещё нет (услуги), —
- * черновик: их вычитка идёт вместе с переводом страницы (план §9, этап 4); портфолио и кейсы переведены 14.12.2026
+ * Американский английский, коротко (docs/en-version-plan.md §4). Портфолио и кейсы переведены 14.12.2026, услуги — тоже
+ * 14.12.2026 (каталог и шесть страниц; вопросы на них не выводятся). Строки обзора продвижения (directions, startLabel) —
+ * пара для типа Ui: этой страницы в /en нет
  */
 
 const enPlural = new Intl.PluralRules('en')
@@ -164,10 +165,11 @@ export const UI_EN: Ui = {
 		solution: 'what I did',
 		result: 'result',
 	},
+	// TODO (владелец): H1 и лид каталога услуг
 	services: {
 		label: 'services',
 		title: { text: 'Web apps, websites and integrations', accent: 'integrations' } as Headline,
-		lead: 'I build web apps, websites and interactive projects and connect them to the services you already use. Pick a service to see what is included and how we work.',
+		lead: 'I build web apps, websites and interactive projects and connect them to the services you already use. Pick a service to see what’s included, what it costs and how we work together.',
 		index: 'Catalog sections',
 		indexLabel: 'in the catalog',
 		count: (n: number) => `${n} ${enPlural.select(n) === 'one' ? 'service' : 'services'}`,
@@ -181,18 +183,19 @@ export const UI_EN: Ui = {
 		all: 'All services',
 		price: 'price',
 		term: 'timeline',
+		// TODO (владелец): заголовки разделов страницы услуги
 		h2: {
-			fit: { text: 'What it is good for', muted: 'good for' },
+			fit: { text: 'When it’s a good fit', muted: 'a good fit' },
 			outcomes: { text: 'What the project includes', muted: 'includes' },
 			price: { text: 'Pricing and extra work', muted: 'and extra work' },
 			packages: { text: 'Support plans', muted: 'plans' },
-			examples: { text: 'Examples from this area', muted: 'from this area' },
-			process: { text: 'How development goes', muted: 'goes' },
+			examples: { text: 'Projects of this kind', muted: 'of this kind' },
+			process: { text: 'How development works', muted: 'works' },
 			faq: { text: 'Questions before you order', muted: 'before you order' },
 			tech: { text: 'How it works under the hood', muted: 'under the hood' },
 		},
 		labels: {
-			fit: 'who it is for',
+			fit: 'who it’s for',
 			outcomes: 'scope',
 			price: 'pricing',
 			packages: 'plans',
@@ -203,17 +206,17 @@ export const UI_EN: Ui = {
 		fits: 'good fit',
 		notFor: 'not a fit',
 		rate: 'rate',
-		formats: 'ways to work',
+		formats: 'options',
 		start: 'starting price',
 		factors: 'what the estimate depends on',
 		notIncluded: 'not included',
 		payment: 'payment',
 		afterLaunch: 'after launch',
-		paymentText: 'By estimate, paid in stages, or hourly — depending on how clear the scope is before we start.',
+		paymentText: 'A fixed estimate paid in stages, or hourly — depending on how clear the scope is before we start.',
 		perMonth: (price: string) => `${price} / month`,
 		discussPackage: 'Discuss this plan',
 		packageTerms: 'Plan terms',
-		allWorks: 'All work',
+		allWorks: 'All projects',
 		stack: 'Stack',
 		more: 'What else I do in this area',
 		hosting: 'Hosting and handover',

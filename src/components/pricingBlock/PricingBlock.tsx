@@ -1,5 +1,3 @@
-import { AFTER_LAUNCH, PRICING, PRICING_MODELS } from '../../data/pricing'
-import { H2, PRICING_PANEL } from '../../data/home'
 import { useContactModal } from '../contactModal/ContactModalContext'
 import SectionHead from '../sectionHead/SectionHead'
 import type { Headline } from '../sectionHead/SectionHead'
@@ -19,18 +17,19 @@ type Props = {
  * Что влияет на цену» и строки «после запуска» (исправление своих ошибок отдельно от новых задач) и «почасовая ставка»
  * (ставка разработки не относится к продвижению и рекламе — ТЗ от 22.10.2026). Третий формат — «Техническое
  * обслуживание» со ссылкой на пакеты /services/support#packages. Один и тот же блок на главной и /services: строки
- * «как читать цифры» и «чем не занимаюсь» сняты 22.10.2026
+ * «как читать цифры» и «чем не занимаюсь» сняты 22.10.2026. Тексты и цены — каталог версии (bundle.catalog.pricing)
  */
-export default function PricingBlock({ label, title = H2.pricing, id = 'pricing' }: Props) {
+export default function PricingBlock({ label, title, id = 'pricing' }: Props) {
 	const { open } = useContactModal()
-	const { ui } = useI18n()
+	const { ui, catalog } = useI18n()
+	const { pricing } = catalog
 
 	return (
 		<section className='section pricingBlock' id={id}>
 			<div className='container'>
-				<SectionHead label={label ?? ui.pricing.label} title={title} />
+				<SectionHead label={label ?? ui.pricing.label} title={title ?? pricing.title} />
 				<ul className='pricingBlock__cards'>
-					{PRICING_MODELS.map((m, i) => (
+					{pricing.models.map((m, i) => (
 						<Reveal as='li' key={m.key} index={i}>
 							<PriceCard model={m} onDiscuss={open} />
 						</Reveal>
@@ -38,17 +37,17 @@ export default function PricingBlock({ label, title = H2.pricing, id = 'pricing'
 				</ul>
 				<Reveal className='pricingBlock__panel'>
 					<div>
-						<h3 className='pricingBlock__h'>{PRICING_PANEL.agree}</h3>
+						<h3 className='pricingBlock__h'>{pricing.panel.agree}</h3>
 						<ul className='pricingBlock__list pricingBlock__list--dots'>
-							{PRICING.agree.map(item => (
+							{pricing.agree.map(item => (
 								<li key={item}>{item}</li>
 							))}
 						</ul>
 					</div>
 					<div>
-						<h3 className='pricingBlock__h'>{PRICING_PANEL.factors}</h3>
+						<h3 className='pricingBlock__h'>{pricing.panel.factors}</h3>
 						<ol className='pricingBlock__list'>
-							{PRICING.factors.map((item, i) => (
+							{pricing.factors.map((item, i) => (
 								<li key={item}>
 									<span className='pricingBlock__num'>{String(i + 1).padStart(2, '0')}</span>
 									{item}
@@ -60,15 +59,15 @@ export default function PricingBlock({ label, title = H2.pricing, id = 'pricing'
 				<Reveal as='div' className='pricingBlock__details'>
 					<dl>
 						<div>
-							<dt>{PRICING_PANEL.after}</dt>
+							<dt>{pricing.panel.after}</dt>
 							<dd>
-								<p>{AFTER_LAUNCH}</p>
+								<p>{catalog.afterLaunch}</p>
 							</dd>
 						</div>
 						<div>
-							<dt>{PRICING_PANEL.scope}</dt>
+							<dt>{pricing.panel.scope}</dt>
 							<dd>
-								<p>{PRICING.scope}</p>
+								<p>{pricing.scope}</p>
 							</dd>
 						</div>
 					</dl>

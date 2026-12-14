@@ -128,21 +128,26 @@ export const SITE_META = {
  */
 export type LocaleMeta = {
 	home: PageMeta
+	services: PageMeta
 	about: PageMeta
 	contacts: PageMeta
 	portfolio: PageMeta
 	notFound: PageMeta
 	/** Мета страницы кейса по текстам проекта версии (название, тип, строка карточки) */
 	project: (p: { title: string; kind: string; line: string }) => PageMeta
+	/** Мета страницы услуги по ключу оффера версии (у каждого оффера каталога версии она есть — тест) */
+	offer: (key: string) => PageMeta
 }
 
 export const RU_META: LocaleMeta = {
 	home: SITE_META.home,
+	services: SITE_META.services,
 	about: SITE_META.about,
 	contacts: SITE_META.contacts,
 	portfolio: SITE_META.portfolio,
 	notFound: SITE_META.notFound,
 	project: projectMeta,
+	offer: key => OFFER_META[key],
 }
 
 /** «От 150 000 ₽» — стартовая цена оффера из тех же данных, что бейджи и блок стоимости его страницы */

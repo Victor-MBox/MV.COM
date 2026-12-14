@@ -7,7 +7,13 @@ import { PROJECT_COPY_EN } from '../data/projects.en'
 import { DIRECT_EN } from '../data/contacts.en'
 import { ABOUT_EN } from '../data/about.en'
 import { META_EN } from '../data/meta.en'
-import { RU_META, projectMeta } from '../data/meta'
+import { OFFER_META, RU_META, projectMeta } from '../data/meta'
+import { OFFERS, offerPath } from '../data/offers'
+import { OFFERS_EN, CATALOG_GROUPS_EN, CATALOG_COPY_EN } from '../data/offers.en'
+import { SERVICES_EN } from '../data/services.en'
+import { CATALOG_EN } from '../data/catalog.en'
+import { CATALOG_RU } from '../data/catalog'
+import { SUPPORT_PACKAGES } from '../data/pricing'
 import { UI_RU } from '../i18n/ui.ru'
 import { UI_EN } from '../i18n/ui.en'
 import { alternatePath, basePath, hasPage, localeOf, localePath, pathIn } from '../i18n/locale'
@@ -57,15 +63,24 @@ describe('i18n: адреса версий', () => {
 		expect(alternatePath('/')).toBe('/en')
 		expect(alternatePath('/en')).toBe('/')
 		expect(alternatePath('/en/')).toBe('/')
-		expect(alternatePath('/services')).toBe('/en')
+		expect(alternatePath('/services/landing')).toBe('/en')
 		expect(alternatePath('/portfolio/norandoms/inside?x=1')).toBe('/en')
 		expect(alternatePath('/en/portfolio/norandoms')).toBe('/portfolio/norandoms')
 	})
 
-	it('«Обо мне», контакты, портфолио и кейсы переведены (14.12.2026): переключатель ведёт на пару в обе стороны', () => {
+	it('404: переключатель ведёт на главную другой версии — русская 404 на /en, английская — на /', () => {
+		expect(alternatePath('/nope')).toBe('/en')
+		expect(alternatePath('/en/nope')).toBe('/')
+		expect(alternatePath('/en/services/landing')).toBe('/')
+		expect(alternatePath('/en/services/promotion/seo')).toBe('/')
+		expect(alternatePath('/en/portfolio/norandoms/inside')).toBe('/')
+	})
+
+	it('услуги, «Обо мне», контакты, портфолио и кейсы переведены (14.12.2026): переключатель ведёт на пару в обе стороны', () => {
 		const cases = PROJECTS.map(p => `/portfolio/${p.slug}`)
-		expect(EN_PAGES).toEqual(['/', '/about', '/contacts', '/portfolio', ...cases])
-		for (const p of ['/about', '/contacts', '/portfolio', ...cases]) {
+		const offers = OFFERS_EN.map(offerPath)
+		expect(EN_PAGES).toEqual(['/', '/services', ...offers, '/about', '/contacts', '/portfolio', ...cases])
+		for (const p of ['/services', ...offers, '/about', '/contacts', '/portfolio', ...cases]) {
 			expect(alternatePath(p)).toBe(`/en${p}`)
 			expect(alternatePath(`/en${p}`)).toBe(p)
 			expect(alternatePath(`/en${p}/`)).toBe(p)
@@ -78,6 +93,14 @@ describe('i18n: адреса версий', () => {
 		expect(hasPage('/portfolio/norandoms/inside', 'en')).toBe(false)
 		expect(alternatePath('/portfolio/norandoms/inside')).toBe('/en')
 		expect(localePath('/portfolio/norandoms/inside', 'en')).toBe('/portfolio/norandoms/inside')
+		// Услуги без перевода (решение владельца 14.12.2026): лендинг — внутри «Websites & landing pages», магазин,
+		// мобильные приложения и продвижение — не в /en. Ссылки на них из английских страниц скрываются (paths.has)
+		for (const p of ['/services/landing', '/services/ecommerce', '/services/mobile-apps', '/services/promotion', '/services/promotion/seo']) {
+			expect(hasPage(p, 'en'), p).toBe(false)
+			expect(alternatePath(p), p).toBe('/en')
+		}
+		// Якорь пакетов поддержки переносится в английскую версию вместе с путём
+		expect(localePath('/services/support#packages', 'en')).toBe('/en/services/support#packages')
 	})
 })
 
@@ -127,10 +150,21 @@ describe('i18n: словари и данные', () => {
 
 	it('мета английских страниц: у каждой страницы версии своя, без кириллицы и рублей; ключи — как у русской', () => {
 		expect(Object.keys(META_EN).sort()).toEqual(Object.keys(RU_META).sort())
-		const { project, ...pages } = META_EN
+		const { project, offer, ...pages } = META_EN
 		// Мета кейсов — по английским текстам проектов (как projectMeta русской версии)
 		const cases = PROJECTS.map(p => project(withCopy(p, PROJECT_COPY_EN[p.slug])))
-		const all = [...Object.values(pages), ...cases]
+		// Мета услуг — по ключу оффера; без чисел в description: цены /en — черновой пересчёт, в сниппете не закрепляем
+		const offers = OFFERS_EN.map(o => offer(o.key))
+		for (const m of offers) {
+			expect(m.title).toMatch(/ — Victor Matsakov$/)
+			expect(m.title.length).toBeLessThanOrEqual(70)
+			expect(m.description.length).toBeLessThanOrEqual(170)
+			expect(m.description).not.toMatch(/\d|\$/)
+		}
+		expect(pages.services.title.length).toBeLessThanOrEqual(70)
+		expect(pages.services.description.length).toBeLessThanOrEqual(170)
+		expect(pages.services.description).not.toMatch(/\d|\$/)
+		const all = [...Object.values(pages), ...cases, ...offers]
 		const text = JSON.stringify(all)
 		expect(text).not.toMatch(/[А-Яа-яЁё]|₽/)
 		expect(text).not.toMatch(/\w'\w/)
@@ -143,8 +177,9 @@ describe('i18n: словари и данные', () => {
 			// Строка карточки без чисел — и мета без них
 			expect(m.description).not.toMatch(/\d/)
 		}
-		// Русская мета кейса — прежняя функция
+		// Русская мета кейса — прежняя функция; услуг — прежние объекты OFFER_META
 		expect(RU_META.project).toBe(projectMeta)
+		for (const o of OFFERS) expect(RU_META.offer(o.key)).toBe(OFFER_META[o.key])
 	})
 
 	it('прямые контакты английской версии: почта, Telegram, WhatsApp, LinkedIn — без телефона и MAX', () => {
@@ -266,6 +301,122 @@ describe('i18n: кейсы английской версии (projects.en.ts, ca
 		// Английский проект собирается один раз: эффекты CaseVideo зависят от video
 		expect(en('norandoms')).toBe(en('norandoms'))
 		expect(en('norandoms').video).toBe(en('norandoms').video)
+	})
+})
+
+describe('i18n: услуги английской версии (offers.en.ts, pricing.en.ts, services.en.ts)', () => {
+	const CYR = /[А-Яа-яЁё]/
+	const ru = (key: string) => OFFERS.find(o => o.key === key)!
+	/** Объект без служебных полей: ключи, категории кейсов (внутренние, не выводятся), related и services — ключи */
+	const omit = (o: object, keys: string[]) => Object.fromEntries(Object.entries(o).filter(([k]) => !keys.includes(k)))
+	const shown = (o: (typeof OFFERS_EN)[number]) => omit(o, ['categories', 'related', 'key', 'services'])
+
+	it('набор и порядок — решение владельца 14.12.2026: шесть услуг, номер «service 0N» — по месту в списке', () => {
+		expect(OFFERS_EN.map(o => o.key)).toEqual(['web-service', 'corporate', 'interactive', 'integrations', 'support', 'agencies'])
+		expect(OFFERS_EN.map(o => o.title)).toEqual([
+			'Web apps & dashboards',
+			'Websites & landing pages',
+			'Interactive & promo projects',
+			'Integrations & APIs',
+			'Ongoing development & support',
+			'White-label for agencies',
+		])
+		// Пути — те же, что у русских офферов; вложенного раздела продвижения нет
+		for (const o of OFFERS_EN) {
+			expect(o.parent).toBeUndefined()
+			expect(ru(o.key).parent).toBeUndefined()
+		}
+		// Группы каталога — все услуги, кроме агентств (у них строка под сеткой), по одному разу; групп больше одной —
+		// оглавление CatalogIndex в шапке /en/services
+		const grouped = CATALOG_GROUPS_EN.flatMap(g => g.offers.map(o => o.key))
+		expect(grouped).toEqual(OFFERS_EN.filter(o => o.key !== 'agencies').map(o => o.key))
+		expect(CATALOG_GROUPS_EN.length).toBeGreaterThan(1)
+		expect(CATALOG_EN.offers).toBe(OFFERS_EN)
+		expect(CATALOG_EN.copy).toBe(CATALOG_COPY_EN)
+		expect(CATALOG_EN.faq).toEqual([])
+	})
+
+	it('тексты: без кириллицы, рублей, машинописных апострофов и российской специфики', () => {
+		const catalog = omit(CATALOG_EN, ['offers', 'groups'])
+		const text = JSON.stringify([OFFERS_EN.map(shown), catalog, SERVICES_EN, CATALOG_GROUPS_EN.map(g => [g.label, g.title])])
+		expect(text).not.toMatch(CYR)
+		expect(text).not.toMatch(/₽|руб|\bRUB\b/)
+		expect(text).not.toMatch(/\w'\w/)
+		expect(text).not.toMatch(/1C|1С|Bitrix|amoCRM|Tilda|Yandex|152-FZ|sole proprietor/i)
+		// Стоп-слова content.md §9 — без пояснения не используются
+		expect(text).not.toMatch(/innovative|seamless|cutting-edge|turnkey/i)
+		for (const o of OFFERS_EN) {
+			expect(o.faq, o.key).toEqual([])
+			// Категории кейсов — внутренние ключи, те же, что у русского оффера (корпоративный — с лендингом)
+			const cats = o.key === 'corporate' ? [...ru('corporate').categories, ...ru('landing').categories] : ru(o.key).categories
+			expect(new Set(o.categories), o.key).toEqual(new Set(cats))
+		}
+	})
+
+	it('цены — доллары «from $…», «$… / hour»; первая цена = priceFrom; стоимость пакетов — помесячно', () => {
+		const price = /^(from )?\$\d{1,3}(,\d{3})*( \/ hour)?$/
+		for (const o of OFFERS_EN) {
+			expect(o.priceFrom, o.key).toMatch(price)
+			for (const p of o.prices ?? []) expect(p.price, o.key).toMatch(price)
+			if (o.prices?.length) expect(o.prices[0].price, o.key).toBe(o.priceFrom)
+			for (const f of o.formats ?? []) if (f.price) expect(f.price, o.key).toMatch(price)
+			// Цен на карточке и в шапке — столько же, сколько у русского оффера (у сайтов — сайт и лендинг)
+			const n = o.key === 'corporate' ? 2 : (ru(o.key).prices?.length ?? 0)
+			expect(o.prices?.length ?? 0, o.key).toBe(n)
+		}
+		expect(CATALOG_EN.packages.map(p => p.key)).toEqual(SUPPORT_PACKAGES.map(p => p.key))
+		for (const p of CATALOG_EN.packages) expect(p.price).toMatch(/^\$\d+$/)
+		for (const m of CATALOG_EN.pricing.models) expect(m.price).not.toMatch(CYR)
+	})
+
+	it('структура — как у русского оффера: те же разделы и столько же пунктов; исключения — с причиной', () => {
+		/** Убрано как российская специфика или ссылка на непереведённую услугу (отчёт этапа 4, третья партия) */
+		const shorter: Record<string, string[]> = {
+			// App Store / Google Play в «не подходит» — мобильные приложения не в /en
+			'web-service': ['notFor'],
+			// «Кому», состав и «не подходит» (интернет-магазин) — объединение сайта и лендинга
+			corporate: ['audience', 'notFor', 'outcomes'],
+			// 1С-Битрикс в составе; у интеграций 1С, Битрикс24 и amoCRM заменены нейтральными пунктами — длина та же
+			support: ['outcomes'],
+		}
+		const fields = ['audience', 'notFor', 'outcomes', 'priceFactors', 'notIncluded'] as const
+		for (const o of OFFERS_EN) {
+			const r = ru(o.key)
+			for (const f of fields) {
+				if (shorter[o.key]?.includes(f)) continue
+				expect(o[f].length, `${o.key}.${f}`).toBe(r[f].length)
+			}
+			expect(o.process?.length ?? 0, o.key).toBe(r.process?.length ?? 0)
+			expect(o.formats?.length ?? 0, o.key).toBe(r.formats?.length ?? 0)
+			expect(!!o.tech, o.key).toBe(!!r.tech)
+			expect(!!o.ctaLead, o.key).toBe(!!r.ctaLead)
+			expect(o.extras?.map(e => [e.id, e.after]), o.key).toEqual(r.extras?.map(e => [e.id, e.after]))
+			// Подуслуги — из английского словаря
+			for (const k of o.services) expect(SERVICES_EN[k], `${o.key}: ${k}`).toBeDefined()
+		}
+		expect(Object.keys(SERVICES_EN).sort()).toEqual([...new Set(OFFERS_EN.flatMap(o => o.services))].sort())
+		expect(Object.keys(CATALOG_RU.subservices).length).toBeGreaterThan(Object.keys(SERVICES_EN).length)
+	})
+
+	it('главная /en: карточки услуг и строка агентств — из тех же данных, каждая карточка ведёт на страницу услуги', () => {
+		const byKey = Object.fromEntries(OFFERS_EN.map(o => [o.key, o]))
+		const target: Record<string, string> = {
+			'web-apps': 'web-service',
+			websites: 'corporate',
+			interactive: 'interactive',
+			integrations: 'integrations',
+			support: 'support',
+		}
+		const services = HOME_EN.services!
+		expect(services.cards.map(c => c.key)).toEqual(Object.keys(target))
+		for (const c of services.cards) {
+			const o = byKey[target[c.key]]
+			expect([c.title, c.line, c.to]).toEqual([o.title, o.line, offerPath(o)])
+			expect(EN_PAGES).toContain(c.to)
+		}
+		expect(services.agencies).toBe(CATALOG_COPY_EN.agencies)
+		// Русская главная — сетка офферов (OfferGrid), карточек ServiceCards у неё нет
+		expect(HOME.services).toBeNull()
 	})
 })
 

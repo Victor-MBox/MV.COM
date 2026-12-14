@@ -1,4 +1,17 @@
-import type { HomeContent } from './home'
+import type { HomeContent, ServiceCard } from './home'
+import type { MiniUiVariant } from '../components/miniUi/variants'
+import { offerPath } from './offers'
+import { CATALOG_COPY_EN, OFFERS_EN } from './offers.en'
+
+/**
+ * Карточка услуги главной — название, описание и путь из английского оффера (offers.en.ts): главная и каталог /en/services
+ * не расходятся. Иллюстрация — мини-интерфейс того же оффера
+ */
+function card(key: string, offer: MiniUiVariant): ServiceCard {
+	const o = OFFERS_EN.find(x => x.key === offer)
+	if (!o) throw new Error(`Нет английского оффера «${offer}» для карточки главной`)
+	return { key, visual: offer, title: o.title, line: o.line, to: offerPath(o) }
+}
 
 /**
  * Главная английской версии (docs/en-version-plan.md §4): не перевод русской главной, а своя подача для зарубежных
@@ -47,40 +60,16 @@ export const HOME_EN: HomeContent = {
 		title: 'Let’s work together',
 		label: 'contact',
 	},
+	// Пять карточек в порядке каталога /en/services (номера 01–05 совпадают), строка для агентств — та же, что под каталогом
 	services: {
 		cards: [
-			{
-				key: 'web-apps',
-				visual: 'web-service',
-				title: 'Web apps & dashboards',
-				line: 'Client portals, admin panels and internal tools, from the data model to the interface.',
-			},
-			{
-				key: 'websites',
-				visual: 'corporate',
-				title: 'Websites & landing pages',
-				line: 'Company websites and landing pages that load fast and are easy to update.',
-			},
-			{
-				key: 'interactive',
-				visual: 'interactive',
-				title: 'Interactive & promo projects',
-				line: 'Browser games, quizzes and promo sites that come alive on scroll.',
-			},
-			{
-				key: 'integrations',
-				visual: 'integrations',
-				title: 'Integrations & APIs',
-				line: 'I connect CRMs, payments and messengers and automate routine work.',
-			},
-			{
-				key: 'support',
-				visual: 'support',
-				title: 'Ongoing development & support',
-				line: 'Fixes, updates and new features for a live project, billed monthly or hourly.',
-			},
+			card('web-apps', 'web-service'),
+			card('websites', 'corporate'),
+			card('interactive', 'interactive'),
+			card('integrations', 'integrations'),
+			card('support', 'support'),
 		],
-		agencies: 'For agencies and studios: white-label development from your designs or inside an existing codebase.',
+		agencies: CATALOG_COPY_EN.agencies,
 	},
 	// TODO (владелец): формат работы и языки (план §4 «Подача»: проекты и контракты, письменно и асинхронно)
 	format: {
