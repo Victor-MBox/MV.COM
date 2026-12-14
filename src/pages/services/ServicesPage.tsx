@@ -13,25 +13,8 @@ import { FAQ } from '../../data/faq'
 import { HEADER_CTA } from '../../data/home'
 import { SITE_META } from '../../data/meta'
 import { CATALOG_GROUPS } from '../../data/offers'
+import { useI18n } from '../../i18n/I18nContext'
 import './ServicesPage.scss'
-
-// Первый экран /services — тексты ТЗ «расширить услуги» от 22.10.2026, §4
-const HEAD = {
-	title: { text: 'Сайты, приложения и продвижение', accent: 'продвижение' },
-	lead: 'Разрабатываю сайты, приложения и интерактивные проекты, подключаю внешние системы и занимаюсь продвижением. Выберите задачу — на странице услуги описаны состав работ, стоимость и порядок сотрудничества.',
-}
-
-// Заголовок общего FAQ без числа пунктов (ТЗ от 22.10.2026, §10)
-const FAQ_TITLE = { text: 'Вопросы перед началом работы', accent: 'перед началом работы' }
-
-/** «6 услуг», «2 услуги», «1 услуга» */
-const services = (n: number) => {
-	const d = n % 10
-	const dd = n % 100
-	if (d === 1 && dd !== 11) return `${n} услуга`
-	if (d >= 2 && d <= 4 && (dd < 12 || dd > 14)) return `${n} услуги`
-	return `${n} услуг`
-}
 
 /** Якорь секции группы каталога — те же id, что у секций ниже */
 const groupAnchor = (key: string) => `catalog-${key}`
@@ -41,10 +24,12 @@ const groupAnchor = (key: string) => `catalog-${key}`
  * со счётчиком услуг — тихие строки моно без акцента, ссылки на секции этой же страницы (плавная прокрутка — ScrollToTop)
  */
 function CatalogIndex() {
+	const { ui } = useI18n()
 	return (
-		<nav className='servicesPage__index' aria-label='Разделы каталога'>
+		<nav className='servicesPage__index' aria-label={ui.services.index}>
 			<p className='servicesPage__indexLabel'>
-				<span aria-hidden='true'>//</span> в каталоге
+				<span aria-hidden='true'>//</span>
+				{` ${ui.services.indexLabel}`}
 			</p>
 			<ul>
 				{CATALOG_GROUPS.map(g => (
@@ -52,7 +37,7 @@ function CatalogIndex() {
 						<Link to={`/services#${groupAnchor(g.key)}`}>
 							<span className='servicesPage__indexTitle'>{g.title.text}</span>
 							<span className='servicesPage__indexMeta'>
-								{services(g.offers.length)}
+								{ui.services.count(g.offers.length)}
 								<span aria-hidden='true'> ↓</span>
 							</span>
 						</Link>
@@ -71,6 +56,7 @@ function CatalogIndex() {
  */
 export default function ServicesPage() {
 	const { open } = useContactModal()
+	const { ui } = useI18n()
 	useDocumentMeta(SITE_META.services)
 	const faq = FAQ.map(f => ({ id: f.key, title: f.q, content: <p>{f.a}</p> }))
 	const last = CATALOG_GROUPS.length - 1
@@ -78,9 +64,9 @@ export default function ServicesPage() {
 	return (
 		<div className='servicesPage'>
 			<PageHead
-				label='услуги'
-				title={HEAD.title}
-				lead={HEAD.lead}
+				label={ui.services.label}
+				title={ui.services.title}
+				lead={ui.services.lead}
 				actions={<Button onClick={() => open()}>{HEADER_CTA}</Button>}
 				aside={<CatalogIndex />}
 			/>
@@ -101,7 +87,7 @@ export default function ServicesPage() {
 
 			<section className='section' id='faq'>
 				<div className='container servicesPage__faq'>
-					<SectionHead label='вопросы' title={FAQ_TITLE} />
+					<SectionHead label={ui.services.faqLabel} title={ui.services.faq} />
 					<Reveal>
 						<DimAccordion idPrefix='faq' items={faq} multiple />
 					</Reveal>

@@ -1,5 +1,6 @@
 import Button from '../button/Button'
 import Reveal from '../reveal/Reveal'
+import { useI18n } from '../../i18n/I18nContext'
 import './DiscussRow.scss'
 
 type Props = {
@@ -18,7 +19,9 @@ type Props = {
  * обращения (secondary — primary на этом экране уже у формы футера), под ней ссылки на смежные услуги. Своей формы нет —
  * она в футере
  */
-export default function DiscussRow({ text, cta, onClick, links = [], linksLabel = 'смежные услуги' }: Props) {
+export default function DiscussRow({ text, cta, onClick, links = [], linksLabel: label }: Props) {
+	const { ui } = useI18n()
+	const linksLabel = label ?? ui.discussRow.links
 	return (
 		<div className='discussRow'>
 			<Reveal className='discussRow__main'>

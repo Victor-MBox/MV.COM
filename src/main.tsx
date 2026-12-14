@@ -4,6 +4,8 @@ import { BrowserRouter } from 'react-router-dom'
 
 import './assets/style/style.scss'
 import App from './app/App.tsx'
+import { localeOf } from './i18n/locale'
+import { loadEn } from './i18n/loadEn'
 
 const container = document.getElementById('root')!
 const app = (
@@ -23,5 +25,12 @@ const app = (
 const trimSlash = (path: string) => path.replace(/\/+$/, '') || '/'
 const prerendered = container.dataset.prerendered
 
-if (prerendered !== undefined && trimSlash(prerendered) === trimSlash(window.location.pathname)) hydrateRoot(container, app)
-else createRoot(container).render(app)
+const start = () => {
+	if (prerendered !== undefined && trimSlash(prerendered) === trimSlash(window.location.pathname)) hydrateRoot(container, app)
+	else createRoot(container).render(app)
+}
+
+// Английская версия — отдельный чанк (i18n/loadEn.ts): сначала он, потом рендер, чтобы гидратация не ждала данных.
+// Не загрузился — рендер всё равно стартует, App попробует ещё раз
+if (localeOf(window.location.pathname) === 'en') loadEn().then(start, start)
+else start()

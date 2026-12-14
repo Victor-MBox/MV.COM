@@ -9,6 +9,7 @@ import { PROMOTION } from '../../data/promotion'
 import SplitLines from '../splitLines/SplitLines'
 import Reveal from '../reveal/Reveal'
 import FooterForm from './FooterForm'
+import { useI18n } from '../../i18n/I18nContext'
 import './SiteFooter.scss'
 
 // С 22.10.2026 по просьбе владельца — GitHub и LinkedIn (Telegram есть в соцпанели, форме и на /contacts)
@@ -35,6 +36,7 @@ function topicFor(pathname: string) {
  */
 export default function SiteFooter() {
 	const { pathname } = useLocation()
+	const { ui } = useI18n()
 	const withForm = pathname !== '/contacts' && !getLegalDoc(pathname)
 
 	return (
@@ -60,7 +62,10 @@ export default function SiteFooter() {
 			<div className='siteFooter__bottom'>
 				<div className='siteFooter__bar'>
 					{/* Год пререндера и год у посетителя расходятся после Нового года до следующей сборки — это не ошибка гидратации */}
-					<p suppressHydrationWarning>© {new Date().getFullYear()} Виктор Мацаков</p>
+					<p suppressHydrationWarning>
+						© {new Date().getFullYear()}
+						{` ${ui.footer.owner}`}
+					</p>
 					<ul>
 						{LINKS.map(l => (
 							<li key={l.label}>
@@ -71,7 +76,7 @@ export default function SiteFooter() {
 						))}
 					</ul>
 				</div>
-				<nav className='siteFooter__legal' aria-label='Документы'>
+				<nav className='siteFooter__legal' aria-label={ui.footer.legal}>
 					<ul>
 						{LEGAL_LINKS.map(doc => (
 							<li key={doc.path}>

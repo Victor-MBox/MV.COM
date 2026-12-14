@@ -6,6 +6,8 @@ import { HeadReportContext, documentHtml, headTags } from './app/head'
 import type { HeadMeta, HeadTags } from './app/head'
 import { SITE_URL } from './data/meta'
 import { PRERENDER_PATHS } from './data/sitemap'
+import { localeOf } from './i18n/locale'
+import { loadEn } from './i18n/loadEn'
 
 /**
  * Пререндер (code.md §12, SEO): точка входа отдельной SSR-сборки (`vite build --ssr src/entry-server.tsx`), её вызывает
@@ -24,6 +26,8 @@ export async function renderPage(path: string): Promise<RenderedPage> {
 	const report = (page: HeadMeta) => {
 		collected.page = page
 	}
+	// Английский набор — до рендера, как в браузере (main.tsx): HTML собирается без приостановки
+	if (localeOf(path) === 'en') await loadEn()
 	// prerender, а не renderToString: дожидается Suspense (ленивые данные и страницы появятся — HTML останется полным)
 	const { prelude } = await prerenderToNodeStream(
 		<StrictMode>

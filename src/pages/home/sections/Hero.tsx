@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import type { MouseEvent } from 'react'
 import { motion } from 'framer-motion'
-import { HERO, NAME, PROJECTS_ANCHOR } from '../../../data/home'
+import { PROJECTS_ANCHOR } from '../../../data/home'
 import portraitDark from '../../../resources/victor-hero.webp'
 import portraitLight from '../../../resources/victor-hero-light.webp'
 import { useContactModal } from '../../../components/contactModal/ContactModalContext'
@@ -10,6 +10,7 @@ import { MQ, useMediaQuery } from '../../../hooks/useMediaQuery'
 import { useTheme } from '../../../hooks/useTheme'
 import Button from '../../../components/button/Button'
 import SplitLines from '../../../components/splitLines/SplitLines'
+import { useI18n } from '../../../i18n/I18nContext'
 
 type Props = {
 	/** Интро уже проигрывалось в этой сессии — всё на месте без анимации */
@@ -30,7 +31,7 @@ const SPOT_START = { x: 0.72, y: 0.36 }
 
 /**
  * Первый экран по макету владельца «Hero 1b Прожектор» (21.10.2026): две колонки по нижней кромке — слева H1-предложение
- * в три строки (маски строк, HERO.lines) с подписью «имя · роль» под ним, внизу описание, условие «до разработки
+ * в три строки (маски строк, hero.lines) с подписью «имя · роль» под ним, внизу описание, условие «до разработки
  * согласуем…» и кнопки «Обсудить задачу» (модалка) / «Посмотреть проекты» (к #projects); справа портрет на всю высоту
  * колонки, низ растворяется. Фон — «прожектор»: сетка в круге и пятно акцента в одной точке; на устройствах с мышью
  * точка плавно догоняет курсор (CSS-переменные --sx/--sy на секции), на тач и при reduced-motion стоит на старте.
@@ -43,6 +44,8 @@ const SPOT_START = { x: 0.72, y: 0.36 }
  */
 export default function Hero({ instant }: Props) {
 	const { open } = useContactModal()
+	const { home } = useI18n()
+	const hero = home.hero
 	const reduced = useMediaQuery(MQ.reduced)
 	const hoverable = useMediaQuery(MQ.hover)
 	const coarse = useMediaQuery(MQ.coarse)
@@ -111,8 +114,8 @@ export default function Hero({ instant }: Props) {
 						<SplitLines
 							as='h1'
 							className='homeHero__title'
-							lines={HERO.lines}
-							accent={HERO.accent}
+							lines={hero.lines}
+							accent={hero.accent}
 							trigger='now'
 							delay={0.2}
 							duration={0.9}
@@ -122,23 +125,23 @@ export default function Hero({ instant }: Props) {
 						<div className='homeHero__eyebrow'>
 							<motion.i className='homeHero__rule' aria-hidden='true' {...step(0.55, 0.4, { scaleX: 0 })} />
 							<motion.p {...step(0.55, 0.4)}>
-								{HERO.eyebrow.name} · <span className='homeHero__nowrap'>{HERO.eyebrow.role}</span>
+								{hero.eyebrow.name} · <span className='homeHero__nowrap'>{hero.eyebrow.role}</span>
 							</motion.p>
 						</div>
 					</div>
 
 					<div className='homeHero__bottom'>
 						<motion.p className='homeHero__text' {...step(0.65, 0.5, { y: 24 })}>
-							{HERO.text}
+							{hero.text}
 						</motion.p>
 						<motion.div className='homeHero__actions' {...step(0.65, 0.5, { y: 24 })}>
-							<p className='homeHero__note'>{HERO.note}</p>
+							<p className='homeHero__note'>{hero.note}</p>
 							<div className='homeHero__cta'>
 								<Button variant='primary' arrow onClick={() => open()}>
-									{HERO.cta}
+									{hero.cta}
 								</Button>
 								<Button variant='secondary' href={`#${PROJECTS_ANCHOR}`} onClick={toProjects}>
-									{HERO.projects}
+									{hero.projects}
 								</Button>
 							</div>
 						</motion.div>
@@ -146,7 +149,7 @@ export default function Hero({ instant }: Props) {
 				</div>
 
 				<motion.div className='homeHero__portrait' {...step(0.45, 1, { y: 24 })}>
-					<img src={isLight ? portraitLight : portraitDark} alt={NAME} width={1122} height={1402} fetchPriority='high' decoding='async' />
+					<img src={isLight ? portraitLight : portraitDark} alt={home.name} width={1122} height={1402} fetchPriority='high' decoding='async' />
 				</motion.div>
 			</div>
 		</section>

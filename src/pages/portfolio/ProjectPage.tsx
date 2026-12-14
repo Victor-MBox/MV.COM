@@ -17,19 +17,11 @@ import type { Project, ProjectMetric } from '../../data/projects'
 import { projectMeta } from '../../data/meta'
 import { useDocumentMeta } from '../../hooks/useDocumentMeta'
 import NotFoundPage from '../NotFoundPage'
+import { useI18n } from '../../i18n/I18nContext'
 import './ProjectPage.scss'
 
-const BRIEF = [
-	{ key: 'task', label: 'задача' },
-	{ key: 'solution', label: 'что сделал' },
-	{ key: 'result', label: 'результат' },
-] as const
-
-// TODO (владелец): H2 секций кейса без сюжета; в каждом — не больше одного выделения
-const H2 = {
-	brief: { text: 'Задача, решение и результат', muted: 'и результат' },
-	stack: { text: 'На чём построено' },
-}
+/** «Коротко»: поля проекта по порядку, подписи — ui.project */
+const BRIEF = ['task', 'solution', 'result'] as const
 
 const EASE_OUT = [0.2, 0.7, 0.2, 1] as const
 /** «Основатель, …» → «основатель, …» для строки моно, как в CaseCard */
@@ -37,13 +29,14 @@ const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
 
 /** Соседний кейс: обложка-миниатюра, подпись моно и название; вся карточка — ссылка */
 function Neighbor({ project, dir }: { project: Project; dir: 'prev' | 'next' }) {
+	const { ui } = useI18n()
 	return (
-		<Box to={`/portfolio/${project.slug}`} className={`projectPage__navLink projectPage__navLink--${dir}`} cursor='смотреть'>
+		<Box to={`/portfolio/${project.slug}`} className={`projectPage__navLink projectPage__navLink--${dir}`} cursor={ui.cursor.view}>
 			<span className='projectPage__navCover'>
 				<img src={project.cover} alt='' loading='lazy' width={1680} height={720} />
 			</span>
 			<span className='projectPage__navText'>
-				<span className='projectPage__navDir'>{dir === 'prev' ? '← Предыдущий' : 'Следующий →'}</span>
+				<span className='projectPage__navDir'>{dir === 'prev' ? ui.project.prev : ui.project.next}</span>
 				<span className='projectPage__navTitle'>{project.title}</span>
 			</span>
 		</Box>
@@ -52,9 +45,11 @@ function Neighbor({ project, dir }: { project: Project; dir: 'prev' | 'next' }) 
 
 /** Кейс без сюжета: обложка, подтверждённые цифры, «Коротко» в три колонки и стек чипами */
 function ProjectBrief({ project, metrics }: { project: Project; metrics: ProjectMetric[] }) {
+	const { ui } = useI18n()
+	const t = ui.project
 	return (
 		<>
-			<section className='section' id='metrics' aria-label='Обложка и результаты в цифрах'>
+			<section className='section' id='metrics' aria-label={t.metrics}>
 				<div className='container'>
 					<motion.div
 						className='projectPage__cover'
@@ -62,7 +57,7 @@ function ProjectBrief({ project, metrics }: { project: Project; metrics: Project
 						animate={{ opacity: 1, scale: 1 }}
 						transition={{ duration: 0.6, ease: EASE_OUT }}
 					>
-						<img src={project.cover} alt={`Обложка проекта ${project.title}`} width={1680} height={720} fetchPriority='high' />
+						<img src={project.cover} alt={t.cover(project.title)} width={1680} height={720} fetchPriority='high' />
 					</motion.div>
 
 					{metrics.length > 0 && (
@@ -80,11 +75,11 @@ function ProjectBrief({ project, metrics }: { project: Project; metrics: Project
 
 			<section className='section' id='brief'>
 				<div className='container'>
-					<SectionHead label='коротко' title={H2.brief} />
+					<SectionHead label={t.briefLabel} title={t.brief} />
 					<ul className='projectPage__brief'>
-						{BRIEF.map(({ key, label }, i) => (
+						{BRIEF.map((key, i) => (
 							<Reveal as='li' key={key} index={i}>
-								<span className='projectPage__briefLabel'>{label}</span>
+								<span className='projectPage__briefLabel'>{t[key]}</span>
 								<p>{project[key]}</p>
 							</Reveal>
 						))}
@@ -95,8 +90,8 @@ function ProjectBrief({ project, metrics }: { project: Project; metrics: Project
 			{project.stack.length > 0 && (
 				<section className='section' id='stack'>
 					<div className='container'>
-						<SectionHead label='техника' title={H2.stack} />
-						<Reveal as='ul' className='projectPage__stack' aria-label='Стек проекта'>
+						<SectionHead label={t.stackLabel} title={t.stack} />
+						<Reveal as='ul' className='projectPage__stack' aria-label={t.stackList}>
 							{project.stack.map(s => (
 								<Chip as='li' key={s}>
 									{s}
@@ -121,6 +116,8 @@ export default function ProjectPage() {
 	const { slug } = useParams()
 	const project = getProject(slug)
 	const { open } = useContactModal()
+	const { ui } = useI18n()
+	const t = ui.project
 	useDocumentMeta(project ? projectMeta(project) : null)
 
 	if (!project) return <NotFoundPage />
@@ -132,7 +129,7 @@ export default function ProjectPage() {
 	const meta = (
 		<>
 			<span className='projectPage__facts'>
-				<Link to='/portfolio'>Портфолио</Link> · {lower(project.client)} · {project.year}
+				<Link to='/portfolio'>{t.portfolio}</Link> · {lower(project.client)} · {project.year}
 				{project.duration && ` · ${lower(project.duration)}`}
 				{project.status && (
 					<>
@@ -144,14 +141,17 @@ export default function ProjectPage() {
 					</>
 				)}
 			</span>
-			<span className='projectPage__role'>Моя роль: {lower(project.role)}.</span>
+			<span className='projectPage__role'>
+				{t.role}
+				{lower(project.role)}.
+			</span>
 		</>
 	)
 
 	return (
 		<article className='projectPage' key={project.slug}>
 			<PageHead
-				label='кейс'
+				label={t.label}
 				title={{ text: project.title }}
 				lead={project.tagline}
 				meta={meta}
@@ -159,11 +159,11 @@ export default function ProjectPage() {
 					<>
 						{project.link && (
 							<Button href={project.link} arrow arrowGlyph='↗'>
-								Открыть сайт
+								{t.openSite}
 							</Button>
 						)}
 						<Button variant='secondary' onClick={() => open()}>
-							Обсудить похожий проект
+							{t.discuss}
 						</Button>
 					</>
 				}
@@ -178,7 +178,7 @@ export default function ProjectPage() {
 			)}
 
 			{(prev || next) && (
-				<section className='section' id='more' aria-label='Другие проекты'>
+				<section className='section' id='more' aria-label={t.more}>
 					<div className='container'>
 						<Reveal as='ul' className='projectPage__nav'>
 							{prev && (

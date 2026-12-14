@@ -6,6 +6,7 @@ import SectionHead from '../sectionHead/SectionHead'
 import type { Headline } from '../sectionHead/SectionHead'
 import Reveal from '../reveal/Reveal'
 import ProcessArt from './ProcessArt'
+import { useI18n } from '../../i18n/I18nContext'
 import './ProcessSteps.scss'
 
 type Props = {
@@ -29,16 +30,17 @@ const COL_STAGGER = 0.09
  */
 export default function ProcessSteps({
 	steps = PROCESS,
-	label = 'как работаю',
+	label,
 	title = H2.process,
 	lead = PROCESS_COPY.lead,
 	note = PROCESS_COPY.note,
 	id = 'process',
 }: Props) {
+	const { ui } = useI18n()
 	return (
 		<section className='section processSteps' id={id}>
 			<div className='container'>
-				<SectionHead label={label} title={title} lead={lead} />
+				<SectionHead label={label ?? ui.process.label} title={title} lead={lead} />
 				<ol className='processSteps__grid'>
 					{steps.map((s, i) => (
 						<Reveal as='li' key={s.step} delay={i * COL_STAGGER} className='processSteps__col'>

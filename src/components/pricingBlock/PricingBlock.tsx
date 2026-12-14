@@ -5,6 +5,7 @@ import SectionHead from '../sectionHead/SectionHead'
 import type { Headline } from '../sectionHead/SectionHead'
 import Reveal from '../reveal/Reveal'
 import PriceCard from '../priceCard/PriceCard'
+import { useI18n } from '../../i18n/I18nContext'
 import './PricingBlock.scss'
 
 type Props = {
@@ -20,13 +21,14 @@ type Props = {
  * обслуживание» со ссылкой на пакеты /services/support#packages. Один и тот же блок на главной и /services: строки
  * «как читать цифры» и «чем не занимаюсь» сняты 22.10.2026
  */
-export default function PricingBlock({ label = 'стоимость', title = H2.pricing, id = 'pricing' }: Props) {
+export default function PricingBlock({ label, title = H2.pricing, id = 'pricing' }: Props) {
 	const { open } = useContactModal()
+	const { ui } = useI18n()
 
 	return (
 		<section className='section pricingBlock' id={id}>
 			<div className='container'>
-				<SectionHead label={label} title={title} />
+				<SectionHead label={label ?? ui.pricing.label} title={title} />
 				<ul className='pricingBlock__cards'>
 					{PRICING_MODELS.map((m, i) => (
 						<Reveal as='li' key={m.key} index={i}>

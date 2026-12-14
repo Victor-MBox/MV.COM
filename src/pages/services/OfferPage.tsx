@@ -1,7 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import PageHead from '../../components/pageHead/PageHead'
 import SectionHead from '../../components/sectionHead/SectionHead'
-import type { Headline } from '../../components/sectionHead/SectionHead'
 import Button from '../../components/button/Button'
 import Chip from '../../components/chip/Chip'
 import Reveal from '../../components/reveal/Reveal'
@@ -35,6 +34,7 @@ import { isPublic } from '../../data/projects'
 import type { Project, ProjectFact } from '../../data/projects'
 import { CASE_FACTS } from '../../data/home'
 import NotFoundPage from '../NotFoundPage'
+import { useI18n } from '../../i18n/I18nContext'
 import './OfferPage.scss'
 
 type Props = {
@@ -42,27 +42,11 @@ type Props = {
 	parent?: OfferParent
 }
 
-// Заголовки разделов страницы услуги — ТЗ по текстам и SEO от 21.10.2026; в каждом — не больше одного выделения.
-// Свои заголовки («Когда это нужно», «Состав работ», «Форматы работы», «Как проходит запуск») — Offer.headings
-const H2: Record<'fit' | 'outcomes' | 'price' | 'packages' | 'examples' | 'process' | 'faq' | 'tech', Headline> = {
-	fit: { text: 'Для каких задач подходит', muted: 'подходит' },
-	outcomes: { text: 'Состав проекта', muted: 'проекта' },
-	price: { text: 'Стоимость и дополнительные работы', muted: 'и дополнительные работы' },
-	packages: { text: 'Пакеты обслуживания', muted: 'обслуживания' },
-	examples: { text: 'Примеры из этого направления', muted: 'из этого направления' },
-	process: { text: 'Как проходит разработка', muted: 'разработка' },
-	faq: { text: 'Вопросы перед заказом', muted: 'перед заказом' },
-	tech: { text: 'Как это устроено технически', muted: 'технически' },
-}
-
-/** Пакеты как карточки формата цены (PriceCard): цена в месяц, кнопка открывает заявку с названием пакета */
-const PACKAGE_CARDS = SUPPORT_PACKAGES.map(p => ({ ...p, price: `${p.price} / месяц`, cta: 'Обсудить пакет' }))
+// Заголовки разделов страницы услуги — ui.offer.h2; свои заголовки («Когда это нужно», «Состав работ», «Форматы
+// работы», «Как проходит запуск») — Offer.headings
 
 /** Обслуживание в блоке стоимости доработки — та же строка, что формат «Техническое обслуживание» в блоке цен */
 const MAINTENANCE = PRICING_MODELS.filter(m => m.key === 'maintenance').map(m => ({ label: m.label, price: m.price }))
-
-/** Формат оплаты — общий для разработки (content.md §4.2, п. 4); у продвижения свой (Offer.payment) */
-const PAYMENT = 'По смете с оплатой по этапам или по часам — зависит от того, насколько объём понятен до старта.'
 
 /** Кейс → карточка работы: факты те же, что в слайдере главной (CASE_FACTS) */
 const toWorkCard = (p: Project): WorkCardData => ({
@@ -123,6 +107,9 @@ export default function OfferPage({ parent }: Props) {
 	// Страница услуги открывается только по своему пути: /services/seo для вложенной услуги — 404
 	const offer = found && found.parent === parent ? found : undefined
 	const { open } = useContactModal()
+	const { ui } = useI18n()
+	const t = ui.offer
+	const H2 = t.h2
 	// Оффера нет — мету ставит NotFoundPage (noindex), страница свою не ставит
 	useDocumentMeta(offer ? OFFER_META[offer.key] : null)
 
@@ -130,7 +117,9 @@ export default function OfferPage({ parent }: Props) {
 
 	const number = offerNumber(offer)
 	const visual = miniUiVariant(offer.key)
-	const prices = offer.prices ?? [{ label: 'стоимость', price: offer.priceFrom }]
+	const prices = offer.prices ?? [{ label: t.price, price: offer.priceFrom }]
+	/** Пакеты как карточки формата цены (PriceCard): цена в месяц, кнопка открывает заявку с названием пакета */
+	const packageCards = SUPPORT_PACKAGES.map(p => ({ ...p, price: t.perMonth(p.price), cta: t.discussPackage }))
 	// Ставка агентств — не стартовая цена: вместо PRICE_NOTE уточнение «или по смете»
 	const isRate = offer.key === AGENCIES_KEY
 	const startPrices = [
@@ -149,8 +138,8 @@ export default function OfferPage({ parent }: Props) {
 	const tech = offer.tech && (
 		<div className='offerPage__tech'>
 			<div className='offerPage__techGroup'>
-				<h4 className='offerPage__h3'>Стек</h4>
-				<ul className='offerPage__chips' aria-label='Стек'>
+				<h4 className='offerPage__h3'>{t.stack}</h4>
+				<ul className='offerPage__chips' aria-label={t.stack}>
 					{offer.tech.stack.map(t => (
 						<Chip as='li' key={t}>
 							{t}
@@ -160,7 +149,7 @@ export default function OfferPage({ parent }: Props) {
 			</div>
 			{subservices.length > 0 && (
 				<div className='offerPage__techGroup'>
-					<h4 className='offerPage__h3'>Что ещё делаю в этом направлении</h4>
+					<h4 className='offerPage__h3'>{t.more}</h4>
 					<ul className='offerPage__subservices'>
 						{subservices.map(s => (
 							<li key={s.key}>
@@ -172,7 +161,7 @@ export default function OfferPage({ parent }: Props) {
 				</div>
 			)}
 			<div className='offerPage__techGroup'>
-				<h4 className='offerPage__h3'>Хостинг и передача</h4>
+				<h4 className='offerPage__h3'>{t.hosting}</h4>
 				<ul className='offerPage__notes'>
 					{offer.tech.notes.map(n => (
 						<li key={n}>{n}</li>
@@ -185,12 +174,12 @@ export default function OfferPage({ parent }: Props) {
 	return (
 		<article className='offerPage' key={offer.key}>
 			<PageHead
-				label={`услуга ${number}`}
+				label={t.label(number)}
 				title={{ text: offer.heading }}
 				lead={offer.lead ?? offer.line}
 				meta={
 					<>
-						<Link to='/'>Главная</Link> · <Link to='/services'>Услуги</Link>
+						<Link to='/'>{t.home}</Link> · <Link to='/services'>{t.services}</Link>
 						{offer.parent === 'promotion' && (
 							<>
 								{' '}
@@ -210,7 +199,7 @@ export default function OfferPage({ parent }: Props) {
 								</div>
 							))}
 							<div className='offerPage__badge'>
-								<dt>{offer.termLabel ?? 'срок'}</dt>
+								<dt>{offer.termLabel ?? t.term}</dt>
 								<dd>{offer.term}</dd>
 							</div>
 						</dl>
@@ -221,7 +210,7 @@ export default function OfferPage({ parent }: Props) {
 					<>
 						<Button onClick={() => open(offer.title)}>{offer.cta}</Button>
 						<Button variant='text' to='/services'>
-							Все услуги
+							{t.all}
 						</Button>
 					</>
 				}
@@ -237,10 +226,10 @@ export default function OfferPage({ parent }: Props) {
 
 			<section className='section' id='fit'>
 				<div className='container'>
-					<SectionHead label='для кого' title={offer.headings?.fit ?? H2.fit} />
+					<SectionHead label={t.labels.fit} title={offer.headings?.fit ?? H2.fit} />
 					<div className={`offerPage__fit${offer.notFor.length === 0 ? ' offerPage__fit--single' : ''}`}>
 						<Reveal>
-							{offer.notFor.length > 0 && <p className='offerPage__colLabel'>подходит</p>}
+							{offer.notFor.length > 0 && <p className='offerPage__colLabel'>{t.fits}</p>}
 							<ul className='offerPage__rows'>
 								{offer.audience.map(a => (
 									<li key={a}>{a}</li>
@@ -249,7 +238,7 @@ export default function OfferPage({ parent }: Props) {
 						</Reveal>
 						{offer.notFor.length > 0 && (
 							<Reveal delay={0.1}>
-								<p className='offerPage__colLabel'>не подходит</p>
+								<p className='offerPage__colLabel'>{t.notFor}</p>
 								<ul className='offerPage__rows offerPage__rows--no'>
 									{offer.notFor.map(n => (
 										<li key={n}>{n}</li>
@@ -263,7 +252,7 @@ export default function OfferPage({ parent }: Props) {
 
 			<section className='section' id='outcomes'>
 				<div className='container'>
-					<SectionHead label='состав' title={offer.headings?.outcomes ?? H2.outcomes} lead={offer.outcomesLead} />
+					<SectionHead label={t.labels.outcomes} title={offer.headings?.outcomes ?? H2.outcomes} lead={offer.outcomesLead} />
 					<Reveal as='ol' className='offerPage__outcomes'>
 						{offer.outcomes.map((o, i) => (
 							<li key={o}>
@@ -286,11 +275,11 @@ export default function OfferPage({ parent }: Props) {
 
 			<section className='section' id='price'>
 				<div className='container'>
-					<SectionHead label='стоимость' title={offer.headings?.price ?? H2.price} />
+					<SectionHead label={t.labels.price} title={offer.headings?.price ?? H2.price} />
 					<Reveal as='div' className='offerPage__price'>
 						<dl>
 							<div>
-								<dt>{isRate ? 'ставка' : formats.length > 1 ? 'форматы работы' : 'стартовая стоимость'}</dt>
+								<dt>{isRate ? t.rate : formats.length > 1 ? t.formats : t.start}</dt>
 								<dd>
 									{formats.length > 0 ? (
 										<ul className='offerPage__formats'>
@@ -319,7 +308,7 @@ export default function OfferPage({ parent }: Props) {
 								</dd>
 							</div>
 							<div>
-								<dt>от чего зависит оценка</dt>
+								<dt>{t.factors}</dt>
 								<dd>
 									{offer.estimate && <p className='offerPage__estimate'>{offer.estimate}</p>}
 									<ol className='offerPage__factors'>
@@ -333,7 +322,7 @@ export default function OfferPage({ parent }: Props) {
 								</dd>
 							</div>
 							<div>
-								<dt>не входит в стоимость</dt>
+								<dt>{t.notIncluded}</dt>
 								<dd>
 									<ul className='offerPage__notes'>
 										{offer.notIncluded.map(n => (
@@ -343,13 +332,13 @@ export default function OfferPage({ parent }: Props) {
 								</dd>
 							</div>
 							<div>
-								<dt>формат оплаты</dt>
+								<dt>{t.payment}</dt>
 								<dd>
-									<p>{offer.payment ?? PAYMENT}</p>
+									<p>{offer.payment ?? t.paymentText}</p>
 								</dd>
 							</div>
 							<div>
-								<dt>после запуска</dt>
+								<dt>{t.afterLaunch}</dt>
 								<dd>
 									<p>{offer.afterLaunch ?? AFTER_LAUNCH}</p>
 								</dd>
@@ -366,16 +355,16 @@ export default function OfferPage({ parent }: Props) {
 			{offer.key === PACKAGES_OFFER && (
 				<section className='section' id={PACKAGES_ANCHOR}>
 					<div className='container'>
-						<SectionHead label='пакеты' title={H2.packages} />
+						<SectionHead label={t.labels.packages} title={H2.packages} />
 						<ul className='offerPage__packages'>
-							{PACKAGE_CARDS.map((p, i) => (
+							{packageCards.map((p, i) => (
 								<Reveal as='li' key={p.key} index={i}>
 									<PriceCard model={p} onDiscuss={open} />
 								</Reveal>
 							))}
 						</ul>
 						<Reveal>
-							<ul className='offerPage__terms' aria-label='Условия пакетов'>
+							<ul className='offerPage__terms' aria-label={t.packageTerms}>
 								{SUPPORT_TERMS.map(t => (
 									<li key={t}>{t}</li>
 								))}
@@ -388,7 +377,7 @@ export default function OfferPage({ parent }: Props) {
 			{projects.length > 0 && (
 				<section className='section' id='examples'>
 					<div className='container'>
-						<SectionHead label='примеры' title={H2.examples} action={{ label: 'Все работы', to: '/portfolio' }} />
+						<SectionHead label={t.labels.examples} title={H2.examples} action={{ label: t.allWorks, to: '/portfolio' }} />
 						<ul className='offerPage__examples'>
 							{projects.map((p, i) => (
 								<Reveal as='li' key={p.slug} index={i}>
@@ -404,7 +393,7 @@ export default function OfferPage({ parent }: Props) {
 
 			<section className='section' id='faq'>
 				<div className='container offerPage__narrow'>
-					<SectionHead label='вопросы' title={H2.faq} />
+					<SectionHead label={t.labels.faq} title={H2.faq} />
 					<Reveal>
 						<DimAccordion idPrefix='offerFaq' items={faq} multiple />
 					</Reveal>
@@ -414,9 +403,9 @@ export default function OfferPage({ parent }: Props) {
 			{tech && (
 				<section className='section' id='tech'>
 					<div className='container offerPage__narrow'>
-						<SectionHead label='техника' title={H2.tech} />
+						<SectionHead label={t.labels.tech} title={H2.tech} />
 						<Reveal>
-							<DimAccordion idPrefix='offerTech' items={[{ id: 'stack', title: 'Стек и детали', content: tech }]} wide />
+							<DimAccordion idPrefix='offerTech' items={[{ id: 'stack', title: t.stackDetails, content: tech }]} wide />
 						</Reveal>
 					</div>
 				</section>

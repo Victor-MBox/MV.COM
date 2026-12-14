@@ -9,6 +9,7 @@ import { useContactModal } from '../../components/contactModal/ContactModalConte
 import { useDocumentMeta } from '../../hooks/useDocumentMeta'
 import { SITE_META } from '../../data/meta'
 import { PROMOTION } from '../../data/promotion'
+import { useI18n } from '../../i18n/I18nContext'
 import './PromotionPage.scss'
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -21,6 +22,8 @@ const pad = (n: number) => String(n).padStart(2, '0')
  */
 export default function PromotionPage() {
 	const { open } = useContactModal()
+	const { ui } = useI18n()
+	const t = ui.offer
 	useDocumentMeta(SITE_META.promotion)
 
 	return (
@@ -31,28 +34,28 @@ export default function PromotionPage() {
 				lead={PROMOTION.lead}
 				meta={
 					<>
-						<Link to='/'>Главная</Link> · <Link to='/services'>Услуги</Link> · {PROMOTION.name}
+						<Link to='/'>{t.home}</Link> · <Link to='/services'>{t.services}</Link> · {PROMOTION.name}
 					</>
 				}
 				actions={
 					<>
 						<Button onClick={() => open(PROMOTION.name)}>{PROMOTION.cta}</Button>
 						<Button variant='text' to='/services'>
-							Все услуги
+							{t.all}
 						</Button>
 					</>
 				}
 			/>
 
-			<section className='section' id='directions' aria-label='Способы продвижения'>
+			<section className='section' id='directions' aria-label={t.directions}>
 				<div className='container'>
-					<OfferGrid offers={PROMOTION.offers} spacious label='Способы продвижения' />
+					<OfferGrid offers={PROMOTION.offers} spacious label={t.directions} />
 				</div>
 			</section>
 
 			<section className='section' id='start'>
 				<div className='container promotionPage__narrow'>
-					<SectionHead label='с чего начать' title={PROMOTION.start.title} />
+					<SectionHead label={t.startLabel} title={PROMOTION.start.title} />
 					<Reveal as='ol' className='promotionPage__start'>
 						{PROMOTION.start.items.map((item, i) => (
 							<li key={item.q}>

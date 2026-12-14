@@ -213,6 +213,47 @@
 }
 
 // ---------- Кратко о разработчике ----------
+// «Как я работаю» — только английская главная (sections/WorkFormat.tsx): колонки — классы ProcessSteps, здесь три
+// вместо четырёх, под ними языки на разделителе, как условие под шагами процесса
+.homeFormat {
+	&__grid.processSteps__grid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	&__languages {
+		margin-top: 40px;
+		padding-top: 24px;
+		border-top: 1px solid var(--border);
+
+		dl {
+			display: grid;
+			gap: 12px;
+		}
+
+		div {
+			display: grid;
+			grid-template-columns: 160px minmax(0, 1fr);
+			gap: 24px;
+			align-items: baseline;
+		}
+
+		dt {
+			font-family: var(--font-mono);
+			font-size: 13px;
+			line-height: 1.4;
+			letter-spacing: 0;
+			color: var(--text-muted);
+		}
+
+		dd {
+			font-size: 17px;
+			line-height: 1.5;
+			letter-spacing: -0.01em;
+			color: var(--text-body);
+		}
+	}
+}
+
 .homeAbout {
 	&__grid {
 		display: grid;
@@ -359,6 +400,27 @@
 				-webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent 74%);
 			}
 		}
+	}
+
+	// Три колонки формата работы — столбиком, разделитель сверху у каждой следующей
+	.homeFormat__grid.processSteps__grid {
+		grid-template-columns: 1fr;
+
+		> * {
+			padding: 0;
+			border-left: 0;
+		}
+
+		> * + * {
+			margin-top: 24px;
+			padding-top: 24px;
+			border-top: 1px solid var(--border);
+		}
+	}
+
+	.homeFormat__languages div {
+		grid-template-columns: 1fr;
+		gap: 4px;
 	}
 
 	.homeAbout {

@@ -6,6 +6,7 @@ import { useScrollLock } from '../../hooks/useScrollLock'
 import { useIsClient } from '../../hooks/useIsClient'
 import LeadForm from '../leadForm/LeadForm'
 import { FORM_COPY } from '../../data/leadForm'
+import { useI18n } from '../../i18n/I18nContext'
 import './ContactModal.scss'
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
@@ -19,6 +20,7 @@ export default function ContactModal() {
 	const dialogRef = useRef<HTMLDivElement>(null)
 	useScrollLock(isOpen)
 	const client = useIsClient()
+	const { ui } = useI18n()
 
 	// Esc закрывает, фокус уходит в первое поле и не выходит из окна; прокрутку страницы держит useScrollLock
 	useEffect(() => {
@@ -87,7 +89,7 @@ export default function ContactModal() {
 							type='button'
 							className='modal__close'
 							onClick={close}
-							aria-label='Закрыть окно'
+							aria-label={ui.modal.close}
 						>
 							<svg viewBox='0 0 24 24' aria-hidden='true'>
 								<path

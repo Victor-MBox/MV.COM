@@ -1,0 +1,21 @@
+/**
+ * Английская версия (docs/en-version-plan.md): какие страницы уже есть под /en и открыта ли она поиску. Один список на
+ * всё — маршруты (App.tsx: /en + путь не из списка — 404), пререндер (PRERENDER_PATHS в sitemap.ts), переключатель
+ * RU / EN и ссылки (i18n/locale.ts: hasPage, localePath, alternatePath) и hreflang (app/head.ts). Пути — русские, без
+ * префикса: '/' — это /en. Страница переведена → добавить путь сюда; тесты sitemap.test.ts и prerender.test.ts
+ * проверят маршрут, готовый HTML и 404 у остальных
+ */
+export const EN_PAGES: string[] = ['/']
+
+/**
+ * Английская версия открыта для индекса (этап 6 плана). Пока false: у /en-страниц meta robots noindex и их нет в
+ * sitemap.xml, при этом HTML у каждой свой (пререндер)
+ */
+export const EN_INDEXED = false
+
+/**
+ * Ссылки hreflang ru / en / x-default (→ en) у страниц с парой. Механизм готов (app/head.ts: headTags, documentHtml,
+ * useDocumentMeta), включается вместе с индексом английской версии: hreflang на закрытые noindex-страницы — противоречивый
+ * сигнал поисковикам
+ */
+export const HREFLANG_ENABLED = EN_INDEXED

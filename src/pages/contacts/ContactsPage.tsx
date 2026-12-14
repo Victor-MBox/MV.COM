@@ -10,6 +10,8 @@ import { FORM_COPY } from '../../data/leadForm'
 import { useFormVisible } from '../../components/leadForm/useDeliveryReady'
 import { SITE_META } from '../../data/meta'
 import { useDocumentMeta } from '../../hooks/useDocumentMeta'
+import { useI18n } from '../../i18n/I18nContext'
+import type { Ui } from '../../i18n/ui.ru'
 import './ContactsPage.scss'
 
 type Channel = {
@@ -23,22 +25,22 @@ type Channel = {
 }
 
 // Порядок — решение владельца от 22.10.2026: MAX, почта, Telegram, телефон. У MAX нет имени пользователя —
-// вместо него «Открыть чат», копировать нечего
-const CHANNELS: Channel[] = [
+// вместо него «Открыть чат», копировать нечего. Подписи — ui.contacts
+const channels = (t: Ui['contacts']): Channel[] => [
 	{
 		key: 'max',
 		label: 'MAX',
-		value: 'Открыть чат',
+		value: t.max.value,
 		href: CONTACT_LINKS.max,
-		hint: 'Самый быстрый способ',
+		hint: t.max.hint,
 	},
 	{
 		key: 'email',
-		label: 'E-mail',
+		label: t.email.label,
 		value: CONTACTS.email,
 		href: CONTACT_LINKS.email,
 		copy: CONTACTS.email,
-		hint: 'Для описания задачи и материалов',
+		hint: t.email.hint,
 	},
 	{
 		key: 'telegram',
@@ -46,33 +48,17 @@ const CHANNELS: Channel[] = [
 		value: `@${CONTACTS.telegram}`,
 		href: CONTACT_LINKS.telegram,
 		copy: `@${CONTACTS.telegram}`,
-		hint: 'Если удобнее Telegram',
+		hint: t.telegram.hint,
 	},
 	{
 		key: 'phone',
-		label: 'Телефон',
+		label: t.phone.label,
 		value: CONTACTS.phoneLabel,
 		href: CONTACT_LINKS.phone,
 		copy: CONTACTS.phone,
-		hint: 'Для звонков',
+		hint: t.phone.hint,
 	},
 ]
-
-// H1 и вступление — ТЗ от 21.10.2026, §7. Вступление зависит от готовности формы (ответ health, useFormVisible): пока
-// сервер не настроен, про форму не пишем. Что прислать — одна инструкция FORM_COPY.lead в панели заявки ниже
-// (ТЗ по текстам и SEO от 21.10.2026), здесь не повторяется. Срок ответа стоит под формой, как везде
-const HEAD = {
-	title: { text: 'Обсудим вашу задачу', accent: 'вашу задачу' },
-	leadWithForm: 'Напишите в Telegram или отправьте сообщение через форму.',
-	leadNoForm: 'Напишите в Telegram или на почту.',
-}
-
-// TODO (владелец): заголовки колонок и блока вопросов
-const H2 = {
-	channels: { text: 'Как связаться' },
-	form: { text: FORM_COPY.title },
-	faq: { text: 'Вопросы до старта', muted: 'до старта' },
-}
 
 const COPIED_MS = 1600
 
@@ -84,6 +70,8 @@ const COPIED_MS = 1600
  */
 export default function ContactsPage() {
 	const [copied, setCopied] = useState<string | null>(null)
+	const { ui } = useI18n()
+	const t = ui.contacts
 	const formVisible = useFormVisible()
 	useDocumentMeta(SITE_META.contacts)
 	const faq = getFaq(CONTACTS_FAQ_KEYS).map(f => ({ id: f.key, title: f.q, content: <p>{f.a}</p> }))
@@ -102,14 +90,14 @@ export default function ContactsPage() {
 	return (
 		<div className='contactsPage'>
 			<PageHead
-				label='контакты'
-				title={HEAD.title}
-				lead={formVisible ? HEAD.leadWithForm : HEAD.leadNoForm}
+				label={t.label}
+				title={t.title}
+				lead={formVisible ? t.leadWithForm : t.leadNoForm}
 				aside={
 					<div className='contactsPage__status'>
 						<p className='contactsPage__statusLine'>
 							<i aria-hidden='true' />
-							Открыт для проектов
+							{t.status}
 						</p>
 						<p className='contactsPage__place'>{CONTACTS.location}</p>
 					</div>
@@ -119,9 +107,9 @@ export default function ContactsPage() {
 			<section className='section' id='channels'>
 				<div className='container contactsPage__grid'>
 					<div className='contactsPage__channels'>
-						<SectionHead label='каналы' title={H2.channels} />
+						<SectionHead label={t.channelsLabel} title={t.channels} />
 						<Reveal as='ul' className='contactsPage__list'>
-							{CHANNELS.map(ch => {
+							{channels(t).map(ch => {
 								const external = ch.href.startsWith('http')
 								const isCopied = copied === ch.key
 								return (
@@ -141,7 +129,7 @@ export default function ContactsPage() {
 												type='button'
 												className={`contactsPage__copy${isCopied ? ' is-copied' : ''}`}
 												onClick={() => copy(ch)}
-												aria-label={isCopied ? `${ch.label} скопирован` : `Скопировать ${ch.label}`}
+												aria-label={isCopied ? t.copied(ch.label) : t.copy(ch.label)}
 											>
 												{isCopied ? (
 													<svg viewBox='0 0 24 24' aria-hidden='true'>
@@ -173,7 +161,8 @@ export default function ContactsPage() {
 							})}
 						</Reveal>
 						<p className='contactsPage__code'>
-							Код —{'\u00a0'}
+							{t.code}
+							{'\u00a0'}
 							<a href={CONTACT_LINKS.github} target='_blank' rel='noopener noreferrer'>
 								github.com/{CONTACTS.github}
 								<span aria-hidden='true'> ↗</span>
@@ -182,7 +171,7 @@ export default function ContactsPage() {
 					</div>
 
 					<Reveal className='contactsPage__panel' delay={0.08}>
-						<SectionHead label='заявка' title={H2.form} lead={FORM_COPY.lead} className='contactsPage__panelHead' />
+						<SectionHead label={t.formLabel} title={{ text: FORM_COPY.title }} lead={FORM_COPY.lead} className='contactsPage__panelHead' />
 						<LeadForm />
 					</Reveal>
 				</div>
@@ -190,7 +179,7 @@ export default function ContactsPage() {
 
 			<section className='section' id='faq'>
 				<div className='container contactsPage__faq'>
-					<SectionHead label='вопросы' title={H2.faq} action={{ label: 'Другие вопросы', to: '/services#faq' }} />
+					<SectionHead label={t.faqLabel} title={t.faq} action={{ label: t.moreFaq, to: '/services#faq' }} />
 					<Reveal>
 						<DimAccordion idPrefix='contacts-faq' items={faq} multiple />
 					</Reveal>

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { CATALOG_COPY } from '../../data/home'
 import { AGENCIES_KEY, CATALOG, MORE_OFFERS, getOffer, offerNumber, offerPath } from '../../data/offers'
 import type { Offer } from '../../data/offers'
+import type { ServiceCard } from '../../data/home'
 import Box from '../box/Box'
 import Button from '../button/Button'
 import MiniUi from '../miniUi/MiniUi'
@@ -10,6 +11,7 @@ import { miniUiVariant } from '../miniUi/variants'
 import type { MiniUiVariant } from '../miniUi/variants'
 import Reveal from '../reveal/Reveal'
 import { MQ, useMediaQuery } from '../../hooks/useMediaQuery'
+import { useI18n } from '../../i18n/I18nContext'
 import './OfferGrid.scss'
 
 type Props = {
@@ -88,6 +90,7 @@ function OfferScene({ variant, column }: { variant: MiniUiVariant; column: numbe
  * prices (SEO: только ежемесячный тариф). Под ценой — cardFoot («Рекламный бюджет оплачивается отдельно»)
  */
 function OfferPrice({ offer }: { offer: Offer }) {
+	const { ui } = useI18n()
 	const single = offer.cardPrice ?? (offer.prices ? undefined : offer.priceFrom)
 	if (single) {
 		const tail = offer.cardNote ?? (offer.hideTermOnCard ? undefined : offer.term)
@@ -108,7 +111,7 @@ function OfferPrice({ offer }: { offer: Offer }) {
 			))}
 			{!offer.hideTermOnCard && (
 				<div>
-					<dt>{offer.termLabel ?? 'Срок'}</dt>
+					<dt>{offer.termLabel ?? ui.offerGrid.term}</dt>
 					<dd className='offerGrid__term'>{offer.term}</dd>
 				</div>
 			)}
@@ -123,14 +126,15 @@ function OfferPrice({ offer }: { offer: Offer }) {
  * интерактивных элементов. Сетка 3 → 2 (≤1200) → 1 (≤640, иллюстрации скрыты). Оговорка и строка для агентств под
  * сеткой — CatalogFooter
  */
-export default function OfferGrid({ offers = CATALOG, spacious = false, label = 'Услуги' }: Props) {
+export default function OfferGrid({ offers = CATALOG, spacious = false, label }: Props) {
+	const { ui } = useI18n()
 	return (
-		<ul className={`offerGrid__list${spacious ? ' offerGrid__list--spacious' : ''}`} aria-label={label}>
+		<ul className={`offerGrid__list${spacious ? ' offerGrid__list--spacious' : ''}`} aria-label={label ?? ui.offerGrid.label}>
 			{offers.map((offer, i) => {
 				const variant = miniUiVariant(offer.key)
 				return (
 					<Reveal as='li' key={offer.key} index={i}>
-						<Box to={offerPath(offer)} className='offerGrid__card' glow cursor='открыть'>
+						<Box to={offerPath(offer)} className='offerGrid__card' glow cursor={ui.cursor.open}>
 							{variant && <OfferScene variant={variant} column={i % 3} />}
 							<div className='offerGrid__head'>
 								<span className='offerGrid__num' aria-hidden='true'>
@@ -153,6 +157,40 @@ export default function OfferGrid({ offers = CATALOG, spacious = false, label = 
 				)
 			})}
 		</ul>
+	)
+}
+
+/**
+ * Карточки услуг без цены и страницы (английская главная, HomeContent.services; набор утверждён владельцем 14.12.2026):
+ * номер, название, описание и иллюстрация одного из русских офферов — та же сетка и сцена, что у каталога. Не ссылки:
+ * страниц услуг в этой версии пока нет, обращение — кнопкой первого экрана и в футере. Под сеткой — строка для агентств
+ */
+export function ServiceCards({ cards, agencies }: { cards: ServiceCard[]; agencies: string }) {
+	const { ui } = useI18n()
+	return (
+		<>
+			<ul className='offerGrid__list' aria-label={ui.offerGrid.label}>
+				{cards.map((card, i) => (
+					<Reveal as='li' key={card.key} index={i}>
+						<Box className='offerGrid__card' glow>
+							<OfferScene variant={card.visual} column={i % 3} />
+							<div className='offerGrid__head'>
+								<span className='offerGrid__num' aria-hidden='true'>
+									{String(i + 1).padStart(2, '0')}
+								</span>
+								<h3 className='offerGrid__title'>{card.title}</h3>
+							</div>
+							<p className='offerGrid__line'>{card.line}</p>
+						</Box>
+					</Reveal>
+				))}
+			</ul>
+			<div className='offerGrid__tail'>
+				<div className='offerGrid__agencies'>
+					<p>{agencies}</p>
+				</div>
+			</div>
+		</>
 	)
 }
 

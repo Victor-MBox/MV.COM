@@ -415,6 +415,36 @@ export const PROJECTS: Project[] = [
 	},
 ]
 
+/**
+ * Тексты карточки проекта, у которых есть английская пара (i18n/bundle.ts, `projects[slug]`): название, тип, описание и
+ * подпись живой обложки для диктора — то, что показывает карточка на главной. Остальные поля кейса пока только
+ * по-русски: кейсы переводятся отдельной партией (docs/en-version-plan.md §9, этап 4), тогда тип расширится
+ */
+export type ProjectCopy = {
+	title: string
+	kind: string
+	summary: string
+	/** Подпись сцены живой обложки (preview.label); у проекта без preview — пустая строка */
+	preview: string
+}
+
+const projectCopy = (p: Project): ProjectCopy => ({ title: p.title, kind: p.kind, summary: p.summary, preview: p.preview?.label ?? '' })
+
+/** Тексты карточек русской версии — из самих проектов; английская пара — PROJECT_COPY_EN (projects.en.ts) */
+export const PROJECT_COPY: Record<string, ProjectCopy> = Object.fromEntries(PROJECTS.map(p => [p.slug, projectCopy(p)]))
+
+/** Проект с текстами версии: поля карточки заменяются переводом, у русской версии значения те же */
+export function withCopy(p: Project, copy: ProjectCopy | undefined): Project {
+	if (!copy) return p
+	return {
+		...p,
+		title: copy.title,
+		kind: copy.kind,
+		summary: copy.summary,
+		preview: p.preview && { ...p.preview, label: copy.preview },
+	}
+}
+
 export const PROJECT_CATEGORIES = Array.from(
 	new Set(PROJECTS.flatMap(p => p.categories))
 )

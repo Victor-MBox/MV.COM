@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
+import type { ReactNode } from 'react'
 import { useContactModal } from '../../components/contactModal/ContactModalContext'
 import Cursor from '../../components/cursor/Cursor'
 import { getLenis, useLenis } from '../../hooks/useLenis'
 import { useDocumentMeta } from '../../hooks/useDocumentMeta'
-import { SITE_META } from '../../data/meta'
+import type { HomeSection } from '../../data/home'
+import { useI18n } from '../../i18n/I18nContext'
 import ProcessSteps from '../../components/processSteps/ProcessSteps'
 import PricingBlock from '../../components/pricingBlock/PricingBlock'
 import Hero from './sections/Hero'
@@ -11,7 +13,19 @@ import Projects from './sections/Projects'
 import Services from './sections/Services'
 import About from './sections/About'
 import Faq from './sections/Faq'
+import WorkFormat from './sections/WorkFormat'
 import './HomePage.scss'
+
+/** Секции под hero по ключам HomeContent.sections: у версий свой набор и порядок */
+const SECTIONS: Record<HomeSection, ReactNode> = {
+	projects: <Projects />,
+	services: <Services />,
+	process: <ProcessSteps />,
+	pricing: <PricingBlock />,
+	format: <WorkFormat />,
+	about: <About />,
+	faq: <Faq />,
+}
 
 /** Интро hero проигрывается один раз за сессию (docs/design-spec-home4.md §6.1) */
 const INTRO_KEY = 'home-intro-played'
@@ -36,7 +50,8 @@ export default function HomePage() {
 	const { isOpen } = useContactModal()
 	const [introPlayed] = useState(readIntroPlayed)
 	useLenis()
-	useDocumentMeta(SITE_META.home)
+	const { home, meta } = useI18n()
+	useDocumentMeta(meta.home)
 
 	useEffect(() => {
 		if (!introPlayed) document.body.classList.add('home-intro')
@@ -59,12 +74,9 @@ export default function HomePage() {
 	return (
 		<div className='home'>
 			<Hero instant={introPlayed} />
-			<Projects />
-			<Services />
-			<ProcessSteps />
-			<PricingBlock />
-			<About />
-			<Faq />
+			{home.sections.map(key => (
+				<Fragment key={key}>{SECTIONS[key]}</Fragment>
+			))}
 			<Cursor />
 		</div>
 	)
