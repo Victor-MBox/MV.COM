@@ -18,7 +18,7 @@ export default function Projects() {
 	const { ui, home } = useI18n()
 	const paths = useLocalePath()
 	if (ITEMS.length === 0) return null
-	// «Все проекты» — когда кейсов больше одного и у портфолио есть эта версия (в /en — пока нет)
+	// «Все проекты» — когда кейсов больше одного и у портфолио есть эта версия (в /en — с 14.12.2026)
 	const all = ITEMS.length > 1 && paths.has('/portfolio') ? { label: ui.home.allProjects, to: paths.to('/portfolio') } : undefined
 
 	return (

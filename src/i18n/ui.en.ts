@@ -3,8 +3,8 @@ import type { Ui } from './ui.ru'
 
 /**
  * Строки интерфейса английской версии — пара ui.ru.ts того же типа `Ui` (TypeScript не соберёт набор без строки).
- * Американский английский, коротко (docs/en-version-plan.md §4). Подписи страниц, которых в /en ещё нет (услуги,
- * кейсы, портфолио), — черновик: их вычитка идёт вместе с переводом страницы (план §9, этап 4)
+ * Американский английский, коротко (docs/en-version-plan.md §4). Подписи страниц, которых в /en ещё нет (услуги), —
+ * черновик: их вычитка идёт вместе с переводом страницы (план §9, этап 4); портфолио и кейсы переведены 14.12.2026
  */
 
 const enPlural = new Intl.PluralRules('en')
@@ -137,7 +137,7 @@ export const UI_EN: Ui = {
 	portfolio: {
 		label: 'work',
 		title: { text: 'Projects and my role in them', muted: 'and my role in them' } as Headline,
-		lead: 'What had to be done, which problems I solved, and what came out of it.',
+		lead: 'What had to be done, which problems I solved and what came out of it.',
 		all: 'All',
 		projects: 'Projects',
 		filter: 'Filter by category',
@@ -147,6 +147,8 @@ export const UI_EN: Ui = {
 		portfolio: 'Portfolio',
 		role: 'My role: ',
 		openSite: 'Visit site',
+		// Пометка у ссылки на русский сайт клиента — оставлена решением владельца 14.12.2026 (пустая строка — без пометки)
+		siteNote: 'in Russian',
 		discuss: 'Discuss a similar project',
 		more: 'More projects',
 		prev: '← Previous',

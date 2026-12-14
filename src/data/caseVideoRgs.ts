@@ -4,7 +4,7 @@ import videoLight from '../resources/rgs/video/rgs-scroll-light.mp4'
 import videoMobile from '../resources/rgs/video/rgs-scroll-mobile.mp4'
 import poster from '../resources/rgs/video/poster.jpg'
 import { videoFromTimeline } from './caseVideo'
-import type { VideoChapterCopy } from './caseVideo'
+import type { VideoChapterCopy, VideoTextOf } from './caseVideo'
 
 /**
  * Видео-рассказ кейса «ЖК Несчастье» — промо-игры для сайта Росгосстраха (ТЗ `docs/rgs-case-page-spec.md`, материалы —
@@ -27,7 +27,7 @@ export const RGS_TIMELINE = timeline
 // TODO (владелец): заголовки и тексты глав — черновики материалов §4.2, проверенные по коду игры; утвердить.
 // Открытые вопросы — материалы §5: формулировка роли и «практически в одиночку» (в git есть второй разработчик),
 // заголовок финала (была ли игра опубликована на сайте Росгосстраха)
-const COPY: Record<string, VideoChapterCopy> = {
+const COPY = {
 	intro: {
 		label: 'о проекте',
 		title: 'ЖК Несчастье — игра для Росгосстраха',
@@ -134,7 +134,10 @@ const COPY: Record<string, VideoChapterCopy> = {
 		],
 		final: true,
 	},
-}
+} satisfies Record<string, VideoChapterCopy>
+
+/** Тексты видео-рассказа для английской пары (caseVideoRgs.en.ts): те же главы, маркеры, стек и подписи — TypeScript не даст пропустить */
+export type RgsVideoText = VideoTextOf<typeof COPY>
 
 export const RGS_VIDEO = videoFromTimeline({
 	timeline,

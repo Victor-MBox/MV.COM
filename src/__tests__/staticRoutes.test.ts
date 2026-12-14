@@ -18,6 +18,8 @@ describe('статика: какой файл отдаётся по адресу
 		expect(staticRoute('/en/', inDist)).toEqual({ file: 'en/index.html', status: 200 })
 		expect(staticRoute('/en/about', inDist)).toEqual({ file: 'en/about/index.html', status: 200 })
 		expect(staticRoute('/en/contacts', inDist)).toEqual({ file: 'en/contacts/index.html', status: 200 })
+		expect(staticRoute('/en/portfolio', inDist)).toEqual({ file: 'en/portfolio/index.html', status: 200 })
+		expect(staticRoute('/en/portfolio/norandoms', inDist)).toEqual({ file: 'en/portfolio/norandoms/index.html', status: 200 })
 		expect(staticRoute('/services/promotion/seo', inDist)).toEqual({ file: 'services/promotion/seo/index.html', status: 200 })
 	})
 
@@ -27,7 +29,9 @@ describe('статика: какой файл отдаётся по адресу
 		expect(staticRoute('/en/nope', inDist)).toEqual({ file: 'en/404.html', status: 404 })
 		// Непереведённая страница английской версии — тоже английская 404
 		expect(staticRoute('/en/services', inDist)).toEqual({ file: 'en/404.html', status: 404 })
-		expect(staticRoute('/en/portfolio/norandoms', inDist)).toEqual({ file: 'en/404.html', status: 404 })
+		// Кейс без английской пары и «кейс изнутри» (план §4: позже) — английская 404
+		expect(staticRoute('/en/portfolio/nope', inDist)).toEqual({ file: 'en/404.html', status: 404 })
+		expect(staticRoute('/en/portfolio/norandoms/inside', inDist)).toEqual({ file: 'en/404.html', status: 404 })
 		// Похоже на /en, но это русский адрес
 		expect(staticRoute('/enterprise', inDist)).toEqual({ file: '404.html', status: 404 })
 		// Старая сборка без en/404.html — русская 404, а не падение

@@ -35,6 +35,14 @@
 		transition: transform var(--d-mid) var(--ease-out);
 	}
 
+	// Пометка после подписи (Button note): моно мельче подписи, тем же цветом, приглушённо
+	&__note {
+		font-family: var(--font-mono);
+		font-weight: 400;
+		font-size: 12px;
+		opacity: 0.78;
+	}
+
 	&:focus-visible {
 		outline: 2px solid var(--accent);
 		outline-offset: 4px;

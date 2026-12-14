@@ -8,7 +8,8 @@ import { META_EN } from '../data/meta.en'
 import { HOME_EN } from '../data/home.en'
 import { EN_INDEXED, EN_PAGES, HREFLANG_ENABLED } from '../data/enPages'
 import { PRERENDER_PATHS, SITEMAP_PATHS } from '../data/sitemap'
-import { getProject } from '../data/projects'
+import { PROJECTS, getProject } from '../data/projects'
+import { PROJECT_COPY_EN } from '../data/projects.en'
 import { fileForPath, prerenderAll, renderPage } from '../entry-server'
 import { NOT_FOUND_FILES } from '../app/staticRoutes'
 import { ABOUT_EN } from '../data/about.en'
@@ -205,6 +206,10 @@ describe('пререндер: рендер приложения без DOM', () 
 		expect(own).not.toMatch(/[А-Яа-яЁё]/)
 		// Вырезаны только обложки: карточки кейсов и футер на месте
 		expect(own.match(/class="caseCard__title"/g)).toHaveLength(4)
+		// Кейсы переведены (14.12.2026): карточки ведут на /en/portfolio/…, пометки «in Russian» нет, «All projects» — на месте
+		for (const p of PROJECTS) expect(page.html).toContain(`href="/en/portfolio/${p.slug}"`)
+		expect(page.html).not.toContain('caseCard__lang')
+		expect(page.html).toMatch(/href="\/en\/portfolio"[^>]*>(<[^>]+>)*All projects/)
 		expect(own).toContain('directContacts__note')
 	})
 
@@ -213,6 +218,66 @@ describe('пререндер: рендер приложения без DOM', () 
 		expect((await renderPage('/about')).html).toMatch(/<a class="localeSwitch" href="\/en\/about" hrefLang="en">/)
 		expect((await renderPage('/contacts')).html).toMatch(/<a class="localeSwitch" href="\/en\/contacts" hrefLang="en">/)
 		expect((await renderPage('/services')).html).toMatch(/<a class="localeSwitch" href="\/en" hrefLang="en">/)
+		// Портфолио и кейсы (14.12.2026) — на свою пару; «кейс изнутри» без пары — на /en
+		expect((await renderPage('/portfolio')).html).toMatch(/<a class="localeSwitch" href="\/en\/portfolio" hrefLang="en">/)
+		for (const p of PROJECTS) {
+			const html = (await renderPage(`/portfolio/${p.slug}`)).html
+			expect(html).toContain(`<a class="localeSwitch" href="/en/portfolio/${p.slug}" hrefLang="en">`)
+		}
+		expect((await renderPage('/portfolio/norandoms/inside')).html).toMatch(/<a class="localeSwitch" href="\/en" hrefLang="en">/)
+	})
+
+	it('/en/portfolio — английское портфолио: мета, широкие карточки на английские кейсы, без пометки «in Russian»', async () => {
+		const page = await renderPage('/en/portfolio')
+		expect(page.notFound).toBe(false)
+		expect(page.head).toMatchObject({ lang: 'en', title: META_EN.portfolio.title, noindex: true })
+		expect(page.html).toMatch(/<a class="localeSwitch" href="\/portfolio" hrefLang="ru">/)
+		for (const p of PROJECTS) expect(page.html).toContain(`href="/en/portfolio/${p.slug}"`)
+		expect(page.html).not.toMatch(/href="\/portfolio\//)
+		expect(page.html).not.toContain('caseCard__lang')
+		// Меню: Work подсвечен
+		expect(page.html).toMatch(/aria-current="page" class="is-active[^"]*"[^>]*href="\/en\/portfolio"/)
+		// Фильтров при четырёх проектах нет — подписи категорий (русские ключи) не выводятся
+		expect(page.html).not.toContain('portfolioPage__filters')
+		// Числа — по-английски: «17,000+»
+		expect(page.html).toContain('17,000')
+		expect(page.html).not.toContain('17\u00a0000')
+		expect(ownText(page.html)).not.toMatch(/[А-Яа-яЁё]/)
+	})
+
+	it('/en/portfolio/:slug — английский кейс: мета, крошка и соседи на /en, «Visit site» с пометкой, без «кейса изнутри»', async () => {
+		for (const p of PROJECTS) {
+			const path = `/en/portfolio/${p.slug}`
+			const page = await renderPage(path)
+			const copy = PROJECT_COPY_EN[p.slug]
+			expect(page.notFound, path).toBe(false)
+			expect(page.head, path).toMatchObject({ lang: 'en', ...META_EN.project(copy), noindex: true })
+			expect(page.html).toContain(`<a class="localeSwitch" href="/portfolio/${p.slug}" hrefLang="ru">`)
+			// Крошка и соседние кейсы — в английской версии; ссылки на «кейс изнутри» нет
+			expect(page.html).toContain('href="/en/portfolio"')
+			expect(page.html).toMatch(/projectPage__navLink[^>]*href="\/en\/portfolio\//)
+			// Русские адреса — только у переключателя RU / EN
+			const links = page.html.replace(/<a class="localeSwitch"[^>]*>/, '')
+			expect(links).not.toMatch(/href="\/portfolio/)
+			expect(page.html).not.toContain('/inside')
+			expect(page.html).toContain(copy.tagline)
+			// Подсветка Work в меню и на странице кейса
+			expect(page.html).toMatch(/aria-current="page" class="is-active[^"]*"[^>]*href="\/en\/portfolio"/)
+			// Сайт клиента русский: пометка и hreflang у кнопки
+			if (p.link) {
+				expect(page.html).toContain(`href="${p.link}" hrefLang="ru"`)
+				expect(page.html).toContain('<span class="button__note">in Russian</span>')
+			}
+			// Видео-рассказ — английские главы и заглушка загрузки
+			expect(page.html).toContain(copy.video!.chapters.intro.title.replace(/ —/g, '\u00a0—'))
+			expect(page.html).toContain('Loading video')
+			expect(page.html).not.toContain('<form')
+			expect(ownText(page.html), path).not.toMatch(/[А-Яа-яЁё]/)
+		}
+		// Русский кейс — по-прежнему без пометки у «Открыть сайт»
+		const ru = await renderPage('/portfolio/norandoms')
+		expect(ru.html).not.toContain('button__note')
+		expect(ru.html).not.toContain('hrefLang="ru"')
 	})
 
 	it('/en/about — английская «Обо мне»: свой текст и мета, без резюме и ссылок на непереведённые страницы, языки', async () => {
@@ -224,8 +289,8 @@ describe('пререндер: рендер приложения без DOM', () 
 		expect(page.html).toContain('March 2025 – present')
 		expect(page.html).toContain('languageList')
 		expect(page.html).not.toContain('.pdf')
-		// Портфолио и условия для агентств не переведены: «See projects» ведёт к кейсам английской главной
-		expect(page.html).toContain('href="/en#projects"')
+		// «See projects» — английское портфолио (14.12.2026); условия для агентств не переведены — ссылки нет
+		expect(page.html).toContain('href="/en/portfolio"')
 		expect(page.html).not.toContain('href="/services/agencies"')
 		expect(page.html).not.toContain('href="/portfolio"')
 		// Меню /en: About подсвечен, Contact рядом, непереведённых разделов нет
@@ -260,7 +325,7 @@ describe('пререндер: рендер приложения без DOM', () 
 	})
 
 	it('/en/… без перевода — страница 404 английской версии', async () => {
-		for (const path of ['/en/services', '/en/portfolio/norandoms', '/en/nope']) {
+		for (const path of ['/en/services', '/en/portfolio/nope', '/en/portfolio/norandoms/inside', '/en/nope']) {
 			const page = await renderPage(path)
 			expect(page.notFound, path).toBe(true)
 			expect(page.head).toMatchObject({ lang: 'en', title: META_EN.notFound.title, url: undefined })

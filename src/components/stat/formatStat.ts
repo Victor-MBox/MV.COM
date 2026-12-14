@@ -7,9 +7,19 @@ export const RANGE_DASH = '–'
 /** Показатель-диапазон [от, до]: «300–800 посетителей в день» */
 export type StatRange = readonly [number, number]
 
-/** «6000» → «6 000» с неразрывными пробелами между разрядами; диапазон [300, 800] → «300–800» */
-export function formatStat(value: number | StatRange): string {
-	if (typeof value !== 'number') return `${formatStat(value[0])}${RANGE_DASH}${formatStat(value[1])}`
+/** Язык числа: русская версия — «17 000», английская — «17,000» (версия сайта — i18n/locale.ts) */
+export type StatLocale = 'ru' | 'en'
+
+/** Разделитель разрядов версии — для счётчика CountUp: неразрывный пробел или запятая */
+export const groupSeparator = (locale: StatLocale = 'ru') => (locale === 'en' ? ',' : NBSP)
+
+/**
+ * «6000» → «6 000» с неразрывными пробелами между разрядами (по-английски — «6,000»); диапазон [300, 800] → «300–800».
+ * Без языка — русский вид, как прежде
+ */
+export function formatStat(value: number | StatRange, locale: StatLocale = 'ru'): string {
+	if (typeof value !== 'number') return `${formatStat(value[0], locale)}${RANGE_DASH}${formatStat(value[1], locale)}`
+	if (locale === 'en') return new Intl.NumberFormat('en-US', { useGrouping: true }).format(value)
 	return new Intl.NumberFormat('ru-RU', { useGrouping: true }).format(value).replace(/\s/g, NBSP)
 }
 

@@ -130,14 +130,19 @@ export type LocaleMeta = {
 	home: PageMeta
 	about: PageMeta
 	contacts: PageMeta
+	portfolio: PageMeta
 	notFound: PageMeta
+	/** Мета страницы кейса по текстам проекта версии (название, тип, строка карточки) */
+	project: (p: { title: string; kind: string; line: string }) => PageMeta
 }
 
 export const RU_META: LocaleMeta = {
 	home: SITE_META.home,
 	about: SITE_META.about,
 	contacts: SITE_META.contacts,
+	portfolio: SITE_META.portfolio,
 	notFound: SITE_META.notFound,
+	project: projectMeta,
 }
 
 /** «От 150 000 ₽» — стартовая цена оффера из тех же данных, что бейджи и блок стоимости его страницы */

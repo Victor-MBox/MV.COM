@@ -19,8 +19,7 @@ export const ABOUT_EN: AboutContent = {
 		// Английского резюме ещё нет (этап 5 плана): кнопку резюме скрыли до него — решение владельца 14.12.2026.
 		// Первая кнопка пока — окно связи с прямыми контактами
 		contact: 'Get in touch',
-		// Портфолио ещё не переведено — кейсы на английской главной
-		works: { label: 'See projects', to: '/#projects' },
+		works: { label: 'See projects', to: '/portfolio' },
 		photoAlt: 'Victor Matsakov',
 	},
 	sections: {

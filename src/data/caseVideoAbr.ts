@@ -4,7 +4,7 @@ import videoLight from '../resources/abr/video/abr-scroll-light.mp4'
 import videoMobile from '../resources/abr/video/abr-scroll-mobile.mp4'
 import poster from '../resources/abr/video/poster.jpg'
 import { videoFromTimeline } from './caseVideo'
-import type { VideoChapterCopy } from './caseVideo'
+import type { VideoChapterCopy, VideoTextOf } from './caseVideo'
 
 /**
  * Видео-рассказ кейса «АБР Право» — лендинга юридического центра в Омске (01.12.2026). Ролик собран тем же способом,
@@ -25,7 +25,7 @@ const KEYFRAMES = import.meta.glob<string>('../resources/abr/video/keyframes/*.w
 export const ABR_TIMELINE = timeline
 
 // TODO (владелец): заголовки и тексты глав — черновик по коду сайта и материалам проекта; утвердить
-const COPY: Record<string, VideoChapterCopy> = {
+const COPY = {
 	intro: {
 		label: 'о проекте',
 		title: 'АБР Право — лендинг под ключ',
@@ -142,7 +142,10 @@ const COPY: Record<string, VideoChapterCopy> = {
 		],
 		final: true,
 	},
-}
+} satisfies Record<string, VideoChapterCopy>
+
+/** Тексты видео-рассказа для английской пары (caseVideoAbr.en.ts): те же главы, маркеры, стек и подписи — TypeScript не даст пропустить */
+export type AbrVideoText = VideoTextOf<typeof COPY>
 
 export const ABR_VIDEO = videoFromTimeline({
 	timeline,

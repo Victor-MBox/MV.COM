@@ -5,7 +5,18 @@
  * префикса: '/' — это /en. Страница переведена → добавить путь сюда; тесты sitemap.test.ts и prerender.test.ts
  * проверят маршрут, готовый HTML и 404 у остальных
  */
-export const EN_PAGES: string[] = ['/', '/about', '/contacts']
+export const EN_PAGES: string[] = [
+	'/',
+	'/about',
+	'/contacts',
+	// Портфолио и кейсы (14.12.2026): у каждого кейса свой путь — /en/portfolio/<неизвестный> и «кейс изнутри»
+	// (/portfolio/:slug/inside, план §4: позже) остаются 404. Новый кейс — добавить сюда и в projects.en.ts (тест i18n)
+	'/portfolio',
+	'/portfolio/norandoms',
+	'/portfolio/zhk-neschastye',
+	'/portfolio/abr-pravo',
+	'/portfolio/xhuman',
+]
 
 /**
  * Английская версия открыта для индекса (этап 6 плана). Пока false: у /en-страниц meta robots noindex и их нет в

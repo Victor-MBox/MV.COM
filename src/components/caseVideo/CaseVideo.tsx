@@ -115,7 +115,7 @@ export default function CaseVideo({ video, title, metrics, link }: Props) {
 	/** Ролик не скачался: эффект прокрутки при перезапуске (смена ширины) сразу идёт в режим ключевых кадров */
 	const failedRef = useRef(false)
 	const { open } = useContactModal()
-	const { ui } = useI18n()
+	const { ui, locale } = useI18n()
 	const t = ui.caseVideo
 	const total = video.chapters.length
 
@@ -245,7 +245,7 @@ export default function CaseVideo({ video, title, metrics, link }: Props) {
 				c.beats.forEach(b => setVar(b.node, '--on', reduced ? '1' : markerState(t, b.beat).toFixed(3)))
 				c.counters.forEach(cn => {
 					const v = reduced ? cn.value : countUp(t, cn, cn.value)
-					if (cn.num) setText(cn.num, `${cn.prefix}${formatStat(v)}${cn.suffix}`)
+					if (cn.num) setText(cn.num, `${cn.prefix}${formatStat(v, locale)}${cn.suffix}`)
 					setVar(cn.node, '--on', reduced ? '1' : markerState(t, cn.from).toFixed(3))
 				})
 			})
@@ -343,7 +343,7 @@ export default function CaseVideo({ video, title, metrics, link }: Props) {
 			el.removeEventListener('error', onError)
 			el.removeEventListener(FAIL_EVENT, onFail)
 		}
-	}, [video, total, reduced, stacked])
+	}, [video, total, reduced, stacked, locale])
 
 	// Загрузка ролика целиком: за полтора экрана до секции, файл — по ширине и сети. Отдельно от эффекта прокрутки: смена
 	// ширины (поворот телефона) перезапускает прокрутку, но не начатую загрузку
@@ -509,7 +509,7 @@ export default function CaseVideo({ video, title, metrics, link }: Props) {
 												<ul className='caseVideo__counters' aria-label={t.counters}>
 													{counters.map(({ m, from, to }) => {
 														// Префикс «≈» — у «ЖК Несчастье»; у NoRandoms префиксов нет
-														const final = `${m.prefix ?? ''}${formatStat(m.value)}${m.suffix ?? ''}`
+														const final = `${m.prefix ?? ''}${formatStat(m.value, locale)}${m.suffix ?? ''}`
 														return (
 															<li
 																key={m.label}
@@ -537,7 +537,13 @@ export default function CaseVideo({ video, title, metrics, link }: Props) {
 										{c.final && (
 											<div className='caseVideo__actions' data-line='3'>
 												{link && (
-													<Button href={link} arrow arrowGlyph='↗'>
+													<Button
+														href={link}
+														arrow
+														arrowGlyph='↗'
+														note={ui.project.siteNote || undefined}
+														hrefLang={ui.project.siteNote ? 'ru' : undefined}
+													>
 														{t.openSite}
 													</Button>
 												)}

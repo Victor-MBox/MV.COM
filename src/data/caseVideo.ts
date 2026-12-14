@@ -97,6 +97,88 @@ type VideoInput = {
 	pace: VideoPace
 }
 
+// ---------- Тексты версии сайта (английская пара, docs/en-version-plan.md §4) ----------
+
+/**
+ * Тексты главы, которые видит посетитель: метка, заголовок, абзацы, маркеры и чипы стека по порядку, подпись под
+ * счётчиками. Привязка к ролику (beat маркеров и стека, отрезки счётчиков, финал) в перевод не входит — она общая
+ * и берётся из данных русской версии
+ */
+export type VideoChapterText = {
+	label: string
+	title: string
+	text: string[]
+	/** Тексты маркеров — по порядку маркеров главы */
+	markers?: string[]
+	/** Чипы стека — по порядку */
+	stack?: string[]
+	countersNote?: string
+}
+
+/** Тексты видео-рассказа: подпись для диктора и главы по `key` */
+export type CaseVideoText = { label: string; chapters: Record<string, VideoChapterText> }
+
+/**
+ * Тексты главы `C` для перевода: поле, которое есть у главы русской версии (маркеры, стек, подпись счётчиков), обязательно
+ * и в переводе, лишнего — нет. Так TypeScript ловит непереведённую главу и забытые маркеры (их число сверяет тест)
+ */
+type ChapterTextOf<C> = { label: string; title: string; text: string[] } & (C extends { markers: readonly unknown[] }
+	? { markers: string[] }
+	: unknown) &
+	(C extends { stack: object } ? { stack: string[] } : unknown) &
+	(C extends { countersNote: string } ? { countersNote: string } : unknown)
+
+/** Тексты видео-рассказа для перевода по данным русской версии `T` (объект COPY файла проекта): те же главы и поля */
+export type VideoTextOf<T> = { label: string; chapters: { [K in keyof T]: ChapterTextOf<T[K]> } }
+
+/** Тексты видео-рассказа как есть — набор русской версии (i18n/ru.ts через PROJECT_COPY) */
+export function videoText(video: CaseVideo): CaseVideoText {
+	return {
+		label: video.label,
+		chapters: Object.fromEntries(
+			video.chapters.map(c => [
+				c.key,
+				{
+					label: c.label,
+					title: c.title,
+					text: c.text,
+					...(c.markers && { markers: c.markers.map(m => m.text) }),
+					...(c.stack && { stack: c.stack.items }),
+					...(c.countersNote !== undefined && { countersNote: c.countersNote }),
+				},
+			])
+		),
+	}
+}
+
+/**
+ * Видео-рассказ с текстами версии: ролик, кадры, тайминги маркеров и стека, счётчики и финал — прежние, тексты —
+ * из `text`. Глава без перевода или маркеров больше, чем в переводе, — ошибка (данные статичны, тест i18n проверяет все)
+ */
+export function withVideoText(video: CaseVideo, text: CaseVideoText): CaseVideo {
+	return {
+		...video,
+		label: text.label,
+		chapters: video.chapters.map(c => {
+			const t = text.chapters[c.key]
+			if (!t) throw new Error(`Нет перевода главы «${c.key}»`)
+			const need = (s: string | undefined, what: string) => {
+				if (s === undefined) throw new Error(`Нет перевода: ${what} главы «${c.key}»`)
+				return s
+			}
+			return {
+				...c,
+				label: t.label,
+				title: t.title,
+				text: t.text,
+				markers: c.markers?.map((m, i) => ({ beat: m.beat, text: need(t.markers?.[i], `маркер ${i + 1}`) })),
+				stack: c.stack && { beat: c.stack.beat, items: c.stack.items.map((_, i) => need(t.stack?.[i], `чип ${i + 1}`)) },
+				countersNote: c.countersNote === undefined ? undefined : need(t.countersNote, 'подпись счётчиков'),
+			}
+		}),
+	}
+}
+
 /** Видео-рассказ из `timeline.json` ролика: главы и их отрезки — из файла, тексты — по `key`, кадры — по пути из файла */
 export function videoFromTimeline({ timeline, copy, sources, poster, keyframes, label, background, pace }: VideoInput): CaseVideo {
 	const frames = Object.entries(keyframes)

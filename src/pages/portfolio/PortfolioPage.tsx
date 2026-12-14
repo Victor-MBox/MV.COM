@@ -5,14 +5,16 @@ import CaseCard from '../../components/caseCard/CaseCard'
 import CaseStack from '../../components/caseStack/CaseStack'
 import { PROJECTS, PROJECT_CATEGORIES } from '../../data/projects'
 import type { Project } from '../../data/projects'
-import { SITE_META } from '../../data/meta'
 import { useDocumentMeta } from '../../hooks/useDocumentMeta'
 import { useI18n } from '../../i18n/I18nContext'
 import './PortfolioPage.scss'
 
 /** Фильтр «все категории» — отдельное значение, а не подпись: подпись берётся из словаря версии */
 const ALL = ''
-/** Фильтры по категориям появляются, когда проектов достаточно, чтобы их было по чему фильтровать (§9) */
+/**
+ * Фильтры по категориям появляются, когда проектов достаточно, чтобы их было по чему фильтровать (§9). Подписи
+ * фильтров — названия категорий из PROJECTS, по-русски: в английской версии их нужно перевести, когда проектов станет восемь
+ */
 const FILTERS_FROM = 8
 const EASE_OUT = [0.2, 0.7, 0.2, 1] as const
 
@@ -28,9 +30,9 @@ const isWide = (p: Project) => !!p.featured || !!p.preview
  */
 export default function PortfolioPage() {
 	const [category, setCategory] = useState(ALL)
-	const { ui } = useI18n()
+	const { ui, meta } = useI18n()
 	const t = ui.portfolio
-	useDocumentMeta(SITE_META.portfolio)
+	useDocumentMeta(meta.portfolio)
 	const showFilters = PROJECTS.length >= FILTERS_FROM
 
 	const projects = useMemo(

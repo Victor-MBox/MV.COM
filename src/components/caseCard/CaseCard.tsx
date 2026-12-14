@@ -33,7 +33,7 @@ const MAX_TAGS = 4
  * pointer: fine, без reduced-motion).
  */
 export default function CaseCard({ project: source, wide: wideProp, teaser }: Props) {
-	const { ui, projects } = useI18n()
+	const { ui, projects, locale } = useI18n()
 	const paths = useLocalePath()
 	// Тексты карточки — версии сайта (у русской те же); страницы кейса без перевода — русская с пометкой «in Russian»
 	const project = withCopy(source, projects[source.slug])
@@ -50,9 +50,12 @@ export default function CaseCard({ project: source, wide: wideProp, teaser }: Pr
 	const y = useTransform(scrollYProgress, [0, 1], [-12, 12])
 	const parallax = wide && !stage && hoverable && !coarse && !reduced
 
+	// Строка моно «год · срок · клиент»: у русской версии — строчными; английские данные записаны как в строке, с заглавными
+	// у имён собственных («Rosgosstrakh», «February») — projects.en.ts
+	const inline = (s: string) => (locale === 'ru' ? s.toLowerCase() : s)
 	const meta = teaser
 		? project.kind
-		: [project.year, project.duration?.split(',')[0].toLowerCase(), project.client.toLowerCase()].filter(Boolean).join(' · ')
+		: [project.year, project.duration && inline(project.duration.split(',')[0]), inline(project.client)].filter(Boolean).join(' · ')
 	const stats = teaser ? [] : (project.highlights ?? []).filter(isPublic).slice(0, wide ? 2 : 1)
 	const tags = project.stack.slice(0, MAX_TAGS)
 	const rest = project.stack.length - tags.length

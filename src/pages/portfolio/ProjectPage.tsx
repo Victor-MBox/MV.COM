@@ -12,12 +12,11 @@ import Reveal from '../../components/reveal/Reveal'
 import CaseStory from '../../components/caseStory/CaseStory'
 import CaseVideo from '../../components/caseVideo/CaseVideo'
 import { useContactModal } from '../../components/contactModal/ContactModalContext'
-import { getAdjacentProjects, getProject, isPublic } from '../../data/projects'
+import { getAdjacentProjects, getProject, isPublic, withCopy } from '../../data/projects'
 import type { Project, ProjectMetric } from '../../data/projects'
-import { projectMeta } from '../../data/meta'
 import { useDocumentMeta } from '../../hooks/useDocumentMeta'
 import NotFoundPage from '../NotFoundPage'
-import { useI18n } from '../../i18n/I18nContext'
+import { useI18n, useLocalePath } from '../../i18n/I18nContext'
 import './ProjectPage.scss'
 
 /** «Коротко»: поля проекта по порядку, подписи — ui.project */
@@ -27,11 +26,12 @@ const EASE_OUT = [0.2, 0.7, 0.2, 1] as const
 /** «Основатель, …» → «основатель, …» для строки моно, как в CaseCard */
 const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
 
-/** Соседний кейс: обложка-миниатюра, подпись моно и название; вся карточка — ссылка */
+/** Соседний кейс: обложка-миниатюра, подпись моно и название; вся карточка — ссылка на кейс в той же версии */
 function Neighbor({ project, dir }: { project: Project; dir: 'prev' | 'next' }) {
 	const { ui } = useI18n()
+	const paths = useLocalePath()
 	return (
-		<Box to={`/portfolio/${project.slug}`} className={`projectPage__navLink projectPage__navLink--${dir}`} cursor={ui.cursor.view}>
+		<Box to={paths.to(`/portfolio/${project.slug}`)} className={`projectPage__navLink projectPage__navLink--${dir}`} cursor={ui.cursor.view}>
 			<span className='projectPage__navCover'>
 				<img src={project.cover} alt='' loading='lazy' width={1680} height={720} />
 			</span>
@@ -45,7 +45,7 @@ function Neighbor({ project, dir }: { project: Project; dir: 'prev' | 'next' }) 
 
 /** Кейс без сюжета: обложка, подтверждённые цифры, «Коротко» в три колонки и стек чипами */
 function ProjectBrief({ project, metrics }: { project: Project; metrics: ProjectMetric[] }) {
-	const { ui } = useI18n()
+	const { ui, locale } = useI18n()
 	const t = ui.project
 	return (
 		<>
@@ -65,7 +65,7 @@ function ProjectBrief({ project, metrics }: { project: Project; metrics: Project
 							{metrics.map(m => (
 								<li key={m.label}>
 									{/* У Stat нет префикса: с ним значение уходит строкой без счётчика */}
-									<Stat value={m.prefix ? `${m.prefix}${formatStat(m.value)}` : m.value} suffix={m.suffix} label={m.label} />
+									<Stat value={m.prefix ? `${m.prefix}${formatStat(m.value, locale)}` : m.value} suffix={m.suffix} label={m.label} />
 								</li>
 							))}
 						</Reveal>
@@ -114,23 +114,29 @@ function ProjectBrief({ project, metrics }: { project: Project; metrics: Project
  */
 export default function ProjectPage() {
 	const { slug } = useParams()
-	const project = getProject(slug)
 	const { open } = useContactModal()
-	const { ui } = useI18n()
+	const { ui, locale, meta: pageMeta, projects } = useI18n()
+	const paths = useLocalePath()
 	const t = ui.project
-	useDocumentMeta(project ? projectMeta(project) : null)
+	// Тексты кейса — версии сайта (projects.en.ts); числа, ролик и ссылки — общие (withCopy)
+	const source = getProject(slug)
+	const project = source && withCopy(source, projects[source.slug])
+	useDocumentMeta(project ? pageMeta.project(project) : null)
 
 	if (!project) return <NotFoundPage />
 
-	const { prev, next } = getAdjacentProjects(project.slug)
+	const adjacent = getAdjacentProjects(project.slug)
+	const [prev, next] = [adjacent.prev, adjacent.next].map(p => p && withCopy(p, projects[p.slug]))
 	// Неподтверждённые показатели (hidden в projects.ts) остаются в данных, но на странице не выводятся
 	const metrics = project.metrics.filter(isPublic)
+	// Клиент и срок в строке фактов — со строчной у русской версии; английские данные уже записаны как в строке (projects.en.ts)
+	const inline = locale === 'ru' ? lower : (s: string) => s
 
 	const meta = (
 		<>
 			<span className='projectPage__facts'>
-				<Link to='/portfolio'>{t.portfolio}</Link> · {lower(project.client)} · {project.year}
-				{project.duration && ` · ${lower(project.duration)}`}
+				<Link to={paths.to('/portfolio')}>{t.portfolio}</Link> · {inline(project.client)} · {project.year}
+				{project.duration && ` · ${inline(project.duration)}`}
 				{project.status && (
 					<>
 						{' · '}
@@ -158,7 +164,7 @@ export default function ProjectPage() {
 				actions={
 					<>
 						{project.link && (
-							<Button href={project.link} arrow arrowGlyph='↗'>
+							<Button href={project.link} arrow arrowGlyph='↗' note={t.siteNote || undefined} hrefLang={t.siteNote ? 'ru' : undefined}>
 								{t.openSite}
 							</Button>
 						)}
