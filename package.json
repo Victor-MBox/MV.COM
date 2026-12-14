@@ -8,9 +8,10 @@
 		"server": "node --env-file-if-exists=server/.env server/contact.js",
 		"build": "vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
 		"preview": "vite preview",
-		"lint": "eslint \"src/**/*.{js,jsx,ts,tsx}\" \"server/**/*.js\" --max-warnings=0",
+		"lint": "eslint \"src/**/*.{js,jsx,ts,tsx}\" \"server/**/*.js\" \"scripts/**/*.ts\" --max-warnings=0",
 		"test": "vitest run",
 		"legal:hash": "npx -y vite-node@6 scripts/legal-hash.ts",
+		"cv:en": "npx -y vite-node@6 scripts/cv/build.ts",
 		"type-check": "tsc --noEmit -p tsconfig.app.json && tsc -p server/tsconfig.json"
 	},
 	"dependencies": {

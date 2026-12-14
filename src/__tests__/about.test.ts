@@ -7,6 +7,7 @@ import type { AboutContent } from '../data/about'
 import { ABOUT_EN } from '../data/about.en'
 import { formatPeriodEn } from '../data/experience.en'
 import { SITE_META } from '../data/meta'
+import { CV_EN_PATH } from '../data/cv'
 
 /** Все видимые тексты набора «Обо мне» одной строкой */
 function aboutText(a: AboutContent) {
@@ -116,13 +117,21 @@ describe('«Обо мне» по-английски (14.12.2026)', () => {
 		expect(text).not.toMatch(/\bage\b|years old|citizen|Tbilisi|Georgia|Moscow|Russia\b|GMT/i)
 	})
 
-	it('уровень языков — честно; резюме нет до английского PDF (решение владельца 14.12.2026) — первая кнопка — окно связи', () => {
+	it('уровень языков — честно; первая кнопка — английское CV вместо окна связи (этап 5, решение владельца 14.12.2026)', () => {
 		expect(ABOUT_EN.languages?.map(l => `${l.label}: ${l.value}`)).toEqual([
 			'Russian: native',
 			'English: basic — technical documentation and written communication',
 		])
-		expect(ABOUT_EN.intro.resume).toBeUndefined()
-		expect(ABOUT_EN.intro.contact).toBeTruthy()
-		expect(ABOUT_INTRO.resume).toBeTruthy()
+		expect(ABOUT_EN.intro.resume).toEqual({ label: 'View CV', href: CV_EN_PATH })
+		expect(ABOUT_EN.intro.contact).toBeUndefined()
+		// Русское резюме — прежний файл владельца, у версий свои PDF
+		expect(ABOUT_INTRO.resume.href).toBe('/victor-matsakov-resume.pdf')
+		expect(ABOUT_EN.intro.resume?.href).not.toBe(ABOUT_INTRO.resume.href)
+	})
+
+	it('английское CV — существующий PDF в public/', () => {
+		const href = ABOUT_EN.intro.resume?.href ?? ''
+		expect(href).toMatch(/^\/[\w.-]+\.pdf$/)
+		expect(existsSync(resolve(process.cwd(), 'public', href.slice(1)))).toBe(true)
 	})
 })

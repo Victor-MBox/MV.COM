@@ -1,4 +1,5 @@
 import type { AboutContent } from './about'
+import { CV_EN_PATH } from './cv'
 import { AGENCIES_KEY, offerPath } from './offers'
 import { HOME_EN } from './home.en'
 import { EXPERIENCE_EN, STACK_COPY_EN, STACK_GROUPS_EN, formatPeriodEn } from './experience.en'
@@ -16,9 +17,10 @@ export const ABOUT_EN: AboutContent = {
 		title: 'Victor Matsakov',
 		role: 'Full-stack developer · PHP / Laravel / React',
 		text: 'I build websites and web apps: interfaces, back end and integrations. I’ve worked at web studios and on products of my own. I can join an existing project or start a new one from scratch.',
-		// Английского резюме ещё нет (этап 5 плана): кнопку резюме скрыли до него — решение владельца 14.12.2026.
-		// Первая кнопка пока — окно связи с прямыми контактами
-		contact: 'Get in touch',
+		// Английское CV (этап 5 плана, `npm run cv:en`) — первая кнопка вместо «Get in touch», как резюме на русской /about
+		// (решение владельца 14.12.2026); связь — в шапке, блоке для команд и футере
+		// TODO (владелец): подпись кнопки
+		resume: { label: 'View CV', href: CV_EN_PATH },
 		works: { label: 'See projects', to: '/portfolio' },
 		photoAlt: 'Victor Matsakov',
 	},

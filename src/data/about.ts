@@ -81,8 +81,8 @@ export type AboutContent = {
 		role: string
 		text: string
 		/**
-		 * Резюме на языке версии — первая кнопка, PDF в новой вкладке. Нет файла (английское резюме — этап 5 плана
-		 * docs/en-version-plan.md) — первая кнопка открывает окно связи с подписью `contact`
+		 * Резюме на языке версии — первая кнопка, PDF в новой вкладке (русское — файл владельца, английское — CV из
+		 * данных сайта, `npm run cv:en`, data/cv.ts). Без резюме первая кнопка открывает окно связи с подписью `contact`
 		 */
 		resume?: { label: string; href: string }
 		contact?: string

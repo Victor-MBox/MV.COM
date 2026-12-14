@@ -1,5 +1,6 @@
 import { canonicalUrl, normalizeSiteUrl } from './meta'
-import { EN_PAGES } from './enPages'
+import { EN_INDEXED, EN_PAGES } from './enPages'
+import { CV_EN_PATH } from './cv'
 import { pathIn } from '../i18n/locale'
 import { INSIDE_STORIES, insidePath } from './caseInside'
 import { LEGAL_DOCS } from './legal'
@@ -40,8 +41,14 @@ export const PRERENDER_PATHS: string[] = [
 	...EN_PAGES.map(path => pathIn(path, 'en')),
 ]
 
-/** Закрыто от обхода: обработчик формы и блог с вымышленными постами */
-export const ROBOTS_DISALLOW = ['/api/', '/blog']
+/**
+ * Закрыто от обхода: обработчик формы, блог с вымышленными постами и, пока английская версия закрыта от индекса
+ * (EN_INDEXED, этап 6 плана), английское CV — у PDF нет meta robots, noindex для него — только правило robots.txt.
+ * В sitemap.xml PDF нет и не будет: там только страницы
+ */
+export const robotsDisallow = (enIndexed: boolean) => ['/api/', '/blog', ...(enIndexed ? [] : [CV_EN_PATH])]
+
+export const ROBOTS_DISALLOW = robotsDisallow(EN_INDEXED)
 
 const escapeXml = (s: string) =>
 	s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;')

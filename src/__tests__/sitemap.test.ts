@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { ROUTE_PATHS } from '../app/routes'
 import { OFFERS, offerPath } from '../data/offers'
 import { PROJECTS } from '../data/projects'
-import { ROBOTS_DISALLOW, SITEMAP_PATHS, robotsTxt, seoFiles, sitemapXml } from '../data/sitemap'
+import { ROBOTS_DISALLOW, SITEMAP_PATHS, robotsDisallow, robotsTxt, seoFiles, sitemapXml } from '../data/sitemap'
+import { EN_INDEXED } from '../data/enPages'
+import { CV_EN_PATH } from '../data/cv'
 
 const SITE = 'https://example.com'
 
@@ -34,10 +36,21 @@ describe('sitemap', () => {
 		expect(locs.slice(1).every(u => u.startsWith(SITE + '/') && !u.endsWith('/'))).toBe(true)
 	})
 
-	it('robots.txt: закрыты обработчик формы и блог, строка Sitemap — только с публичным адресом', () => {
-		expect(ROBOTS_DISALLOW).toEqual(['/api/', '/blog'])
-		expect(robotsTxt(SITE)).toBe('User-agent: *\nDisallow: /api/\nDisallow: /blog\n\nSitemap: https://example.com/sitemap.xml\n')
+	it('robots.txt: закрыты обработчик формы, блог и — пока /en закрыт от индекса — английское CV; Sitemap — только с публичным адресом', () => {
+		// Правило CV — из флага индексации английской версии (этап 6 плана откроет и /en, и PDF)
+		expect(robotsDisallow(false)).toEqual(['/api/', '/blog', '/victor-matsakov-cv-en.pdf'])
+		expect(robotsDisallow(true)).toEqual(['/api/', '/blog'])
+		expect(ROBOTS_DISALLOW).toEqual(robotsDisallow(EN_INDEXED))
+		expect(EN_INDEXED).toBe(false)
+		expect(robotsTxt(SITE)).toBe(
+			'User-agent: *\nDisallow: /api/\nDisallow: /blog\nDisallow: /victor-matsakov-cv-en.pdf\n\nSitemap: https://example.com/sitemap.xml\n'
+		)
 		expect(robotsTxt(undefined)).not.toContain('Sitemap')
+	})
+
+	it('PDF (резюме, CV) — не страницы: в sitemap их нет', () => {
+		expect(SITEMAP_PATHS.filter(p => p.endsWith('.pdf'))).toEqual([])
+		expect(sitemapXml(SITE)).not.toContain(CV_EN_PATH)
 	})
 
 	it('без публичного адреса выпускается только robots.txt', () => {

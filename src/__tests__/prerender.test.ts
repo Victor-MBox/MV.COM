@@ -16,6 +16,7 @@ import { ABOUT_EN } from '../data/about.en'
 import { OFFERS, offerPath } from '../data/offers'
 import { OFFERS_EN } from '../data/offers.en'
 import { SUPPORT_PACKAGES_EN } from '../data/pricing.en'
+import { CV_EN_PATH } from '../data/cv'
 
 const SITE = 'https://example.com'
 const read = (file: string) => readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8')
@@ -180,6 +181,9 @@ describe('пререндер: рендер приложения без DOM', () 
 		const about = await renderPage('/about')
 		expect(about.head.title).toBe(SITE_META.about.title)
 		expect(about.html).toMatch(/<h1[^>]*>.*Виктор.*Мацаков.*<\/h1>/s)
+		// Русская «Обо мне» — по-прежнему русское резюме владельца, английского CV на ней нет
+		expect(about.html).toContain('href="/victor-matsakov-resume.pdf"')
+		expect(about.html).not.toContain(CV_EN_PATH)
 
 		const landing = await renderPage('/services/landing')
 		expect(landing.head.title).toBe(OFFER_META.landing.title)
@@ -297,7 +301,7 @@ describe('пререндер: рендер приложения без DOM', () 
 		expect(ru.html).not.toContain('hrefLang="ru"')
 	})
 
-	it('/en/about — английская «Обо мне»: свой текст и мета, без резюме и ссылок на непереведённые страницы, языки', async () => {
+	it('/en/about — английская «Обо мне»: свой текст и мета, CV первой кнопкой, без ссылок на непереведённые страницы, языки', async () => {
 		const page = await renderPage('/en/about')
 		expect(page.notFound).toBe(false)
 		expect(page.head).toMatchObject({ lang: 'en', title: META_EN.about.title, noindex: true })
@@ -305,7 +309,12 @@ describe('пререндер: рендер приложения без DOM', () 
 		expect(page.html).toContain(ABOUT_EN.intro.text)
 		expect(page.html).toContain('March 2025 – present')
 		expect(page.html).toContain('languageList')
-		expect(page.html).not.toContain('.pdf')
+		// Английское CV (этап 5, решение владельца 14.12.2026) — primary-кнопка в новой вкладке вместо «Get in touch»,
+		// как русское резюме на /about; других PDF на странице нет
+		expect(page.html).toContain(
+			`<a href="${CV_EN_PATH}" class="button button--primary" target="_blank" rel="noopener noreferrer"><span class="button__label">View CV</span>`
+		)
+		expect(page.html.match(/\.pdf"/g)).toHaveLength(1)
 		// «See projects» — английское портфолио, «Terms for agencies» — английская страница агентств (14.12.2026)
 		expect(page.html).toContain('href="/en/portfolio"')
 		expect(page.html).toMatch(/href="\/en\/services\/agencies"[^>]*>(<[^>]+>)*Terms for agencies/)
