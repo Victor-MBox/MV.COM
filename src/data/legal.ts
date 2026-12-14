@@ -40,7 +40,7 @@ export const LEGAL_VERSIONS = { privacy: '1.1', consent: '1.1', cookies: '1.1' }
  * Рег.облако; cookie 1.1 — четвёртая запись хранилища, плашка английской версии (lang-banner)
  */
 // TODO (владелец): дата редакции cookie 1.1 — день выкладки английской версии на прод (сейчас — день правки)
-export const LEGAL_EFFECTIVE_DATES = { privacy: '2026-11-09', consent: '2026-11-09', cookies: '2026-12-14' } as const
+export const LEGAL_EFFECTIVE_DATES = { privacy: '2026-11-09', consent: '2026-11-09', cookies: '2026-12-15' } as const
 
 /**
  * Сроки — продуктовые решения ТЗ (§5.6, §10), не требования закона: обращения без договора — до 180 дней с последнего

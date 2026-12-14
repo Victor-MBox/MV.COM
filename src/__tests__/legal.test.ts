@@ -62,7 +62,7 @@ describe('документы: маршруты, заголовки и мета (
 		// 1.1 от 09.11.2026 — переезд сервера на Рег.облако; cookie-страница не менялась, уведомление заново не показывается
 		expect(formatLegalDate(LEGAL_DOCS.privacy.effectiveDate)).toBe('9 ноября 2026 г.')
 		expect(formatLegalDate(LEGAL_DOCS.consent.effectiveDate)).toBe('9 ноября 2026 г.')
-		expect(formatLegalDate(LEGAL_DOCS.cookies.effectiveDate)).toBe('14 декабря 2026 г.')
+		expect(formatLegalDate(LEGAL_DOCS.cookies.effectiveDate)).toBe('15 декабря 2026 г.')
 	})
 })
 
