@@ -19,7 +19,8 @@ import { loadEn } from './i18n/loadEn'
 /** Адрес, которого нет ни в одном маршруте: по нему рендерится 404.html */
 const NOT_FOUND_PROBE = '/__prerender-not-found__'
 
-export type RenderedPage = { html: string; head: HeadTags }
+/** `notFound` — отрендерилась страница 404 (её мета с noindex); noindex английской версии до индексации — не 404 */
+export type RenderedPage = { html: string; head: HeadTags; notFound: boolean }
 
 export async function renderPage(path: string): Promise<RenderedPage> {
 	const collected: { page: HeadMeta | null } = { page: null }
@@ -42,7 +43,7 @@ export async function renderPage(path: string): Promise<RenderedPage> {
 	let html = ''
 	for await (const chunk of prelude) html += decoder.decode(chunk as Uint8Array, { stream: true })
 	html += decoder.decode()
-	return { html, head: headTags(collected.page, path, SITE_URL) }
+	return { html, head: headTags(collected.page, path, SITE_URL), notFound: !!collected.page?.noindex }
 }
 
 /** Файл в dist/ для адреса: / → index.html, /about → about/index.html (nginx: try_files $uri/index.html) */
@@ -57,7 +58,7 @@ export async function prerenderAll(template: string) {
 	const files: { file: string; html: string }[] = []
 	for (const path of PRERENDER_PATHS) {
 		const page = await renderPage(path)
-		if (page.head.noindex) throw new Error(`Пререндер: ${path} отрендерился как 404 — адреса нет в данных сайта`)
+		if (page.notFound) throw new Error(`Пререндер: ${path} отрендерился как 404 — адреса нет в данных сайта`)
 		files.push({ file: fileForPath(path), html: documentHtml(template, { path, ...page }) })
 	}
 	const notFound = await renderPage(NOT_FOUND_PROBE)

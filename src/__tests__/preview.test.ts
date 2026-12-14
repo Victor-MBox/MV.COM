@@ -135,10 +135,21 @@ describe('наборы обложек', () => {
 		expect(rules).toBeGreaterThan(50)
 	})
 
+	it('наборы не грузят семейства сайта: усечённый Google Fonts с тем же именем подменил бы шрифт текста сайта', () => {
+		const html = readFileSync(resolve(__dirname, '../../index.html'), 'utf8')
+		const siteFamilies = [...html.matchAll(/family=([A-Za-z+]+)/g)].map(m => m[1])
+		expect(siteFamilies).toEqual(['Geologica', 'Golos+Text', 'JetBrains+Mono'])
+		for (const [key, kit] of Object.entries(PREVIEW_KITS) as [string, PreviewKit][]) {
+			const families = [...(kit.fonts ?? '').matchAll(/family=([A-Za-z0-9+]+)/g)].map(m => m[1])
+			for (const f of families) expect(siteFamilies, `${key}: ${f}`).not.toContain(f)
+		}
+	})
+
 	it('«ЖК Несчастье» — шрифт игры Golos Text (без коммерческого TT Firs), тексты игры как в экранах 2 и 8', () => {
 		const kit = PREVIEW_KITS.rgs
 		expect(kit.className).toBe('rgs-cover')
-		expect(kit.fonts).toBe('family=Golos+Text:wght@400;500')
+		// Golos Text — шрифт текста сайта, загружен целиком: набор его не грузит (см. тест про семейства сайта)
+		expect('fonts' in kit).toBe(false)
 		// Скомпилированные стили: десктопные правила игры без медиазапросов и z-index раскладки сцены
 		const css = cssOf(KIT_STYLES.rgs[0])
 		expect(css).toMatch(/"Golos Text"|'Golos Text'/)
@@ -170,7 +181,7 @@ describe('наборы обложек', () => {
 	it('xHuman — шрифты сайта Geologica и Manrope, тексты как на сайте, без медиазапросов и раскладки сайта', () => {
 		const kit = PREVIEW_KITS.xhuman
 		expect(kit.className).toBe('xhuman-cover')
-		expect(kit.fonts).toBe('family=Geologica:wght@300;400&family=Manrope:wght@500;600')
+		expect(kit.fonts).toBe('family=Manrope:wght@500;600')
 		const css = cssOf(KIT_STYLES.xhuman[0])
 		expect(css).toMatch(/"Geologica"|'Geologica'/)
 		expect(css).not.toMatch(/@media|z-index|position:\s*(fixed|absolute|sticky)/i)

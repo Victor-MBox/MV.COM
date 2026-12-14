@@ -25,7 +25,9 @@ export type PreviewKit = {
 	className: string
 	/**
 	 * Шрифты продукта — параметры Google Fonts css2 без `text=`: FloatingPreview догружает только буквы, которые есть
-	 * на холсте (несколько КБ вместо полных семейств)
+	 * на холсте (несколько КБ вместо полных семейств). Без семейств самого сайта (Geologica, Golos Text, JetBrains Mono —
+	 * index.html): Google отдаёт усечённый набор под тем же именем, и Chrome берёт его и для текста сайта — буквы, которых
+	 * нет на холсте, падают в системный шрифт (так было с подписью hero до 14.12.2026). Они и так загружены целиком
 	 */
 	fonts?: string
 	/** Элементы по ключу `PreviewLayer.element`; все декоративные — без ссылок и действий (вся карточка — ссылка) */
@@ -44,10 +46,10 @@ export const PREVIEW_KITS = {
 			actions: <NrHeroActions />,
 		},
 	},
-	// Игра «ЖК Несчастье» для Росгосстраха (ТЗ docs/rgs-case-page-spec.md §6): текст игры — Golos Text
+	// Игра «ЖК Несчастье» для Росгосстраха (ТЗ docs/rgs-case-page-spec.md §6): текст игры — Golos Text, он же шрифт текста
+	// сайта — загружен целиком (index.html), отдельно не грузится
 	rgs: {
 		className: 'rgs-cover',
-		fonts: 'family=Golos+Text:wght@400;500',
 		elements: {
 			flag: <RgsFlag />,
 			gift: <RgsGift />,
@@ -71,10 +73,11 @@ export const PREVIEW_KITS = {
 			max: <AbrMax />,
 		},
 	},
-	// Промо-сайт xHuman (xhuman.ru): заголовки и кнопки — Geologica, мелкий текст карточек — Manrope
+	// Промо-сайт xHuman (xhuman.ru): заголовки и кнопки — Geologica (шрифт заголовков сайта, загружен целиком в index.html),
+	// мелкий текст карточек — Manrope
 	xhuman: {
 		className: 'xhuman-cover',
-		fonts: 'family=Geologica:wght@300;400&family=Manrope:wght@500;600',
+		fonts: 'family=Manrope:wght@500;600',
 		elements: {
 			logo: <XhLogo />,
 			case: <XhCase />,

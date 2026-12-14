@@ -115,7 +115,18 @@
 		}
 	}
 
-	&:hover &__more span {
+	// Пометка «in Russian» в английской версии: страница кейса ещё не переведена — ссылка ведёт на русскую
+	&__lang {
+		padding: 3px 8px;
+		border: 1px solid var(--border-strong);
+		border-radius: 999px;
+		font-size: 12px;
+		line-height: 1.2;
+		letter-spacing: 0;
+		color: var(--text-muted);
+	}
+
+	&:hover &__more span[aria-hidden] {
 		transform: translateX(4px);
 	}
 

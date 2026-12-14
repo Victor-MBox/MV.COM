@@ -12,6 +12,7 @@ import { MQ, useMediaQuery } from '../../hooks/useMediaQuery'
 import { useScrollLock } from '../../hooks/useScrollLock'
 import { useIsClient } from '../../hooks/useIsClient'
 import ThemeToggle from '../themeToggle/ThemeToggle'
+import LocaleSwitch from '../localeSwitch/LocaleSwitch'
 import Button from '../button/Button'
 import Logo from '../logo/Logo'
 import './TopHeader.scss'
@@ -178,6 +179,9 @@ export default function TopHeader() {
 					</nav>
 
 					<div className='topHeader__actions'>
+						<span className='topHeader__locale' {...intro(navItems.length + 1)}>
+							<LocaleSwitch />
+						</span>
 						<span className='topHeader__theme' {...intro(navItems.length + 1)}>
 							<ThemeToggle />
 						</span>
@@ -253,6 +257,9 @@ export default function TopHeader() {
 								>
 									<span className='topHeader__theme'>
 										<ThemeToggle />
+									</span>
+									<span className='topHeader__locale'>
+										<LocaleSwitch />
 									</span>
 									<a href={CONTACT_LINKS.email}>{CONTACTS.email}</a>
 									<a href={CONTACT_LINKS.telegram} target='_blank' rel='noopener noreferrer'>

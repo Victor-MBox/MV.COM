@@ -1,4 +1,6 @@
 import { canonicalUrl, normalizeSiteUrl } from './meta'
+import { EN_PAGES } from './enPages'
+import { pathIn } from '../i18n/locale'
 import { INSIDE_STORIES, insidePath } from './caseInside'
 import { LEGAL_DOCS } from './legal'
 import { POSTS } from './posts'
@@ -25,8 +27,9 @@ export const SITEMAP_PATHS: string[] = [
 
 /**
  * Адреса пререндера (src/entry-server.tsx, scripts/prerender.mjs): каждый получает свой dist/<адрес>/index.html — весь
- * sitemap и страницы вне поиска (блог, «кейс изнутри», документы), чтобы у любого рабочего адреса был готовый HTML.
- * Адрес, которого здесь нет, nginx отдаёт как 404. Тест sitemap.test.ts: покрыт каждый маршрут ROUTE_PATHS
+ * sitemap, страницы вне поиска (блог, «кейс изнутри», документы) и английская версия (data/enPages.ts: /en + путь; в
+ * sitemap её нет до индексации), чтобы у любого рабочего адреса был готовый HTML. Адрес, которого здесь нет, nginx
+ * отдаёт как 404. Тест prerender.test.ts: покрыт каждый маршрут ROUTE_PATHS и EN_ROUTE_PATHS
  */
 export const PRERENDER_PATHS: string[] = [
 	...SITEMAP_PATHS,
@@ -34,6 +37,7 @@ export const PRERENDER_PATHS: string[] = [
 	'/blog',
 	...POSTS.map(p => `/blog/${p.slug}`),
 	...Object.values(LEGAL_DOCS).map(doc => doc.path),
+	...EN_PAGES.map(path => pathIn(path, 'en')),
 ]
 
 /** Закрыто от обхода: обработчик формы и блог с вымышленными постами */

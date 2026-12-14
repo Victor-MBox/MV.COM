@@ -19,6 +19,7 @@ import {
 import { CONSENT_URL, CONSENT_VERSION, FORM_COPY, PRIVACY_URL } from '../data/leadForm'
 import { SITE_META } from '../data/meta'
 import { NOTICE_KEY, NOTICE_VERSION, SITE_STORAGE_KEYS, parseNoticeRecord } from '../consent/privacyNotice'
+import { LANG_BANNER_KEY } from '../components/languageBanner/bannerStore'
 
 const root = new URL('../../', import.meta.url)
 const read = (path: string) => readFileSync(new URL(path, root), 'utf8')
@@ -61,7 +62,7 @@ describe('документы: маршруты, заголовки и мета (
 		// 1.1 от 09.11.2026 — переезд сервера на Рег.облако; cookie-страница не менялась, уведомление заново не показывается
 		expect(formatLegalDate(LEGAL_DOCS.privacy.effectiveDate)).toBe('9 ноября 2026 г.')
 		expect(formatLegalDate(LEGAL_DOCS.consent.effectiveDate)).toBe('9 ноября 2026 г.')
-		expect(formatLegalDate(LEGAL_DOCS.cookies.effectiveDate)).toBe('22 октября 2026 г.')
+		expect(formatLegalDate(LEGAL_DOCS.cookies.effectiveDate)).toBe('14 декабря 2026 г.')
 	})
 })
 
@@ -163,12 +164,15 @@ describe('формы: ссылки и тексты согласия (ТЗ §7)',
 
 describe('cookie: инвентаризация, уведомление и отметка (ТЗ §9, §10)', () => {
 	it('перечень записей совпадает с ключами в коде; собственных cookie нет', () => {
-		expect(STORAGE_INVENTORY.map(s => s.key)).toEqual(['theme', 'privacy-notice', 'home-intro-played'])
+		expect(STORAGE_INVENTORY.map(s => s.key)).toEqual(['theme', 'privacy-notice', 'home-intro-played', 'lang-banner'])
 		expect(NOTICE_KEY).toBe('privacy-notice')
+		expect(LANG_BANNER_KEY).toBe('lang-banner')
 		expect(read('src/hooks/useTheme.ts')).toMatch(/const KEY = 'theme'/)
 		expect(read('src/pages/home/HomePage.tsx')).toMatch(/INTRO_KEY = 'home-intro-played'/)
 		expect(read('index.html')).not.toMatch(/document\.cookie|metrika|gtag|googletagmanager/i)
-		expect(SITE_STORAGE_KEYS).toEqual({ local: ['theme', 'privacy-notice'], session: ['home-intro-played'] })
+		expect(SITE_STORAGE_KEYS).toEqual({ local: ['theme', 'privacy-notice', 'lang-banner'], session: ['home-intro-played'] })
+		// Число записей в тексте /cookies — словом, по инвентаризации
+		expect(legalDocumentStrings(LEGAL_DOCS.cookies).join('\n')).toContain('используются четыре записи')
 	})
 
 	it('уведомление информационное: текст владельца от 22.10.2026, кнопка «Понятно», версия = редакции /cookies', () => {

@@ -3,7 +3,6 @@ import type { LocaleMeta } from './meta'
 /** Мета английской версии — пара RU_META (meta.ts) того же типа */
 // TODO (владелец): title и description главной
 export const META_EN: LocaleMeta = {
-	siteName: 'Victor Matsakov',
 	home: {
 		title: 'Victor Matsakov — full-stack web developer',
 		description:

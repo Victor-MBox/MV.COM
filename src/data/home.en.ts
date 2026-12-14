@@ -39,11 +39,11 @@ export const HOME_EN: HomeContent = {
 		about: { text: 'Who will work on your project', muted: 'on your project' },
 	},
 	about: {
-		text: "I'm Victor Matsakov, a full-stack web developer. I design interfaces, build the front end and the server side, connect third-party services and ship projects to production. Besides client work, I build and run NoRandoms, my own service for finding teammates in online games.",
+		text: 'I’m Victor Matsakov, a full-stack web developer. I design interfaces, build the front end and the server side, connect third-party services and ship projects to production. Besides client work, I build and run NoRandoms, my own service for finding teammates in online games.',
 		link: 'More about me',
 	},
 	footer: {
-		title: "Let's work together",
+		title: 'Let’s work together',
 		label: 'contact',
 	},
 	services: {

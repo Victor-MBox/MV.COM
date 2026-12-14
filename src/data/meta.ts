@@ -122,17 +122,16 @@ export const SITE_META = {
 } satisfies Record<string, PageMeta>
 
 /**
- * Мета, которая зависит от версии сайта (i18n/bundle.ts): название сайта для og:site_name, главная и 404. Русская —
- * RU_META, английская — META_EN (meta.en.ts) того же типа. Мета страниц без английской пары — SITE_META и OFFER_META
+ * Мета, которая зависит от версии сайта (i18n/bundle.ts): главная и 404. Русская — RU_META, английская — META_EN
+ * (meta.en.ts) того же типа. Мета страниц без английской пары — SITE_META и OFFER_META; og:site_name и og:locale —
+ * LOCALE_TAGS (i18n/locale.ts)
  */
 export type LocaleMeta = {
-	siteName: string
 	home: PageMeta
 	notFound: PageMeta
 }
 
 export const RU_META: LocaleMeta = {
-	siteName: 'Виктор Мацаков',
 	home: SITE_META.home,
 	notFound: SITE_META.notFound,
 }

@@ -1,8 +1,12 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { ROUTE_PATHS } from '../app/routes'
-import { DEFAULT_META, documentHtml, headTags } from '../app/head'
+import { EN_ROUTE_PATHS, ROUTE_PATHS } from '../app/routes'
+import { DEFAULT_META, alternateLinks, documentHtml, headTags } from '../app/head'
+import type { HeadTags } from '../app/head'
 import { OFFER_META, SITE_META, projectMeta } from '../data/meta'
+import { META_EN } from '../data/meta.en'
+import { HOME_EN } from '../data/home.en'
+import { EN_INDEXED, EN_PAGES, HREFLANG_ENABLED } from '../data/enPages'
 import { PRERENDER_PATHS, SITEMAP_PATHS } from '../data/sitemap'
 import { getProject } from '../data/projects'
 import { fileForPath, prerenderAll, renderPage } from '../entry-server'
@@ -14,12 +18,46 @@ const routePattern = (route: string) => new RegExp('^' + route.replace(/:[^/]+/g
 // Шаблон как у клиентской сборки: index.html с пустым #root
 const TEMPLATE = read('index.html')
 
+/**
+ * HTML без обложек кейсов и элементов с lang="ru": обложки — живая вёрстка русских сайтов клиентов (floatingPreview),
+ * её не переводят; lang="ru" — подпись переключателя «Русская версия». Остальной текст английской страницы — английский
+ */
+function ownText(html: string) {
+	let out = html.replace(/<span class="srOnly" lang="ru">[^<]*<\/span>/g, '')
+	for (;;) {
+		const start = out.indexOf('<div class="caseCard__cover')
+		if (start < 0) return out
+		let depth = 0
+		let i = start
+		const tag = /<\/?div\b/g
+		tag.lastIndex = start
+		for (let m = tag.exec(out); m; m = tag.exec(out)) {
+			depth += m[0] === '<div' ? 1 : -1
+			if (depth === 0) {
+				i = out.indexOf('>', m.index) + 1
+				break
+			}
+		}
+		out = out.slice(0, start) + out.slice(i)
+	}
+}
+
 describe('пререндер: адреса', () => {
-	it('весь sitemap, каждый маршрут ROUTE_PATHS покрыт хотя бы одним адресом, без повторов', () => {
+	it('весь sitemap, каждый маршрут ROUTE_PATHS и EN_ROUTE_PATHS покрыт хотя бы одним адресом, без повторов', () => {
+		const routes = [...ROUTE_PATHS, ...EN_ROUTE_PATHS]
 		for (const path of SITEMAP_PATHS) expect(PRERENDER_PATHS).toContain(path)
-		for (const route of ROUTE_PATHS) expect(PRERENDER_PATHS.some(p => routePattern(route).test(p)), route).toBe(true)
-		for (const path of PRERENDER_PATHS) expect(ROUTE_PATHS.some(r => routePattern(r).test(path)), path).toBe(true)
+		for (const route of routes) expect(PRERENDER_PATHS.some(p => routePattern(route).test(p)), route).toBe(true)
+		for (const path of PRERENDER_PATHS) expect(routes.some(r => routePattern(r).test(path)), path).toBe(true)
 		expect(new Set(PRERENDER_PATHS).size).toBe(PRERENDER_PATHS.length)
+	})
+
+	it('английская версия: /en + путь каждой страницы EN_PAGES, в sitemap её нет до индексации', () => {
+		expect(EN_ROUTE_PATHS).toEqual(EN_PAGES.map(p => (p === '/' ? '/en' : `/en${p}`)))
+		for (const path of EN_ROUTE_PATHS) expect(PRERENDER_PATHS).toContain(path)
+		expect(fileForPath('/en')).toBe('en/index.html')
+		expect(EN_INDEXED).toBe(false)
+		expect(HREFLANG_ENABLED).toBe(false)
+		expect(SITEMAP_PATHS.filter(p => p === '/en' || p.startsWith('/en/'))).toEqual([])
 	})
 
 	it('файл для адреса — каталог с index.html, главная — index.html', () => {
@@ -31,10 +69,11 @@ describe('пререндер: адреса', () => {
 
 describe('пререндер: head', () => {
 	it('headTags: canonical только на публичном домене и не у noindex; без меты — дефолты главной без canonical', () => {
-		expect(headTags(SITE_META.about, '/about', SITE)).toEqual({ ...SITE_META.about, url: `${SITE}/about`, image: undefined, noindex: false })
+		const ru = { lang: 'ru', ogLocale: 'ru_RU', siteName: 'Виктор Мацаков', alternates: [] }
+		expect(headTags(SITE_META.about, '/about', SITE)).toEqual({ ...ru, ...SITE_META.about, url: `${SITE}/about`, image: undefined, noindex: false })
 		expect(headTags(SITE_META.about, '/about', undefined).url).toBeUndefined()
 		expect(headTags(SITE_META.notFound, '/x', SITE)).toMatchObject({ url: undefined, noindex: true })
-		expect(headTags(null, '/blog', SITE)).toEqual({ ...DEFAULT_META, url: undefined, image: undefined, noindex: false })
+		expect(headTags(null, '/blog', SITE)).toEqual({ ...ru, ...DEFAULT_META, url: undefined, image: undefined, noindex: false })
 		expect(headTags({ ...SITE_META.about, image: '/assets/a.png' }, '/about', SITE).image).toBe(`${SITE}/assets/a.png`)
 	})
 
@@ -51,6 +90,52 @@ describe('пререндер: head', () => {
 		// Подтверждение прав в поисковиках остаётся на каждой странице
 		expect(html).toContain('google-site-verification')
 		expect(html).toContain('yandex-verification')
+	})
+
+	it('headTags английской версии: язык, og:locale и название сайта по-английски, noindex до индексации, canonical — на себя', () => {
+		expect(headTags(META_EN.home, '/en', SITE)).toEqual({
+			lang: 'en',
+			ogLocale: 'en_US',
+			siteName: 'Victor Matsakov',
+			...META_EN.home,
+			url: `${SITE}/en`,
+			image: undefined,
+			noindex: true,
+			alternates: [],
+		})
+		// 404 английской версии — как русская: без canonical
+		expect(headTags(META_EN.notFound, '/en/services', SITE)).toMatchObject({ lang: 'en', url: undefined, noindex: true })
+	})
+
+	it('hreflang: у страницы с парой — ru, en и x-default (→ en), одинаково с обеих версий; без пары и без домена — нет', () => {
+		const pair = [
+			{ hreflang: 'ru', href: `${SITE}/` },
+			{ hreflang: 'en', href: `${SITE}/en` },
+			{ hreflang: 'x-default', href: `${SITE}/en` },
+		]
+		expect(alternateLinks('/', SITE)).toEqual(pair)
+		expect(alternateLinks('/en', SITE)).toEqual(pair)
+		expect(alternateLinks('/en/', SITE)).toEqual(pair)
+		expect(alternateLinks('/about', SITE)).toEqual([])
+		expect(alternateLinks('/', undefined)).toEqual([])
+	})
+
+	it('documentHtml: <html lang>, og:locale, og:site_name и hreflang по версии; у русской шаблон не меняется', () => {
+		const en: HeadTags = { ...headTags(META_EN.home, '/en', SITE), alternates: alternateLinks('/en', SITE) }
+		const html = documentHtml(TEMPLATE, { path: '/en', html: '<h1>Hi</h1>', head: en })
+		expect(html).toContain('<html lang="en">')
+		expect(html).toContain('<meta property="og:locale" content="en_US" />')
+		expect(html).toContain('<meta property="og:site_name" content="Victor Matsakov" />')
+		expect(html).toContain(`<link rel="canonical" href="${SITE}/en" />`)
+		expect(html).toContain(`<link rel="alternate" hreflang="ru" href="${SITE}/" />`)
+		expect(html).toContain(`<link rel="alternate" hreflang="x-default" href="${SITE}/en" />`)
+		expect(html).toContain('<meta name="robots" content="noindex" />')
+
+		const ru = documentHtml(TEMPLATE, { path: '/', html: '', head: headTags(SITE_META.home, '/', SITE) })
+		expect(ru).toContain('<html lang="ru">')
+		expect(ru).toContain('<meta property="og:locale" content="ru_RU" />')
+		expect(ru).toContain('<meta property="og:site_name" content="Виктор Мацаков" />')
+		expect(ru).not.toContain('hreflang')
 	})
 
 	it('documentHtml: 404 — noindex, без canonical и без адреса в #root (рендер заново, без гидратации)', () => {
@@ -91,8 +176,39 @@ describe('пререндер: рендер приложения без DOM', () 
 
 	it('неизвестный оффер — страница 404 с noindex', async () => {
 		const page = await renderPage('/services/nope')
+		expect(page.notFound).toBe(true)
 		expect(page.head.noindex).toBe(true)
 		expect(page.head.title).toBe(SITE_META.notFound.title)
+	})
+
+	it('/en — английская главная: свой текст и мета, noindex, но не 404; переключатель ведёт на русскую', async () => {
+		const page = await renderPage('/en')
+		expect(page.notFound).toBe(false)
+		expect(page.head).toMatchObject({ lang: 'en', title: META_EN.home.title, noindex: true })
+		expect(page.html).toContain(HOME_EN.hero.lines[0])
+		expect(page.html).toMatch(/<a class="localeSwitch" href="\/" hrefLang="ru">/)
+		// Формы и русских документов в английской версии нет — вместо них прямые контакты
+		expect(page.html).not.toContain('<form')
+		expect(page.html).toContain('directContacts')
+		expect(page.html).not.toContain('href="/privacy"')
+		const own = ownText(page.html)
+		expect(own).not.toMatch(/[А-Яа-яЁё]/)
+		// Вырезаны только обложки: карточки кейсов и футер на месте
+		expect(own.match(/class="caseCard__title"/g)).toHaveLength(4)
+		expect(own).toContain('directContacts__note')
+	})
+
+	it('русская страница: переключатель ведёт на английскую пару, без пары — на /en', async () => {
+		expect((await renderPage('/')).html).toMatch(/<a class="localeSwitch" href="\/en" hrefLang="en">/)
+		expect((await renderPage('/about')).html).toMatch(/<a class="localeSwitch" href="\/en" hrefLang="en">/)
+	})
+
+	it('/en/… без перевода — страница 404 английской версии', async () => {
+		for (const path of ['/en/services', '/en/portfolio/norandoms', '/en/nope']) {
+			const page = await renderPage(path)
+			expect(page.notFound, path).toBe(true)
+			expect(page.head).toMatchObject({ lang: 'en', title: META_EN.notFound.title, url: undefined })
+		}
 	})
 
 	it('prerenderAll: все адреса и 404.html, ни один адрес списка не стал 404', async () => {

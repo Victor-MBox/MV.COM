@@ -5,6 +5,7 @@ import { useContactModal } from './ContactModalContext'
 import { useScrollLock } from '../../hooks/useScrollLock'
 import { useIsClient } from '../../hooks/useIsClient'
 import LeadForm from '../leadForm/LeadForm'
+import DirectContactsList from '../directContacts/DirectContactsList'
 import { FORM_COPY } from '../../data/leadForm'
 import { useI18n } from '../../i18n/I18nContext'
 import './ContactModal.scss'
@@ -13,14 +14,15 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), texta
 
 /**
  * Модалка первого обращения (docs/design-spec.md §6.13): одна на сайт, форма LeadForm. Esc закрывает, Tab ходит по кругу
- * внутри окна, после закрытия фокус возвращается на кнопку, которая окно открыла
+ * внутри окна, после закрытия фокус возвращается на кнопку, которая окно открыла. В английской версии формы нет
+ * (docs/en-version-plan.md §6) — вместо неё прямые контакты (bundle.direct)
  */
 export default function ContactModal() {
 	const { isOpen, topic, close } = useContactModal()
 	const dialogRef = useRef<HTMLDivElement>(null)
 	useScrollLock(isOpen)
 	const client = useIsClient()
-	const { ui } = useI18n()
+	const { ui, direct } = useI18n()
 
 	// Esc закрывает, фокус уходит в первое поле и не выходит из окна; прокрутку страницы держит useScrollLock
 	useEffect(() => {
@@ -103,12 +105,12 @@ export default function ContactModal() {
 
 						<div className='modal__head'>
 							<h2 id='contact-modal-title' className='modal__title'>
-								{FORM_COPY.title}
+								{direct ? direct.title : FORM_COPY.title}
 							</h2>
-							<p className='modal__subtitle'>{FORM_COPY.lead}</p>
+							<p className='modal__subtitle'>{direct ? direct.lead : FORM_COPY.lead}</p>
 						</div>
 
-						<LeadForm key={topic} topic={topic} formId='modal' onDone={close} compact />
+						{direct ? <DirectContactsList contacts={direct} /> : <LeadForm key={topic} topic={topic} formId='modal' onDone={close} compact />}
 					</motion.div>
 				</motion.div>
 			)}

@@ -66,6 +66,16 @@
 		text-wrap: pretty;
 	}
 
+	// Подводка под заголовком — только в английской версии, где вместо формы прямые контакты
+	&__lead {
+		max-width: 420px;
+		margin-top: 16px;
+		font-size: 17px;
+		line-height: 1.5;
+		letter-spacing: -0.01em;
+		color: var(--text-body);
+	}
+
 	&__form {
 		min-width: 0;
 	}

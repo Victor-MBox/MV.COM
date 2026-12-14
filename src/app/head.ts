@@ -1,19 +1,31 @@
 import { createContext } from 'react'
 import { SITE_META, canonicalUrl } from '../data/meta'
 import type { PageMeta } from '../data/meta'
+import { EN_INDEXED, HREFLANG_ENABLED } from '../data/enPages'
+import { LOCALE_TAGS, basePath, hasPage, localeOf, pathIn } from '../i18n/locale'
 
 /** Мета страницы для useDocumentMeta: PageMeta и картинка для соцсетей (импорт из resources — станет абсолютным URL) */
 export type HeadMeta = PageMeta & { image?: string }
 
+/** Ссылка hreflang: язык (ru, en, x-default) и абсолютный адрес версии */
+export type Alternate = { hreflang: string; href: string }
+
 /** Всё, что страница ставит в head: одинаково для пререндера (строкой) и для клиента (DOM) */
 export type HeadTags = {
+	/** <html lang> версии (i18n/locale.ts) */
+	lang: string
+	/** og:locale и og:site_name версии */
+	ogLocale: string
+	siteName: string
 	title: string
 	description: string
-	/** canonical и og:url — только на публичном домене и не у noindex */
+	/** canonical и og:url — на саму страницу (у /en — /en/…), только на публичном домене и не у 404 */
 	url?: string
 	/** og:image — абсолютный адрес */
 	image?: string
 	noindex: boolean
+	/** hreflang ru / en / x-default — у страниц с парой, при HREFLANG_ENABLED; иначе пусто */
+	alternates: Alternate[]
 }
 
 /**
@@ -23,18 +35,42 @@ export type HeadTags = {
 export const DEFAULT_META: PageMeta = SITE_META.home
 
 /**
+ * hreflang страницы `pathname` (docs/en-version-plan.md §2): у страницы с парой — ru, en и x-default (→ английская: немцу
+ * или испанцу полезнее английский, СНГ закрывает ru); набор одинаков на обеих версиях — ссылки взаимные. Без пары или
+ * без публичного домена — пусто. Включает их HREFLANG_ENABLED (data/enPages.ts) в headTags
+ */
+export function alternateLinks(pathname: string, siteUrl: string | undefined): Alternate[] {
+	const base = basePath(pathname).replace(/[?#].*$/, '')
+	if (!siteUrl || !hasPage(base, 'en')) return []
+	const ru = canonicalUrl(base, siteUrl)!
+	const en = canonicalUrl(pathIn(base, 'en'), siteUrl)!
+	return [
+		{ hreflang: LOCALE_TAGS.ru.lang, href: ru },
+		{ hreflang: LOCALE_TAGS.en.lang, href: en },
+		{ hreflang: 'x-default', href: en },
+	]
+}
+
+/**
  * Теги head для страницы `page` по адресу `pathname`. null — страница меты не ставит: дефолты, без canonical.
+ * Язык, og:locale и og:site_name — по версии адреса. Английская версия до индексации (EN_INDEXED) — noindex, но canonical
+ * на саму себя остаётся: на этапе 6 меняется только флаг. Страница 404 (noindex в мете) — без canonical и hreflang.
  * `origin` — запасная база для og:image, пока публичного домена нет (dev); на сервере пререндера её нет
  */
 export function headTags(page: HeadMeta | null, pathname: string, siteUrl: string | undefined, origin?: string): HeadTags {
-	const noindex = !!page?.noindex
+	const locale = localeOf(pathname)
+	const notFound = !!page?.noindex
 	const base = siteUrl ?? origin
 	return {
+		lang: LOCALE_TAGS[locale].lang,
+		ogLocale: LOCALE_TAGS[locale].og,
+		siteName: LOCALE_TAGS[locale].siteName,
 		title: (page ?? DEFAULT_META).title,
 		description: (page ?? DEFAULT_META).description,
-		url: page && !noindex ? canonicalUrl(pathname, siteUrl) : undefined,
+		url: page && !notFound ? canonicalUrl(pathname, siteUrl) : undefined,
 		image: page?.image && base ? new URL(page.image, base).href : undefined,
-		noindex,
+		noindex: notFound || (locale === 'en' && !EN_INDEXED),
+		alternates: HREFLANG_ENABLED && page && !notFound ? alternateLinks(pathname, siteUrl) : [],
 	}
 }
 
@@ -62,8 +98,12 @@ function replaceMeta(html: string, attr: 'name' | 'property', key: string, conte
 export function documentHtml(template: string, page: { path: string | null; html: string; head: HeadTags }) {
 	const { head } = page
 	if (!template.includes('<div id="root"></div>')) throw new Error('В шаблоне index.html нет пустого <div id="root">')
-	let html = template.replace(/<title>[^<]*<\/title>/, `<title>${escapeText(head.title)}</title>`)
+	if (!/<html lang="[^"]*">/.test(template)) throw new Error('В шаблоне index.html нет <html lang="…">')
+	let html = template.replace(/<html lang="[^"]*">/, `<html lang="${escapeAttr(head.lang)}">`)
+	html = html.replace(/<title>[^<]*<\/title>/, `<title>${escapeText(head.title)}</title>`)
 	html = replaceMeta(html, 'name', 'description', head.description)
+	html = replaceMeta(html, 'property', 'og:locale', head.ogLocale)
+	html = replaceMeta(html, 'property', 'og:site_name', head.siteName)
 	html = replaceMeta(html, 'property', 'og:title', head.title)
 	html = replaceMeta(html, 'property', 'og:description', head.description)
 
@@ -72,6 +112,7 @@ export function documentHtml(template: string, page: { path: string | null; html
 		extra.push(`<meta property="og:url" content="${escapeAttr(head.url)}" />`)
 		extra.push(`<link rel="canonical" href="${escapeAttr(head.url)}" />`)
 	}
+	for (const a of head.alternates) extra.push(`<link rel="alternate" hreflang="${escapeAttr(a.hreflang)}" href="${escapeAttr(a.href)}" />`)
 	if (head.image) extra.push(`<meta property="og:image" content="${escapeAttr(head.image)}" />`)
 	if (head.noindex) extra.push('<meta name="robots" content="noindex" />')
 	if (extra.length) html = html.replace('</head>', `  ${extra.join('\n  ')}\n</head>`)

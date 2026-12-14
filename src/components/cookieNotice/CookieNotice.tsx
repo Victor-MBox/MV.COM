@@ -6,6 +6,8 @@ import { dismissNotice, getNoticeState, openCookieSettings, subscribeNotice } fr
 import type { NoticeState } from '../../consent/privacyNotice'
 import { COOKIE_NOTICE, COOKIE_SETTINGS_ENABLED, LEGAL_DOCS } from '../../data/legal'
 import { useIsClient } from '../../hooks/useIsClient'
+import { useI18n } from '../../i18n/I18nContext'
+import { getBannerState, serverBannerState, subscribeBanner } from '../languageBanner/bannerStore'
 import Button from '../button/Button'
 import './CookieNotice.scss'
 
@@ -15,16 +17,21 @@ const serverSnapshot = (): NoticeState => 'dismissed'
  * Информационное уведомление о хранилище при первом посещении (ТЗ §10, режим «аналитики нет»): компактная панель
  * внизу экрана, не перекрывает сайт и навигацию. «Понятно» закрывает её и сохраняет отметку (privacyNotice.ts),
  * ссылка — на /cookies; кнопка «Настройки» (окно CookieSettings) скрыта, пока COOKIE_SETTINGS_ENABLED = false. Прокрутка и ожидание ничего не включают — включать
- * нечего. Портал в body, под меню и модалкой (--z-notice); только на клиенте — в пререндеренном HTML его нет
+ * нечего. Портал в body, под меню и модалкой (--z-notice); только на клиенте — в пререндеренном HTML его нет.
+ * Только в русской версии (в английской нет и ссылок на русские документы); пока открыта плашка языка (LanguageBanner) —
+ * ждёт её закрытия: внизу экрана одна панель
  */
 export default function CookieNotice() {
 	const state = useSyncExternalStore(subscribeNotice, getNoticeState, serverSnapshot)
+	const banner = useSyncExternalStore(subscribeBanner, getBannerState, serverBannerState)
+	const { locale } = useI18n()
 	const client = useIsClient()
 	if (!client) return null
+	const show = state === 'open' && locale === 'ru' && banner === 'closed'
 
 	return createPortal(
 		<AnimatePresence>
-			{state === 'open' && (
+			{show && (
 				<motion.section
 					className='cookieNotice'
 					role='region'

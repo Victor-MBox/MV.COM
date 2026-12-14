@@ -20,6 +20,13 @@ export const UI_EN: Ui = {
 		closeMenu: 'Close menu',
 		social: 'Contacts',
 		email: 'Email',
+		locale: { label: 'Русская версия', lang: 'ru' },
+	},
+	languageBanner: {
+		label: 'Language',
+		text: 'This site is available in English.',
+		link: 'Switch to English',
+		close: 'Close',
 	},
 	theme: {
 		toLight: 'Switch to light theme',
@@ -105,7 +112,7 @@ export const UI_EN: Ui = {
 	},
 	contacts: {
 		label: 'contact',
-		title: { text: "Let's talk about your project", accent: 'your project' } as Headline,
+		title: { text: 'Let’s talk about your project', accent: 'your project' } as Headline,
 		leadWithForm: 'Message me on Telegram or send a note through the form.',
 		leadNoForm: 'Message me on Telegram or by email.',
 		status: 'Open to projects',

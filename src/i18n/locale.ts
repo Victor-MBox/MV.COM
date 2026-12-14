@@ -11,10 +11,10 @@ export const LOCALES: readonly Locale[] = ['ru', 'en']
 /** Префикс английской версии */
 export const EN_PREFIX = '/en'
 
-/** Значения для <html lang>, og:locale и hreflang */
-export const LOCALE_TAGS: Record<Locale, { lang: string; og: string }> = {
-	ru: { lang: 'ru', og: 'ru_RU' },
-	en: { lang: 'en', og: 'en_US' },
+/** Значения для <html lang>, hreflang, og:locale и og:site_name (app/head.ts) */
+export const LOCALE_TAGS: Record<Locale, { lang: string; og: string; siteName: string }> = {
+	ru: { lang: 'ru', og: 'ru_RU', siteName: 'Виктор Мацаков' },
+	en: { lang: 'en', og: 'en_US', siteName: 'Victor Matsakov' },
 }
 
 /** Путь и хвост (?query, #hash) отдельно: '/services#faq' → ['/services', '#faq'] */

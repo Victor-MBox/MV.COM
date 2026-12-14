@@ -34,6 +34,18 @@ export const UI_RU = {
 		closeMenu: 'Закрыть меню',
 		social: 'Соцсети',
 		email: 'Почта',
+		/** Переключатель RU / EN: подпись для экранных дикторов — на языке версии, куда ведёт ссылка */
+		locale: { label: 'English version', lang: 'en' },
+	},
+	/**
+	 * Плашка на русских страницах для браузеров с нерусским языком (LanguageBanner) — по-английски: её читают те, кто
+	 * русского может не знать. В английской версии плашки нет
+	 */
+	languageBanner: {
+		label: 'Language',
+		text: 'This site is available in English.',
+		link: 'Switch to English',
+		close: 'Close',
 	},
 	theme: {
 		toLight: 'Включить светлую тему',
