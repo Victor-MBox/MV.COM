@@ -29,14 +29,15 @@ export const EN_PAGES: string[] = [
 ]
 
 /**
- * Английская версия открыта для индекса (этап 6 плана). Пока false: у /en-страниц meta robots noindex и их нет в
- * sitemap.xml, при этом HTML у каждой свой (пререндер)
+ * Английская версия открыта для индекса — этап 6 плана, 14.12.2026. Флаг управляет всем сразу: meta robots noindex у
+ * /en-страниц (app/head.ts), английские адреса и пары xhtml:link в sitemap.xml и правило английского CV в robots.txt
+ * (data/sitemap.ts). false — /en снова закрыт: noindex, в sitemap только русские адреса, CV закрыт в robots.txt
  */
-export const EN_INDEXED = false
+export const EN_INDEXED = true
 
 /**
- * Ссылки hreflang ru / en / x-default (→ en) у страниц с парой. Механизм готов (app/head.ts: headTags, documentHtml,
- * useDocumentMeta), включается вместе с индексом английской версии: hreflang на закрытые noindex-страницы — противоречивый
- * сигнал поисковикам
+ * Ссылки hreflang ru / en / x-default (→ en) у страниц с парой — в head (app/head.ts: headTags, documentHtml,
+ * useDocumentMeta) и в sitemap.xml. Включаются и выключаются вместе с индексом английской версии: hreflang на закрытые
+ * noindex-страницы — противоречивый сигнал поисковикам
  */
 export const HREFLANG_ENABLED = EN_INDEXED

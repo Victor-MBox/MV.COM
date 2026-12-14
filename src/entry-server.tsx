@@ -26,10 +26,11 @@ const NOT_FOUND_PROBES = {
 	en: `${EN_PREFIX}/__prerender-not-found__`,
 } as const
 
-/** `notFound` — отрендерилась страница 404 (её мета с noindex); noindex английской версии до индексации — не 404 */
+/** `notFound` — отрендерилась страница 404 (её мета с noindex); noindex закрытой английской версии (EN_INDEXED false) — не 404 */
 export type RenderedPage = { html: string; head: HeadTags; notFound: boolean }
 
-export async function renderPage(path: string): Promise<RenderedPage> {
+/** `siteUrl` — публичный адрес для canonical и hreflang: при сборке VITE_SITE_URL, тесты передают свой (у них домена нет) */
+export async function renderPage(path: string, siteUrl: string | undefined = SITE_URL): Promise<RenderedPage> {
 	const collected: { page: HeadMeta | null } = { page: null }
 	const report = (page: HeadMeta) => {
 		collected.page = page
@@ -50,7 +51,7 @@ export async function renderPage(path: string): Promise<RenderedPage> {
 	let html = ''
 	for await (const chunk of prelude) html += decoder.decode(chunk as Uint8Array, { stream: true })
 	html += decoder.decode()
-	return { html, head: headTags(collected.page, path, SITE_URL), notFound: !!collected.page?.noindex }
+	return { html, head: headTags(collected.page, path, siteUrl), notFound: !!collected.page?.noindex }
 }
 
 /** Файл в dist/ для адреса: / → index.html, /about → about/index.html (nginx: try_files $uri/index.html) */
@@ -59,18 +60,18 @@ export const fileForPath = (path: string) => (path === '/' ? 'index.html' : `${p
 /**
  * Все страницы сборки: HTML каждого адреса PRERENDER_PATHS и страницы 404 версий — 404.html и en/404.html (path null:
  * без гидратации, приложение рендерится заново на любом адресе). `template` — dist/index.html клиентской сборки
- * (с подключёнными скриптами и стилями). Адрес из списка, который отрендерился страницей 404, — ошибка сборки:
- * значит, список и данные разошлись
+ * (с подключёнными скриптами и стилями), `siteUrl` — как у renderPage. Адрес из списка, который отрендерился страницей
+ * 404, — ошибка сборки: значит, список и данные разошлись
  */
-export async function prerenderAll(template: string) {
+export async function prerenderAll(template: string, siteUrl: string | undefined = SITE_URL) {
 	const files: { file: string; html: string }[] = []
 	for (const path of PRERENDER_PATHS) {
-		const page = await renderPage(path)
+		const page = await renderPage(path, siteUrl)
 		if (page.notFound) throw new Error(`Пререндер: ${path} отрендерился как 404 — адреса нет в данных сайта`)
 		files.push({ file: fileForPath(path), html: documentHtml(template, { path, ...page }) })
 	}
 	for (const locale of ['ru', 'en'] as const) {
-		const notFound = await renderPage(NOT_FOUND_PROBES[locale])
+		const notFound = await renderPage(NOT_FOUND_PROBES[locale], siteUrl)
 		if (!notFound.notFound) throw new Error(`Пререндер: ${NOT_FOUND_PROBES[locale]} не отрендерился как 404`)
 		files.push({ file: NOT_FOUND_FILES[locale], html: documentHtml(template, { path: null, ...notFound }) })
 	}
