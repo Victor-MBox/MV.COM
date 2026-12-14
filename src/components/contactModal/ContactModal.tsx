@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useContactModal } from './ContactModalContext'
 import { useScrollLock } from '../../hooks/useScrollLock'
+import { useIsClient } from '../../hooks/useIsClient'
 import LeadForm from '../leadForm/LeadForm'
 import { FORM_COPY } from '../../data/leadForm'
 import './ContactModal.scss'
@@ -17,6 +18,7 @@ export default function ContactModal() {
 	const { isOpen, topic, close } = useContactModal()
 	const dialogRef = useRef<HTMLDivElement>(null)
 	useScrollLock(isOpen)
+	const client = useIsClient()
 
 	// Esc закрывает, фокус уходит в первое поле и не выходит из окна; прокрутку страницы держит useScrollLock
 	useEffect(() => {
@@ -53,6 +55,9 @@ export default function ContactModal() {
 			opener?.focus({ preventScroll: true })
 		}
 	}, [isOpen, close])
+
+	// Портал в body — только на клиенте: в пререндеренном HTML модалки нет
+	if (!client) return null
 
 	return createPortal(
 		<AnimatePresence>

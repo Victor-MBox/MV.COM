@@ -1,34 +1,18 @@
-import { useEffect } from 'react'
-import { SITE_URL, canonicalUrl } from '../data/meta'
-import type { PageMeta } from '../data/meta'
+import { useContext, useEffect } from 'react'
+import { SITE_URL } from '../data/meta'
+import { HeadReportContext, headTags } from '../app/head'
+import type { HeadMeta, HeadTags } from '../app/head'
 
-type Meta = PageMeta & {
-	/** Путь к картинке для соцсетей (импорт из resources) — станет абсолютным URL */
-	image?: string
-}
-
-/**
- * Ставит элемент head с атрибутом `attr` = value: находит по селектору или создаёт; value = undefined — убирает
- * найденный элемент. Возвращает откат к прежнему состоянию
- */
+/** Поставить или убрать (value = undefined) элемент head, найденный по селектору */
 function setHead(selector: string, create: () => HTMLElement, attr: string, value: string | undefined) {
 	const found = document.head.querySelector<HTMLElement>(selector)
 	if (value === undefined) {
-		if (!found) return () => {}
-		const next = found.nextSibling
-		found.remove()
-		return () => {
-			document.head.insertBefore(found, next?.parentNode === document.head ? next : null)
-		}
+		found?.remove()
+		return
 	}
 	const el = found ?? create()
-	const prev = el.getAttribute(attr)
 	el.setAttribute(attr, value)
 	if (!found) document.head.appendChild(el)
-	return () => {
-		if (!found) el.remove()
-		else if (prev !== null) el.setAttribute(attr, prev)
-	}
 }
 
 function meta(attr: 'name' | 'property', key: string, content: string | undefined) {
@@ -37,7 +21,7 @@ function meta(attr: 'name' | 'property', key: string, content: string | undefine
 		el.setAttribute(attr, key)
 		return el
 	}
-	return setHead(`meta[${attr}="${key}"]`, create, 'content', content)
+	setHead(`meta[${attr}="${key}"]`, create, 'content', content)
 }
 
 function canonical(href: string | undefined) {
@@ -46,19 +30,33 @@ function canonical(href: string | undefined) {
 		el.rel = 'canonical'
 		return el
 	}
-	return setHead('link[rel="canonical"]', create, 'href', href)
+	setHead('link[rel="canonical"]', create, 'href', href)
+}
+
+function applyHead(tags: HeadTags) {
+	document.title = tags.title
+	meta('name', 'description', tags.description)
+	meta('property', 'og:title', tags.title)
+	meta('property', 'og:description', tags.description)
+	meta('property', 'og:url', tags.url)
+	canonical(tags.url)
+	meta('property', 'og:image', tags.image)
+	meta('name', 'robots', tags.noindex ? 'noindex' : undefined)
 }
 
 /**
- * Title, description, Open Graph, canonical и robots страницы — единственный механизм управления head на сайте.
- * Дефолты для всего сайта лежат в index.html (= мета главной); хук переопределяет их, пока страница смонтирована,
- * и возвращает прежние значения при уходе — переходы по ссылкам и назад/вперёд меняют мету вместе со страницей
- * (страницы перемонтируются по pathname, AnimatePresence mode='wait'). canonical и og:url — только на публичном
- * домене SITE_URL; пока он не задан, их нет. `null` — страница меты не ставит (оффер не найден: мету ставит
- * NotFoundPage внутри). Пререндера нет: в исходном HTML любого адреса — дефолты из index.html, эти теги видят
- * поисковики, исполняющие JavaScript
+ * Title, description, Open Graph, canonical и robots страницы — единственный механизм управления head на сайте; какие
+ * теги и с чем — headTags (app/head.ts). В браузере хук ставит мету, пока страница смонтирована, а при уходе
+ * возвращает дефолты (мета главной, без canonical): переходы по ссылкам и назад/вперёд меняют мету вместе со
+ * страницей (страницы перемонтируются по pathname, AnimatePresence mode='wait'). Возврат именно к дефолтам, а не
+ * к «прежним» значениям: в пререндеренном HTML «прежние» — мета той страницы, с которой посетитель вошёл на сайт.
+ * При пререндере (entry-server.tsx) эффекты не выполняются — мета уходит в HeadReportContext прямо при рендере и
+ * попадает в HTML страницы. `null` — страница меты не ставит (оффер не найден: мету ставит NotFoundPage внутри)
  */
-export function useDocumentMeta(page: Meta | null) {
+export function useDocumentMeta(page: HeadMeta | null) {
+	const report = useContext(HeadReportContext)
+	if (report && page) report(page)
+
 	const title = page?.title
 	const description = page?.description
 	const image = page?.image
@@ -66,23 +64,8 @@ export function useDocumentMeta(page: Meta | null) {
 
 	useEffect(() => {
 		if (!title || !description) return
-		const url = noindex ? undefined : canonicalUrl(window.location.pathname, SITE_URL)
-		const prevTitle = document.title
-		document.title = title
-
-		const undo = [
-			meta('name', 'description', description),
-			meta('property', 'og:title', title),
-			meta('property', 'og:description', description),
-			meta('property', 'og:url', url),
-			canonical(url),
-		]
-		if (image) undo.push(meta('property', 'og:image', new URL(image, SITE_URL ?? window.location.origin).href))
-		if (noindex) undo.push(meta('name', 'robots', 'noindex'))
-
-		return () => {
-			document.title = prevTitle
-			undo.reverse().forEach(fn => fn())
-		}
+		const { pathname, origin } = window.location
+		applyHead(headTags({ title, description, image, noindex }, pathname, SITE_URL, origin))
+		return () => applyHead(headTags(null, pathname, SITE_URL, origin))
 	}, [title, description, image, noindex])
 }

@@ -59,7 +59,8 @@ export default function SiteFooter() {
 			)}
 			<div className='siteFooter__bottom'>
 				<div className='siteFooter__bar'>
-					<p>© {new Date().getFullYear()} Виктор Мацаков</p>
+					{/* Год пререндера и год у посетителя расходятся после Нового года до следующей сборки — это не ошибка гидратации */}
+					<p suppressHydrationWarning>© {new Date().getFullYear()} Виктор Мацаков</p>
 					<ul>
 						{LINKS.map(l => (
 							<li key={l.label}>

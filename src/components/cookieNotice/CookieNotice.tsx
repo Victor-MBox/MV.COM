@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom'
 import { dismissNotice, getNoticeState, openCookieSettings, subscribeNotice } from '../../consent/privacyNotice'
 import type { NoticeState } from '../../consent/privacyNotice'
 import { COOKIE_NOTICE, COOKIE_SETTINGS_ENABLED, LEGAL_DOCS } from '../../data/legal'
+import { useIsClient } from '../../hooks/useIsClient'
 import Button from '../button/Button'
 import './CookieNotice.scss'
 
@@ -14,10 +15,12 @@ const serverSnapshot = (): NoticeState => 'dismissed'
  * Информационное уведомление о хранилище при первом посещении (ТЗ §10, режим «аналитики нет»): компактная панель
  * внизу экрана, не перекрывает сайт и навигацию. «Понятно» закрывает её и сохраняет отметку (privacyNotice.ts),
  * ссылка — на /cookies; кнопка «Настройки» (окно CookieSettings) скрыта, пока COOKIE_SETTINGS_ENABLED = false. Прокрутка и ожидание ничего не включают — включать
- * нечего. Портал в body, под меню и модалкой (--z-notice)
+ * нечего. Портал в body, под меню и модалкой (--z-notice); только на клиенте — в пререндеренном HTML его нет
  */
 export default function CookieNotice() {
 	const state = useSyncExternalStore(subscribeNotice, getNoticeState, serverSnapshot)
+	const client = useIsClient()
+	if (!client) return null
 
 	return createPortal(
 		<AnimatePresence>

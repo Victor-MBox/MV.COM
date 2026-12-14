@@ -1,4 +1,7 @@
 import { canonicalUrl, normalizeSiteUrl } from './meta'
+import { INSIDE_STORIES, insidePath } from './caseInside'
+import { LEGAL_DOCS } from './legal'
+import { POSTS } from './posts'
 import { OFFERS, PROMOTION_PATH, offerPath } from './offers'
 import { PROJECTS } from './projects'
 
@@ -18,6 +21,19 @@ export const SITEMAP_PATHS: string[] = [
 	...PROJECTS.map(p => `/portfolio/${p.slug}`),
 	'/about',
 	'/contacts',
+]
+
+/**
+ * Адреса пререндера (src/entry-server.tsx, scripts/prerender.mjs): каждый получает свой dist/<адрес>/index.html — весь
+ * sitemap и страницы вне поиска (блог, «кейс изнутри», документы), чтобы у любого рабочего адреса был готовый HTML.
+ * Адрес, которого здесь нет, nginx отдаёт как 404. Тест sitemap.test.ts: покрыт каждый маршрут ROUTE_PATHS
+ */
+export const PRERENDER_PATHS: string[] = [
+	...SITEMAP_PATHS,
+	...Object.keys(INSIDE_STORIES).map(insidePath),
+	'/blog',
+	...POSTS.map(p => `/blog/${p.slug}`),
+	...Object.values(LEGAL_DOCS).map(doc => doc.path),
 ]
 
 /** Закрыто от обхода: обработчик формы и блог с вымышленными постами */

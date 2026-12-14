@@ -10,6 +10,7 @@ import { useContactModal } from '../contactModal/ContactModalContext'
 import { getLenis } from '../../hooks/useLenis'
 import { MQ, useMediaQuery } from '../../hooks/useMediaQuery'
 import { useScrollLock } from '../../hooks/useScrollLock'
+import { useIsClient } from '../../hooks/useIsClient'
 import ThemeToggle from '../themeToggle/ThemeToggle'
 import Button from '../button/Button'
 import Logo from '../logo/Logo'
@@ -72,6 +73,8 @@ export default function TopHeader() {
 	const { open: openModal } = useContactModal()
 	const tablet = useMediaQuery(MQ.tablet)
 	const reduced = useMediaQuery(MQ.reduced)
+	// Меню и док соцсетей — порталы в body, их нет в пререндеренном HTML: появляются после гидратации
+	const client = useIsClient()
 	const [scrolled, setScrolled] = useState(false)
 	const [menuOpen, setMenuOpen] = useState(false)
 	const toggleRef = useRef<HTMLButtonElement>(null)
@@ -194,64 +197,66 @@ export default function TopHeader() {
 				</div>
 			</header>
 
-			{createPortal(
-				<AnimatePresence>
-					{showMenu && (
-						<motion.div
-							ref={panelRef}
-							id='menu-overlay'
-							className='topMenu'
-							role='dialog'
-							aria-modal='true'
-							aria-label='Меню'
-							initial={{ opacity: 0 }}
-							animate={{ opacity: 1 }}
-							exit={{ opacity: 0, transition: { duration: 0.18 } }}
-							transition={{ duration: 0.24, ease: EASE }}
-						>
-							<ol className='topMenu__list'>
-								{menuItems.map((item, i) => (
-									<motion.li
-										key={item.to}
-										initial={reduced ? { opacity: 0 } : { opacity: 0, y: 16 }}
-										animate={{ opacity: 1, y: 0 }}
-										transition={reduced ? { duration: 0.24 } : { duration: 0.36, delay: i * 0.04, ease: EASE }}
-									>
-										<span className='topMenu__num' aria-hidden='true'>
-											{String(i + 1).padStart(2, '0')}
-										</span>
-										<Link
-											to={item.to}
-											className={isActive(item.to) ? 'is-active' : undefined}
-											aria-current={isActive(item.to) ? 'page' : undefined}
-											onClick={closeMenu}
-										>
-											{item.label}
-										</Link>
-									</motion.li>
-								))}
-							</ol>
+			{client &&
+				createPortal(
+					<AnimatePresence>
+						{showMenu && (
 							<motion.div
-								className='topMenu__row'
+								ref={panelRef}
+								id='menu-overlay'
+								className='topMenu'
+								role='dialog'
+								aria-modal='true'
+								aria-label='Меню'
 								initial={{ opacity: 0 }}
 								animate={{ opacity: 1 }}
-								transition={{ duration: 0.24, delay: reduced ? 0 : menuItems.length * 0.04 }}
+								exit={{ opacity: 0, transition: { duration: 0.18 } }}
+								transition={{ duration: 0.24, ease: EASE }}
 							>
-								<span className='topHeader__theme'>
-									<ThemeToggle />
-								</span>
-								<a href={CONTACT_LINKS.email}>{CONTACTS.email}</a>
-								<a href={CONTACT_LINKS.telegram} target='_blank' rel='noopener noreferrer'>
-									@{CONTACTS.telegram}
-								</a>
+								<ol className='topMenu__list'>
+									{menuItems.map((item, i) => (
+										<motion.li
+											key={item.to}
+											initial={reduced ? { opacity: 0 } : { opacity: 0, y: 16 }}
+											animate={{ opacity: 1, y: 0 }}
+											transition={reduced ? { duration: 0.24 } : { duration: 0.36, delay: i * 0.04, ease: EASE }}
+										>
+											<span className='topMenu__num' aria-hidden='true'>
+												{String(i + 1).padStart(2, '0')}
+											</span>
+											<Link
+												to={item.to}
+												className={isActive(item.to) ? 'is-active' : undefined}
+												aria-current={isActive(item.to) ? 'page' : undefined}
+												onClick={closeMenu}
+											>
+												{item.label}
+											</Link>
+										</motion.li>
+									))}
+								</ol>
+								<motion.div
+									className='topMenu__row'
+									initial={{ opacity: 0 }}
+									animate={{ opacity: 1 }}
+									transition={{ duration: 0.24, delay: reduced ? 0 : menuItems.length * 0.04 }}
+								>
+									<span className='topHeader__theme'>
+										<ThemeToggle />
+									</span>
+									<a href={CONTACT_LINKS.email}>{CONTACTS.email}</a>
+									<a href={CONTACT_LINKS.telegram} target='_blank' rel='noopener noreferrer'>
+										@{CONTACTS.telegram}
+									</a>
+								</motion.div>
 							</motion.div>
-						</motion.div>
-					)}
-				</AnimatePresence>,
-				document.body
-			)}
+						)}
+					</AnimatePresence>,
+					document.body
+				)}
 
-			{SOCIAL.length > 0 &&
+			{client &&
+				SOCIAL.length > 0 &&
 				createPortal(
 					<ul className={showMenu ? 'socialDock socialDock--hidden' : 'socialDock'} aria-label='Соцсети'>
 						{SOCIAL.map(key => {
