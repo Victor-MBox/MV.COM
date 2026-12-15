@@ -24,7 +24,7 @@ export type HeadTags = {
 	/** og:image — абсолютный адрес */
 	image?: string
 	noindex: boolean
-	/** hreflang ru / en / x-default — у страниц с парой, при HREFLANG_ENABLED; иначе пусто */
+	/** hreflang ru / en / x-default — у страниц с парой, при HREFLANG_ENABLED (с 14.12.2026 включён); у 404 и без пары — пусто */
 	alternates: Alternate[]
 }
 
@@ -36,8 +36,9 @@ export const DEFAULT_META: PageMeta = SITE_META.home
 
 /**
  * hreflang страницы `pathname` (docs/en-version-plan.md §2): у страницы с парой — ru, en и x-default (→ английская: немцу
- * или испанцу полезнее английский, СНГ закрывает ru); набор одинаков на обеих версиях — ссылки взаимные. Без пары или
- * без публичного домена — пусто. Включает их HREFLANG_ENABLED (data/enPages.ts) в headTags
+ * или испанцу полезнее английский, СНГ закрывает ru); набор одинаков на обеих версиях — ссылки взаимные, адреса — те же,
+ * что canonical (canonicalUrl). Без пары или без публичного домена — пусто. В head их включает HREFLANG_ENABLED
+ * (data/enPages.ts) в headTags; тот же набор — xhtml:link в sitemap.xml (data/sitemap.ts)
  */
 export function alternateLinks(pathname: string, siteUrl: string | undefined): Alternate[] {
 	const base = basePath(pathname).replace(/[?#].*$/, '')
@@ -52,9 +53,10 @@ export function alternateLinks(pathname: string, siteUrl: string | undefined): A
 }
 
 /**
- * Теги head для страницы `page` по адресу `pathname`. null — страница меты не ставит: дефолты, без canonical.
- * Язык, og:locale и og:site_name — по версии адреса. Английская версия до индексации (EN_INDEXED) — noindex, но canonical
- * на саму себя остаётся: на этапе 6 меняется только флаг. Страница 404 (noindex в мете) — без canonical и hreflang.
+ * Теги head для страницы `page` по адресу `pathname`. null — страница меты не ставит: дефолты, без canonical и hreflang.
+ * Язык, og:locale и og:site_name — по версии адреса. Английская версия открыта для индекса с этапа 6 (EN_INDEXED,
+ * 14.12.2026): canonical на саму себя, у страниц с парой — hreflang; флаг false вернёт ей noindex и снимет hreflang.
+ * Страница 404 (noindex в мете) — без canonical и hreflang в обеих версиях.
  * `origin` — запасная база для og:image, пока публичного домена нет (dev); на сервере пререндера её нет
  */
 export function headTags(page: HeadMeta | null, pathname: string, siteUrl: string | undefined, origin?: string): HeadTags {
