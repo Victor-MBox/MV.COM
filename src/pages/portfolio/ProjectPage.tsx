@@ -12,38 +12,31 @@ import Reveal from '../../components/reveal/Reveal'
 import CaseStory from '../../components/caseStory/CaseStory'
 import CaseVideo from '../../components/caseVideo/CaseVideo'
 import { useContactModal } from '../../components/contactModal/ContactModalContext'
-import { getAdjacentProjects, getProject, isPublic } from '../../data/projects'
+import { getAdjacentProjects, getProject, isPublic, withCopy } from '../../data/projects'
 import type { Project, ProjectMetric } from '../../data/projects'
-import { projectMeta } from '../../data/meta'
 import { useDocumentMeta } from '../../hooks/useDocumentMeta'
 import NotFoundPage from '../NotFoundPage'
+import { useI18n, useLocalePath } from '../../i18n/I18nContext'
 import './ProjectPage.scss'
 
-const BRIEF = [
-	{ key: 'task', label: 'задача' },
-	{ key: 'solution', label: 'что сделал' },
-	{ key: 'result', label: 'результат' },
-] as const
-
-// TODO (владелец): H2 секций кейса без сюжета; в каждом — не больше одного выделения
-const H2 = {
-	brief: { text: 'Задача, решение и результат', muted: 'и результат' },
-	stack: { text: 'На чём построено' },
-}
+/** «Коротко»: поля проекта по порядку, подписи — ui.project */
+const BRIEF = ['task', 'solution', 'result'] as const
 
 const EASE_OUT = [0.2, 0.7, 0.2, 1] as const
 /** «Основатель, …» → «основатель, …» для строки моно, как в CaseCard */
 const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
 
-/** Соседний кейс: обложка-миниатюра, подпись моно и название; вся карточка — ссылка */
+/** Соседний кейс: обложка-миниатюра, подпись моно и название; вся карточка — ссылка на кейс в той же версии */
 function Neighbor({ project, dir }: { project: Project; dir: 'prev' | 'next' }) {
+	const { ui } = useI18n()
+	const paths = useLocalePath()
 	return (
-		<Box to={`/portfolio/${project.slug}`} className={`projectPage__navLink projectPage__navLink--${dir}`} cursor='смотреть'>
+		<Box to={paths.to(`/portfolio/${project.slug}`)} className={`projectPage__navLink projectPage__navLink--${dir}`} cursor={ui.cursor.view}>
 			<span className='projectPage__navCover'>
 				<img src={project.cover} alt='' loading='lazy' width={1680} height={720} />
 			</span>
 			<span className='projectPage__navText'>
-				<span className='projectPage__navDir'>{dir === 'prev' ? '← Предыдущий' : 'Следующий →'}</span>
+				<span className='projectPage__navDir'>{dir === 'prev' ? ui.project.prev : ui.project.next}</span>
 				<span className='projectPage__navTitle'>{project.title}</span>
 			</span>
 		</Box>
@@ -52,9 +45,11 @@ function Neighbor({ project, dir }: { project: Project; dir: 'prev' | 'next' }) 
 
 /** Кейс без сюжета: обложка, подтверждённые цифры, «Коротко» в три колонки и стек чипами */
 function ProjectBrief({ project, metrics }: { project: Project; metrics: ProjectMetric[] }) {
+	const { ui, locale } = useI18n()
+	const t = ui.project
 	return (
 		<>
-			<section className='section' id='metrics' aria-label='Обложка и результаты в цифрах'>
+			<section className='section' id='metrics' aria-label={t.metrics}>
 				<div className='container'>
 					<motion.div
 						className='projectPage__cover'
@@ -62,7 +57,7 @@ function ProjectBrief({ project, metrics }: { project: Project; metrics: Project
 						animate={{ opacity: 1, scale: 1 }}
 						transition={{ duration: 0.6, ease: EASE_OUT }}
 					>
-						<img src={project.cover} alt={`Обложка проекта ${project.title}`} width={1680} height={720} fetchPriority='high' />
+						<img src={project.cover} alt={t.cover(project.title)} width={1680} height={720} fetchPriority='high' />
 					</motion.div>
 
 					{metrics.length > 0 && (
@@ -70,7 +65,7 @@ function ProjectBrief({ project, metrics }: { project: Project; metrics: Project
 							{metrics.map(m => (
 								<li key={m.label}>
 									{/* У Stat нет префикса: с ним значение уходит строкой без счётчика */}
-									<Stat value={m.prefix ? `${m.prefix}${formatStat(m.value)}` : m.value} suffix={m.suffix} label={m.label} />
+									<Stat value={m.prefix ? `${m.prefix}${formatStat(m.value, locale)}` : m.value} suffix={m.suffix} label={m.label} />
 								</li>
 							))}
 						</Reveal>
@@ -80,11 +75,11 @@ function ProjectBrief({ project, metrics }: { project: Project; metrics: Project
 
 			<section className='section' id='brief'>
 				<div className='container'>
-					<SectionHead label='коротко' title={H2.brief} />
+					<SectionHead label={t.briefLabel} title={t.brief} />
 					<ul className='projectPage__brief'>
-						{BRIEF.map(({ key, label }, i) => (
+						{BRIEF.map((key, i) => (
 							<Reveal as='li' key={key} index={i}>
-								<span className='projectPage__briefLabel'>{label}</span>
+								<span className='projectPage__briefLabel'>{t[key]}</span>
 								<p>{project[key]}</p>
 							</Reveal>
 						))}
@@ -95,8 +90,8 @@ function ProjectBrief({ project, metrics }: { project: Project; metrics: Project
 			{project.stack.length > 0 && (
 				<section className='section' id='stack'>
 					<div className='container'>
-						<SectionHead label='техника' title={H2.stack} />
-						<Reveal as='ul' className='projectPage__stack' aria-label='Стек проекта'>
+						<SectionHead label={t.stackLabel} title={t.stack} />
+						<Reveal as='ul' className='projectPage__stack' aria-label={t.stackList}>
 							{project.stack.map(s => (
 								<Chip as='li' key={s}>
 									{s}
@@ -119,21 +114,29 @@ function ProjectBrief({ project, metrics }: { project: Project; metrics: Project
  */
 export default function ProjectPage() {
 	const { slug } = useParams()
-	const project = getProject(slug)
 	const { open } = useContactModal()
-	useDocumentMeta(project ? projectMeta(project) : null)
+	const { ui, locale, meta: pageMeta, projects } = useI18n()
+	const paths = useLocalePath()
+	const t = ui.project
+	// Тексты кейса — версии сайта (projects.en.ts); числа, ролик и ссылки — общие (withCopy)
+	const source = getProject(slug)
+	const project = source && withCopy(source, projects[source.slug])
+	useDocumentMeta(project ? pageMeta.project(project) : null)
 
 	if (!project) return <NotFoundPage />
 
-	const { prev, next } = getAdjacentProjects(project.slug)
+	const adjacent = getAdjacentProjects(project.slug)
+	const [prev, next] = [adjacent.prev, adjacent.next].map(p => p && withCopy(p, projects[p.slug]))
 	// Неподтверждённые показатели (hidden в projects.ts) остаются в данных, но на странице не выводятся
 	const metrics = project.metrics.filter(isPublic)
+	// Клиент и срок в строке фактов — со строчной у русской версии; английские данные уже записаны как в строке (projects.en.ts)
+	const inline = locale === 'ru' ? lower : (s: string) => s
 
 	const meta = (
 		<>
 			<span className='projectPage__facts'>
-				<Link to='/portfolio'>Портфолио</Link> · {lower(project.client)} · {project.year}
-				{project.duration && ` · ${lower(project.duration)}`}
+				<Link to={paths.to('/portfolio')}>{t.portfolio}</Link> · {inline(project.client)} · {project.year}
+				{project.duration && ` · ${inline(project.duration)}`}
 				{project.status && (
 					<>
 						{' · '}
@@ -144,26 +147,29 @@ export default function ProjectPage() {
 					</>
 				)}
 			</span>
-			<span className='projectPage__role'>Моя роль: {lower(project.role)}.</span>
+			<span className='projectPage__role'>
+				{t.role}
+				{lower(project.role)}.
+			</span>
 		</>
 	)
 
 	return (
 		<article className='projectPage' key={project.slug}>
 			<PageHead
-				label='кейс'
+				label={t.label}
 				title={{ text: project.title }}
 				lead={project.tagline}
 				meta={meta}
 				actions={
 					<>
 						{project.link && (
-							<Button href={project.link} arrow arrowGlyph='↗'>
-								Открыть сайт
+							<Button href={project.link} arrow arrowGlyph='↗' note={t.siteNote || undefined} hrefLang={t.siteNote ? 'ru' : undefined}>
+								{t.openSite}
 							</Button>
 						)}
 						<Button variant='secondary' onClick={() => open()}>
-							Обсудить похожий проект
+							{t.discuss}
 						</Button>
 					</>
 				}
@@ -178,7 +184,7 @@ export default function ProjectPage() {
 			)}
 
 			{(prev || next) && (
-				<section className='section' id='more' aria-label='Другие проекты'>
+				<section className='section' id='more' aria-label={t.more}>
 					<div className='container'>
 						<Reveal as='ul' className='projectPage__nav'>
 							{prev && (

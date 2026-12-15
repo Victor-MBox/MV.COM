@@ -1,4 +1,10 @@
 import { canonicalUrl, normalizeSiteUrl } from './meta'
+import { EN_INDEXED, EN_PAGES } from './enPages'
+import { CV_EN_PATH } from './cv'
+import { pathIn } from '../i18n/locale'
+import { INSIDE_STORIES, insidePath } from './caseInside'
+import { LEGAL_DOCS } from './legal'
+import { POSTS } from './posts'
 import { OFFERS, PROMOTION_PATH, offerPath } from './offers'
 import { PROJECTS } from './projects'
 
@@ -20,8 +26,29 @@ export const SITEMAP_PATHS: string[] = [
 	'/contacts',
 ]
 
-/** Закрыто от обхода: обработчик формы и блог с вымышленными постами */
-export const ROBOTS_DISALLOW = ['/api/', '/blog']
+/**
+ * Адреса пререндера (src/entry-server.tsx, scripts/prerender.mjs): каждый получает свой dist/<адрес>/index.html — весь
+ * sitemap, страницы вне поиска (блог, «кейс изнутри», документы) и английская версия (data/enPages.ts: /en + путь; в
+ * sitemap её нет до индексации), чтобы у любого рабочего адреса был готовый HTML. Адрес, которого здесь нет, nginx
+ * отдаёт как 404. Тест prerender.test.ts: покрыт каждый маршрут ROUTE_PATHS и EN_ROUTE_PATHS
+ */
+export const PRERENDER_PATHS: string[] = [
+	...SITEMAP_PATHS,
+	...Object.keys(INSIDE_STORIES).map(insidePath),
+	'/blog',
+	...POSTS.map(p => `/blog/${p.slug}`),
+	...Object.values(LEGAL_DOCS).map(doc => doc.path),
+	...EN_PAGES.map(path => pathIn(path, 'en')),
+]
+
+/**
+ * Закрыто от обхода: обработчик формы, блог с вымышленными постами и, пока английская версия закрыта от индекса
+ * (EN_INDEXED, этап 6 плана), английское CV — у PDF нет meta robots, noindex для него — только правило robots.txt.
+ * В sitemap.xml PDF нет и не будет: там только страницы
+ */
+export const robotsDisallow = (enIndexed: boolean) => ['/api/', '/blog', ...(enIndexed ? [] : [CV_EN_PATH])]
+
+export const ROBOTS_DISALLOW = robotsDisallow(EN_INDEXED)
 
 const escapeXml = (s: string) =>
 	s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;')

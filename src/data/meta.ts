@@ -121,7 +121,36 @@ export const SITE_META = {
 	},
 } satisfies Record<string, PageMeta>
 
-/** «От 180 000 ₽» — стартовая цена оффера из тех же данных, что бейджи и блок стоимости его страницы */
+/**
+ * Мета, которая зависит от версии сайта (i18n/bundle.ts): страницы, у которых есть английская пара (data/enPages.ts), и
+ * 404. Русская — RU_META (те же объекты SITE_META), английская — META_EN (meta.en.ts) того же типа. Мета страниц без
+ * английской пары — SITE_META и OFFER_META; og:site_name и og:locale — LOCALE_TAGS (i18n/locale.ts)
+ */
+export type LocaleMeta = {
+	home: PageMeta
+	services: PageMeta
+	about: PageMeta
+	contacts: PageMeta
+	portfolio: PageMeta
+	notFound: PageMeta
+	/** Мета страницы кейса по текстам проекта версии (название, тип, строка карточки) */
+	project: (p: { title: string; kind: string; line: string }) => PageMeta
+	/** Мета страницы услуги по ключу оффера версии (у каждого оффера каталога версии она есть — тест) */
+	offer: (key: string) => PageMeta
+}
+
+export const RU_META: LocaleMeta = {
+	home: SITE_META.home,
+	services: SITE_META.services,
+	about: SITE_META.about,
+	contacts: SITE_META.contacts,
+	portfolio: SITE_META.portfolio,
+	notFound: SITE_META.notFound,
+	project: projectMeta,
+	offer: key => OFFER_META[key],
+}
+
+/** «От 150 000 ₽» — стартовая цена оффера из тех же данных, что бейджи и блок стоимости его страницы */
 const startPrice = (key: string) => {
 	const price = getOffer(key)?.priceFrom ?? ''
 	return price.charAt(0).toUpperCase() + price.slice(1)

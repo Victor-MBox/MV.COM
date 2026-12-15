@@ -1,4 +1,5 @@
 import { useTheme } from '../../hooks/useTheme'
+import { useI18n } from '../../i18n/I18nContext'
 import './ThemeToggle.scss'
 
 type Props = {
@@ -12,6 +13,7 @@ type Props = {
  */
 export default function ThemeToggle({ className }: Props) {
 	const { theme, toggleTheme } = useTheme()
+	const { ui } = useI18n()
 	const dark = theme === 'dark'
 
 	return (
@@ -20,8 +22,8 @@ export default function ThemeToggle({ className }: Props) {
 			className={['themeToggle', className ?? ''].filter(Boolean).join(' ')}
 			data-theme={theme}
 			onClick={toggleTheme}
-			aria-label={dark ? 'Включить светлую тему' : 'Включить тёмную тему'}
-			title={dark ? 'Светлая тема' : 'Тёмная тема'}
+			aria-label={dark ? ui.theme.toLight : ui.theme.toDark}
+			title={dark ? ui.theme.light : ui.theme.dark}
 		>
 			<svg className='themeToggle__icon themeToggle__icon--sun' viewBox='0 0 24 24' aria-hidden='true'>
 				<circle cx='12' cy='12' r='4' />

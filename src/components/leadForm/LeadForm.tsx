@@ -10,6 +10,7 @@ import Checkbox from '../checkbox/Checkbox'
 import FormFallback from './FormFallback'
 import TrapField from './TrapField'
 import { ConsentLabel, PolicyLine, TopicLine } from './ConsentNote'
+import { useI18n } from '../../i18n/I18nContext'
 import './LeadForm.scss'
 
 type Props = {
@@ -37,6 +38,7 @@ function LeadFormFields({ topic = '', formId = 'contacts', onDone, compact = fal
 	const uid = useId()
 	const id = (key: string) => `${uid}-${key}`
 	const { values, consent, trap, errors, status, requestId, setField, setConsent, setTrap, submit } = useLeadForm(topic, formId)
+	const { ui } = useI18n()
 	const successRef = useRef<HTMLDivElement>(null)
 
 	// Кнопка отправки исчезает вместе с формой — фокус на сообщение об успехе, а не в никуда
@@ -65,7 +67,7 @@ function LeadFormFields({ topic = '', formId = 'contacts', onDone, compact = fal
 				{FORM_TEST_MODE && <span className='leadForm__test'>{FORM_COPY.testMode}</span>}
 				{onDone && (
 					<Button variant='secondary' onClick={onDone}>
-						Закрыть
+						{ui.form.close}
 					</Button>
 				)}
 			</div>

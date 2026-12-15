@@ -25,6 +25,10 @@ type Props = {
 	arrowGlyph?: '→' | '↗' | '↓'
 	onClick?: MouseEventHandler<HTMLElement>
 	'aria-label'?: string
+	/** Пометка после подписи моно — например, «in Russian» у ссылки на русский сайт клиента в английской версии */
+	note?: string
+	/** Язык страницы по внешней ссылке `href` (атрибут hreflang) */
+	hrefLang?: string
 }
 
 /** Кнопки системы (docs/design-spec.md §6.2): primary — пилюля с акцентом, secondary — стекло, text — текст со стрелкой */
@@ -43,6 +47,8 @@ export default function Button({
 	arrowGlyph = '→',
 	onClick,
 	'aria-label': ariaLabel,
+	note,
+	hrefLang,
 }: Props) {
 	const showArrow = arrow ?? variant === 'text'
 	const arrowDir = arrowGlyph === '↗' ? 'ne' : arrowGlyph === '↓' ? 'down' : 'right'
@@ -50,6 +56,7 @@ export default function Button({
 	const inner = (
 		<>
 			<span className='button__label'>{children}</span>
+			{note && <span className='button__note'>{note}</span>}
 			{showArrow && (
 				<span className='button__arrow' data-dir={arrowDir} aria-hidden='true'>
 					{arrowGlyph}
@@ -70,6 +77,7 @@ export default function Button({
 		return (
 			<a
 				href={href}
+				hrefLang={hrefLang}
 				className={cn}
 				download={download}
 				target={external ? '_blank' : undefined}

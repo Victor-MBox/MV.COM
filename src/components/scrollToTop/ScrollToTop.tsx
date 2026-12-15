@@ -3,8 +3,8 @@ import type { Location } from 'react-router-dom'
 import { getLenis } from '../../hooks/useLenis'
 
 // Позицию при «назад» / «вперёд» восстанавливает сам компонент: браузер делал бы это сразу по popstate — прямо на уходящей
-// странице, и она на время своей exit-анимации прыгала бы к чужой позиции
-if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
+// странице, и она на время своей exit-анимации прыгала бы к чужой позиции. При пререндере (Node) history нет
+if (typeof history !== 'undefined' && 'scrollRestoration' in history) history.scrollRestoration = 'manual'
 
 /** Где был посетитель на каждой записи истории — для «назад» и «вперёд» */
 const positions = new Map<string, number>()

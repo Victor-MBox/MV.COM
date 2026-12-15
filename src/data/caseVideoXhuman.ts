@@ -4,7 +4,7 @@ import videoLight from '../resources/xhuman/video/xhuman-scroll-light.mp4'
 import videoMobile from '../resources/xhuman/video/xhuman-scroll-mobile.mp4'
 import poster from '../resources/xhuman/video/poster.jpg'
 import { videoFromTimeline } from './caseVideo'
-import type { VideoChapterCopy } from './caseVideo'
+import type { VideoChapterCopy, VideoTextOf } from './caseVideo'
 
 /**
  * Видео-рассказ кейса xHuman — промо-сайта технологической компании (01.12.2026). Папки проекта нет: ролик записан
@@ -25,7 +25,7 @@ const KEYFRAMES = import.meta.glob<string>('../resources/xhuman/video/keyframes/
 export const XHUMAN_TIMELINE = timeline
 
 // TODO (владелец): заголовки и тексты глав — черновик по живому сайту и словам владельца; утвердить
-const COPY: Record<string, VideoChapterCopy> = {
+const COPY = {
 	intro: {
 		label: 'о проекте',
 		title: 'xHuman — сайт, который двигается',
@@ -138,7 +138,10 @@ const COPY: Record<string, VideoChapterCopy> = {
 		],
 		final: true,
 	},
-}
+} satisfies Record<string, VideoChapterCopy>
+
+/** Тексты видео-рассказа для английской пары (caseVideoXhuman.en.ts): те же главы, маркеры, стек и подписи — TypeScript не даст пропустить */
+export type XhumanVideoText = VideoTextOf<typeof COPY>
 
 export const XHUMAN_VIDEO = videoFromTimeline({
 	timeline,

@@ -10,6 +10,7 @@ import { isPublic } from '../../data/projects'
 import type { ProjectMetric } from '../../data/projects'
 import type { CaseVideo as Video, VideoChapter } from '../../data/caseVideo'
 import { MQ, useMediaQuery } from '../../hooks/useMediaQuery'
+import { useI18n } from '../../i18n/I18nContext'
 import {
 	chapterAt,
 	chapterProgress,
@@ -114,6 +115,8 @@ export default function CaseVideo({ video, title, metrics, link }: Props) {
 	/** Ролик не скачался: эффект прокрутки при перезапуске (смена ширины) сразу идёт в режим ключевых кадров */
 	const failedRef = useRef(false)
 	const { open } = useContactModal()
+	const { ui, locale } = useI18n()
+	const t = ui.caseVideo
 	const total = video.chapters.length
 
 	useEffect(() => {
@@ -242,7 +245,7 @@ export default function CaseVideo({ video, title, metrics, link }: Props) {
 				c.beats.forEach(b => setVar(b.node, '--on', reduced ? '1' : markerState(t, b.beat).toFixed(3)))
 				c.counters.forEach(cn => {
 					const v = reduced ? cn.value : countUp(t, cn, cn.value)
-					if (cn.num) setText(cn.num, `${cn.prefix}${formatStat(v)}${cn.suffix}`)
+					if (cn.num) setText(cn.num, `${cn.prefix}${formatStat(v, locale)}${cn.suffix}`)
 					setVar(cn.node, '--on', reduced ? '1' : markerState(t, cn.from).toFixed(3))
 				})
 			})
@@ -340,7 +343,7 @@ export default function CaseVideo({ video, title, metrics, link }: Props) {
 			el.removeEventListener('error', onError)
 			el.removeEventListener(FAIL_EVENT, onFail)
 		}
-	}, [video, total, reduced, stacked])
+	}, [video, total, reduced, stacked, locale])
 
 	// Загрузка ролика целиком: за полтора экрана до секции, файл — по ширине и сети. Отдельно от эффекта прокрутки: смена
 	// ширины (поворот телефона) перезапускает прокрутку, но не начатую загрузку
@@ -384,8 +387,9 @@ export default function CaseVideo({ video, title, metrics, link }: Props) {
 				root.style.setProperty('--load', share.toFixed(3))
 				setText(pctNode, size ? `${Math.floor(share * 100)}%` : '')
 				const eta = now - started > ETA_AFTER ? etaSeconds(loaded, size, speed) : null
-				setText(etaNode, size ? (eta === null ? 'считаю время…' : `осталось ≈${NBSP}${formatEta(eta)}`) : `${formatMb(loaded)}${NBSP}МБ`)
-				setText(sizeNode, size ? `${formatMb(loaded)} из ${formatMb(size)}${NBSP}МБ` : '')
+				const mb = (bytes: number) => formatMb(bytes, t.decimal)
+				setText(etaNode, size ? (eta === null ? t.counting : t.left(formatEta(eta, t.units))) : t.mb(mb(loaded)))
+				setText(sizeNode, size ? t.of(mb(loaded), mb(size)) : '')
 			}
 
 			showTimer = window.setTimeout(() => root.classList.add('is-loading'), LOADER_DELAY)
@@ -409,7 +413,7 @@ export default function CaseVideo({ video, title, metrics, link }: Props) {
 				paint()
 				root.style.setProperty('--load', '1')
 				setText(pctNode, '100%')
-				setText(titleNode, 'Видео готово')
+				setText(titleNode, t.ready)
 				setText(etaNode, '')
 				objectUrl = URL.createObjectURL(new Blob(chunks, { type: res.headers.get('Content-Type') || 'video/mp4' }))
 				el.preload = 'auto'
@@ -447,7 +451,7 @@ export default function CaseVideo({ video, title, metrics, link }: Props) {
 			}
 			if (objectUrl) URL.revokeObjectURL(objectUrl)
 		}
-	}, [video, reduced])
+	}, [video, reduced, t])
 
 	const style = {
 		'--video-bg': video.background,
@@ -458,7 +462,7 @@ export default function CaseVideo({ video, title, metrics, link }: Props) {
 	} as CSSProperties
 
 	return (
-		<section className='caseVideo' ref={rootRef} style={style} aria-label={`Как устроен ${title}`}>
+		<section className='caseVideo' ref={rootRef} style={style} aria-label={t.section(title)}>
 			<div className='container caseVideo__grid'>
 				<div className='caseVideo__chapters'>
 					<div className='caseVideo__panel'>
@@ -480,7 +484,7 @@ export default function CaseVideo({ video, title, metrics, link }: Props) {
 										</div>
 
 										{c.stack && (
-											<ul className='caseVideo__chips' aria-label='Стек' data-line='3'>
+											<ul className='caseVideo__chips' aria-label={t.stack} data-line='3'>
 												{c.stack.items.map((s, k) => (
 													<li key={s} data-beat={(c.stack!.beat + k * CHIP_STEP).toFixed(2)}>
 														<Chip>{s}</Chip>
@@ -490,7 +494,7 @@ export default function CaseVideo({ video, title, metrics, link }: Props) {
 										)}
 
 										{c.markers && (
-											<ul className='caseVideo__markers' aria-label='Что в кадре' data-line='3'>
+											<ul className='caseVideo__markers' aria-label={t.markers} data-line='3'>
 												{c.markers.map(m => (
 													<li key={m.text} data-beat={m.beat}>
 														<i aria-hidden='true' />
@@ -502,10 +506,10 @@ export default function CaseVideo({ video, title, metrics, link }: Props) {
 
 										{counters.length > 0 && (
 											<div data-line='3'>
-												<ul className='caseVideo__counters' aria-label='Результаты в цифрах'>
+												<ul className='caseVideo__counters' aria-label={t.counters}>
 													{counters.map(({ m, from, to }) => {
 														// Префикс «≈» — у «ЖК Несчастье»; у NoRandoms префиксов нет
-														const final = `${m.prefix ?? ''}${formatStat(m.value)}${m.suffix ?? ''}`
+														const final = `${m.prefix ?? ''}${formatStat(m.value, locale)}${m.suffix ?? ''}`
 														return (
 															<li
 																key={m.label}
@@ -533,12 +537,18 @@ export default function CaseVideo({ video, title, metrics, link }: Props) {
 										{c.final && (
 											<div className='caseVideo__actions' data-line='3'>
 												{link && (
-													<Button href={link} arrow arrowGlyph='↗'>
-														Открыть сайт
+													<Button
+														href={link}
+														arrow
+														arrowGlyph='↗'
+														note={ui.project.siteNote || undefined}
+														hrefLang={ui.project.siteNote ? 'ru' : undefined}
+													>
+														{t.openSite}
 													</Button>
 												)}
 												<Button variant='secondary' onClick={() => open()}>
-													Обсудить похожий проект
+													{t.discuss}
 												</Button>
 											</div>
 										)}
@@ -596,8 +606,8 @@ export default function CaseVideo({ video, title, metrics, link }: Props) {
 										</svg>
 										<b className='caseVideo__loadPct'>0%</b>
 									</span>
-									<span className='caseVideo__loadTitle'>Видео загружается</span>
-									<span className='caseVideo__loadEta'>считаю время…</span>
+									<span className='caseVideo__loadTitle'>{t.loading}</span>
+									<span className='caseVideo__loadEta'>{t.counting}</span>
 									<span className='caseVideo__loadSize' />
 								</div>
 							</div>

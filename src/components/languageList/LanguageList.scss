@@ -1,0 +1,34 @@
+// Языки строками (LanguageList): подпись моноширинным 160px | значение; на ≤992 — подпись над значением
+.languageList {
+	display: grid;
+	gap: 12px;
+
+	div {
+		display: grid;
+		grid-template-columns: 160px minmax(0, 1fr);
+		gap: 24px;
+		align-items: baseline;
+	}
+
+	dt {
+		font-family: var(--font-mono);
+		font-size: 13px;
+		line-height: 1.4;
+		letter-spacing: 0;
+		color: var(--text-muted);
+	}
+
+	dd {
+		font-size: 17px;
+		line-height: 1.5;
+		letter-spacing: -0.01em;
+		color: var(--text-body);
+	}
+
+	@media (max-width: 992px) {
+		div {
+			grid-template-columns: 1fr;
+			gap: 4px;
+		}
+	}
+}

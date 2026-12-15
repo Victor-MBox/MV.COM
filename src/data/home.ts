@@ -1,4 +1,5 @@
 import type { Headline } from '../components/sectionHead/SectionHead'
+import type { MiniUiVariant } from '../components/miniUi/variants'
 
 /**
  * Данные главной и общие строки, которые читают внутренние страницы. Всё, что есть в других файлах `src/data`,
@@ -63,7 +64,7 @@ export const NAV = [
 export const HEADER_CTA = 'Обсудить задачу'
 
 /** Ключи CONTACT_LINKS, для которых в шапке есть иконка */
-export type SocialKey = 'github' | 'telegram' | 'max' | 'email' | 'linkedin'
+export type SocialKey = 'github' | 'telegram' | 'max' | 'email' | 'linkedin' | 'whatsapp'
 
 /**
  * Плавающая панель соцссылок справа (§4.3), сверху вниз; пустой массив выключает панель. С 22.10.2026 по просьбе
@@ -112,4 +113,85 @@ export const PRICING_PANEL = {
 	factors: 'Что влияет на цену',
 	after: 'после запуска',
 	scope: 'почасовая ставка',
+}
+
+// ---------- Главная как набор версии (i18n/bundle.ts) ----------
+
+/** Пункт меню шапки: путь — русский, ссылку на версию строит localePath (i18n/locale.ts) */
+export type NavItem = { label: string; to: string }
+
+/** Первый экран главной (HERO) */
+export type HeroCopy = {
+	eyebrow: { name: string; role: string }
+	title: string
+	accent: string
+	/** Строки H1 по макету: без переносов, акцент — целиком последняя (тест сверяет с title) */
+	lines: string[]
+	text: string
+	note: string
+	cta: string
+	projects: string
+}
+
+/**
+ * Секции главной под hero по порядку. process, pricing и faq есть только в русской версии (их данные — experience.ts,
+ * pricing.ts, faq.ts — без английской пары), format — только в английской (формат работы для зарубежных
+ * работодателей и проектов, docs/en-version-plan.md §4)
+ */
+export type HomeSection = 'projects' | 'services' | 'process' | 'pricing' | 'format' | 'about' | 'faq'
+
+/** Карточка услуги без цены — английская главная (набор утверждён владельцем 14.12.2026, план §5) */
+export type ServiceCard = {
+	key: string
+	/** Мини-интерфейс карточки — композиция одного из русских офферов */
+	visual: MiniUiVariant
+	title: string
+	line: string
+	/** Страница услуги — русский путь (/services/web-service); ссылку на версию строит useLocalePath */
+	to: string
+}
+
+/** «Как я работаю» — формат работы и языки (английская главная, план §4 «Подача») */
+export type WorkFormat = {
+	label: string
+	title: Headline
+	items: { title: string; text: string }[]
+	/** Языки — честный уровень: английский начальный, русский родной */
+	languages: { label: string; value: string }[]
+}
+
+/**
+ * Главная и общие строки шапки и футера одной версии: русская — HOME (здесь, из констант выше), английская — HOME_EN
+ * (home.en.ts) того же типа
+ */
+export type HomeContent = {
+	name: string
+	wordmark: string
+	hero: HeroCopy
+	nav: NavItem[]
+	headerCta: string
+	social: SocialKey[]
+	sections: HomeSection[]
+	h2: { projects: Headline; services: Headline; about: Headline }
+	about: { text: string; link: string }
+	footer: { title: string; label: string }
+	/** Карточки услуг без цен; null — каталог офферов с ценами и страницами (OfferGrid, русская версия) */
+	services: { cards: ServiceCard[]; agencies: string } | null
+	/** Блок «Как я работаю»; null — его нет (русская главная: процесс и стоимость своими блоками) */
+	format: WorkFormat | null
+}
+
+export const HOME: HomeContent = {
+	name: NAME,
+	wordmark: WORDMARK,
+	hero: HERO,
+	nav: NAV,
+	headerCta: HEADER_CTA,
+	social: SOCIAL,
+	sections: ['projects', 'services', 'process', 'pricing', 'about', 'faq'],
+	h2: { projects: H2.projects, services: H2.services, about: H2.about },
+	about: ABOUT_BRIEF,
+	footer: FOOTER,
+	services: null,
+	format: null,
 }

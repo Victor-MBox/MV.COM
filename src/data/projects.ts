@@ -8,7 +8,8 @@ import { NORANDOMS_VIDEO } from './caseVideoNorandoms'
 import { RGS_VIDEO } from './caseVideoRgs'
 import { ABR_VIDEO } from './caseVideoAbr'
 import { XHUMAN_VIDEO } from './caseVideoXhuman'
-import type { CaseVideo } from './caseVideo'
+import { videoText, withVideoText } from './caseVideo'
+import type { CaseVideo, CaseVideoText } from './caseVideo'
 import type { StatRange } from '../components/stat/formatStat'
 import type { PreviewKitKey } from '../components/floatingPreview/kits'
 
@@ -414,6 +415,114 @@ export const PROJECTS: Project[] = [
 		video: XHUMAN_VIDEO,
 	},
 ]
+
+/**
+ * Все тексты проекта, которые видит посетитель, — для пары версий (i18n/bundle.ts, `projects[slug]`): карточки на главной
+ * и в портфолио, шапка кейса, «Коротко», факты, подписи показателей, стек и видео-рассказ. Числа, ссылки, обложки, ролики
+ * и тайминги — общие, из PROJECTS. Каждое поле обязательно: TypeScript не соберёт перевод без поля, а число фактов,
+ * подписей и глав сверяет тест i18n. Категории не переводятся: это ключи для подборок на страницах услуг, а подписи
+ * фильтров портфолио появятся только от восьми проектов (PortfolioPage, FILTERS_FROM)
+ */
+export type ProjectCopy = {
+	title: string
+	kind: string
+	summary: string
+	/** Подпись сцены живой обложки (preview.label); у проекта без preview — пустая строка */
+	preview: string
+	tagline: string
+	line: string
+	client: string
+	role: string
+	/** null — у проекта нет срока (или статуса): строка их пропускает */
+	duration: string | null
+	status: string | null
+	task: string
+	solution: string
+	result: string
+	/** Стек чипами — по порядку `stack` проекта (переводятся только названия сервисов: «Яндекс Директ» → Yandex Direct) */
+	stack: string[]
+	/** Факты карточки по порядку `highlights`: числа те же (тест), текстовое значение («Февраль 2026») — на языке версии */
+	highlights: { value: string; label: string }[]
+	/** Подписи показателей по ключу `metrics[].key` (полноту для проекта задаёт `satisfies` в файле перевода) */
+	metrics: Partial<Record<MetricKey, string>>
+	/** Тексты видео-рассказа; null — у проекта нет `video` */
+	video: CaseVideoText | null
+	/**
+	 * Прежний сюжет с мокапами (CaseStory) — показывается, только если у проекта нет `video`, то есть сейчас нигде.
+	 * null — сюжета в версии нет: без видео страница покажет короткий вариант (обложка, цифры, «Коротко», стек)
+	 */
+	story: CaseStory | null
+}
+
+const projectCopy = (p: Project): ProjectCopy => ({
+	title: p.title,
+	kind: p.kind,
+	summary: p.summary,
+	preview: p.preview?.label ?? '',
+	tagline: p.tagline,
+	line: p.line,
+	client: p.client,
+	role: p.role,
+	duration: p.duration ?? null,
+	status: p.status ?? null,
+	task: p.task,
+	solution: p.solution,
+	result: p.result,
+	stack: p.stack,
+	highlights: (p.highlights ?? []).map(h => ({ value: h.value, label: h.label })),
+	metrics: Object.fromEntries(p.metrics.flatMap(m => (m.key ? [[m.key, m.label]] : []))),
+	video: p.video ? videoText(p.video) : null,
+	story: p.story ?? null,
+})
+
+/** Тексты русской версии — из самих проектов; английская пара — PROJECT_COPY_EN (projects.en.ts) */
+export const PROJECT_COPY: Record<string, ProjectCopy> = Object.fromEntries(PROJECTS.map(p => [p.slug, projectCopy(p)]))
+
+/**
+ * Готовые проекты по набору текстов: один объект на пару «проект + тексты». Видео-рассказ и живая обложка подписаны
+ * на свои данные (эффекты CaseVideo зависят от `video`) — новый объект на каждый рендер перезапускал бы загрузку ролика
+ */
+const merged = new WeakMap<ProjectCopy, Project>()
+
+/**
+ * Проект с текстами версии: тексты заменяются переводом, числа, ссылки, обложки и ролик — прежние. У русской версии
+ * значения те же, что в PROJECTS. Переведённого текста нет (поле из ProjectCopy пропущено в данных) — ошибка
+ */
+export function withCopy(p: Project, copy: ProjectCopy | undefined): Project {
+	// Тексты русской версии собраны из самого проекта — он и есть результат
+	if (!copy || copy === PROJECT_COPY[p.slug]) return p
+	const ready = merged.get(copy)
+	if (ready?.slug === p.slug) return ready
+	const label = (key: MetricKey | undefined, fallback: string) => {
+		if (!key) return fallback
+		const s = copy.metrics[key]
+		if (s === undefined) throw new Error(`Нет подписи показателя «${key}» проекта ${p.slug}`)
+		return s
+	}
+	const project: Project = {
+		...p,
+		title: copy.title,
+		kind: copy.kind,
+		summary: copy.summary,
+		preview: p.preview && { ...p.preview, label: copy.preview },
+		tagline: copy.tagline,
+		line: copy.line,
+		client: copy.client,
+		role: copy.role,
+		duration: copy.duration ?? undefined,
+		status: copy.status ?? undefined,
+		task: copy.task,
+		solution: copy.solution,
+		result: copy.result,
+		stack: copy.stack,
+		highlights: p.highlights?.map((h, i) => ({ ...h, ...copy.highlights[i] })),
+		metrics: p.metrics.map(m => ({ ...m, label: label(m.key, m.label) })),
+		video: p.video && copy.video ? withVideoText(p.video, copy.video) : p.video,
+		story: copy.story ?? undefined,
+	}
+	merged.set(copy, project)
+	return project
+}
 
 export const PROJECT_CATEGORIES = Array.from(
 	new Set(PROJECTS.flatMap(p => p.categories))

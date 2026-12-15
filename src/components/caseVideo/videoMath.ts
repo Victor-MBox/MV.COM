@@ -97,23 +97,26 @@ export const nextSpeed = (prev: number, sample: number, k = 0.3) => (prev > 0 ? 
 export const etaSeconds = (loaded: number, total: number, speed: number) =>
 	total > 0 && speed > 0 ? Math.max(0, total - loaded) / speed : null
 
+/** Единицы оставшегося времени — из словаря версии (ui.caseVideo.units): «с» / «мин», «s» / «min» */
+export type EtaUnits = { s: string; min: string }
+
 /**
- * Оставшееся время по-русски: до минуты — целые секунды вверх («8 с»), дальше — минуты и секунды с шагом 10 с
+ * Оставшееся время: до минуты — целые секунды вверх («8 с»), дальше — минуты и секунды с шагом 10 с
  * («1 мин 20 с», «3 мин»): частая смена секунд при долгой загрузке только раздражает
  */
-export function formatEta(sec: number) {
+export function formatEta(sec: number, units: EtaUnits) {
 	const s = Math.max(1, Math.ceil(sec))
-	if (s < 60) return `${s}${NB}с`
+	if (s < 60) return `${s}${NB}${units.s}`
 	const r = Math.ceil(s / 10) * 10
 	const m = Math.floor(r / 60)
 	const rest = r % 60
-	return rest ? `${m}${NB}мин ${rest}${NB}с` : `${m}${NB}мин`
+	return rest ? `${m}${NB}${units.min} ${rest}${NB}${units.s}` : `${m}${NB}${units.min}`
 }
 
-/** Мегабайты с запятой: до 10 МБ — с десятыми («4,2»), дальше — целые («25») */
-export function formatMb(bytes: number) {
+/** Мегабайты: до 10 МБ — с десятыми («4,2» — десятичный знак версии), дальше — целые («25») */
+export function formatMb(bytes: number, decimal: string) {
 	const mb = bytes / 1024 / 1024
-	return (mb < 10 ? (Math.floor(mb * 10) / 10).toFixed(1) : String(Math.floor(mb))).replace('.', ',')
+	return (mb < 10 ? (Math.floor(mb * 10) / 10).toFixed(1) : String(Math.floor(mb))).replace('.', decimal)
 }
 
 /** Доля загрузки 0…1; при неизвестном размере — 0 (кольцо крутится без процентов) */

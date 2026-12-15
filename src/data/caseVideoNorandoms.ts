@@ -4,7 +4,7 @@ import videoLight from '../resources/norandoms/video/norandoms-scroll-light.mp4'
 import videoMobile from '../resources/norandoms/video/norandoms-scroll-mobile.mp4'
 import poster from '../resources/norandoms/video/poster.jpg'
 import { videoFromTimeline } from './caseVideo'
-import type { VideoChapterCopy } from './caseVideo'
+import type { VideoChapterCopy, VideoTextOf } from './caseVideo'
 
 /**
  * Видео-рассказ страницы кейса NoRandoms (ТЗ `docs/norandoms-scroll-video-spec.md`, 28.10.2026). Ролик — готовый материал
@@ -20,7 +20,7 @@ const KEYFRAMES = import.meta.glob<string>('../resources/norandoms/video/keyfram
 export const NORANDOMS_TIMELINE = timeline
 
 // TODO (владелец): заголовки и тексты глав — черновики ТЗ §7.2, проверенные по коду NoRandoms; утвердить
-const COPY: Record<string, VideoChapterCopy> = {
+const COPY = {
 	intro: {
 		label: 'о проекте',
 		title: 'NoRandoms — поиск тиммейтов и пати',
@@ -170,7 +170,10 @@ const COPY: Record<string, VideoChapterCopy> = {
 		text: ['Сервис открыт для игроков, я продолжаю его развивать.'],
 		final: true,
 	},
-}
+} satisfies Record<string, VideoChapterCopy>
+
+/** Тексты видео-рассказа для английской пары (caseVideoNorandoms.en.ts): те же главы, маркеры, стек и подписи — TypeScript не даст пропустить */
+export type NorandomsVideoText = VideoTextOf<typeof COPY>
 
 export const NORANDOMS_VIDEO = videoFromTimeline({
 	timeline,

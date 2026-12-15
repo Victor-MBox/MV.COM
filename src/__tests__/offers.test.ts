@@ -184,11 +184,11 @@ describe('offers', () => {
 			const o = getOffer(key)
 			return o && [o.priceFrom, o.term]
 		}
-		expect(card('corporate')).toEqual(['от 180 000 ₽', '4–6 недель'])
-		expect(card('landing')).toEqual(['от 90 000 ₽', '2–3 недели'])
-		expect(card('ecommerce')).toEqual(['от 250 000 ₽', '6–8 недель'])
-		expect(card('integrations')).toEqual(['от 40 000 ₽', '1–2 недели'])
-		expect(getOffer('support')?.prices).toEqual([{ label: 'Разовая задача', price: 'от 15 000 ₽' }])
+		expect(card('corporate')).toEqual(['от 150 000 ₽', '4–6 недель'])
+		expect(card('landing')).toEqual(['от 80 000 ₽', '2–3 недели'])
+		expect(card('ecommerce')).toEqual(['от 280 000 ₽', '6–8 недель'])
+		expect(card('integrations')).toEqual(['от 28 000 ₽', '1–2 недели'])
+		expect(getOffer('support')?.prices).toEqual([{ label: 'Разовая задача', price: 'от 7 000 ₽' }])
 		expect(getOffer('support')?.hideTermOnCard).toBe(true)
 		expect(getOffer('agencies')?.priceFrom).toBe('3 500 ₽ / час')
 	})

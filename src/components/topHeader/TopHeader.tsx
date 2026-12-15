@@ -4,13 +4,15 @@ import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { CONTACTS, CONTACT_LINKS } from '../../data/contacts'
-import { HEADER_CTA, NAV, SOCIAL, WORDMARK } from '../../data/home'
 import type { SocialKey } from '../../data/home'
+import { useI18n, useLocalePath } from '../../i18n/I18nContext'
 import { useContactModal } from '../contactModal/ContactModalContext'
 import { getLenis } from '../../hooks/useLenis'
 import { MQ, useMediaQuery } from '../../hooks/useMediaQuery'
 import { useScrollLock } from '../../hooks/useScrollLock'
+import { useIsClient } from '../../hooks/useIsClient'
 import ThemeToggle from '../themeToggle/ThemeToggle'
+import LocaleSwitch from '../localeSwitch/LocaleSwitch'
 import Button from '../button/Button'
 import Logo from '../logo/Logo'
 import './TopHeader.scss'
@@ -18,7 +20,6 @@ import './TopHeader.scss'
 /** Прокрутка, после которой шапка получает фон и блюр (§4.1) */
 const SCROLLED_AT = 24
 const EASE = [0.2, 0.7, 0.2, 1] as const
-const HOME = '/'
 
 const svg = { width: 20, height: 20, fill: 'currentColor', 'aria-hidden': true } as const
 
@@ -49,14 +50,12 @@ const ICONS: Record<SocialKey, ReactNode> = {
 			<path d='M20.4 2H3.6C2.7 2 2 2.7 2 3.6v16.8c0 .9.7 1.6 1.6 1.6h16.8c.9 0 1.6-.7 1.6-1.6V3.6c0-.9-.7-1.6-1.6-1.6zM8 19H5V9h3v10zM6.5 7.7a1.8 1.8 0 1 1 0-3.7 1.8 1.8 0 0 1 0 3.7zM19 19h-3v-4.9c0-1.2 0-2.7-1.6-2.7s-1.9 1.3-1.9 2.6V19h-3V9h2.9v1.4c.4-.8 1.4-1.6 2.9-1.6 3.1 0 3.7 2 3.7 4.7V19z' />
 		</svg>
 	),
-}
-
-const SOCIAL_LABELS: Record<SocialKey, string> = {
-	github: 'GitHub',
-	telegram: 'Telegram',
-	max: 'MAX',
-	email: 'Почта',
-	linkedin: 'LinkedIn',
+	// Контур логотипа WhatsApp (трубка в облачке) — только в английской версии
+	whatsapp: (
+		<svg {...svg} viewBox='0 0 24 24'>
+			<path d='M12 2a9.9 9.9 0 0 0-8.5 15l-1.4 5 5.1-1.3A9.9 9.9 0 1 0 12 2zm0 18.1a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-3-.2-.3A8.2 8.2 0 1 1 12 20.1zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z' />
+		</svg>
+	),
 }
 
 const intro = (i: number) => ({ 'data-intro': true, style: { '--i': i } as CSSProperties })
@@ -69,15 +68,30 @@ const intro = (i: number) => ({ 'data-intro': true, style: { '--i': i } as CSSPr
  */
 export default function TopHeader() {
 	const { pathname } = useLocation()
+	const { ui, home } = useI18n()
+	const paths = useLocalePath()
+	// Главная версии (/ или /en) и пункты меню: только страницы, у которых есть эта версия (data/enPages.ts)
+	const homePath = paths.to('/')
+	const navItems = home.nav.filter(item => paths.has(item.to)).map(item => ({ label: item.label, to: paths.to(item.to) }))
+	const socialLabels: Record<SocialKey, string> = {
+		github: 'GitHub',
+		telegram: 'Telegram',
+		max: 'MAX',
+		email: ui.header.email,
+		linkedin: 'LinkedIn',
+		whatsapp: 'WhatsApp',
+	}
 	const { open: openModal } = useContactModal()
 	const tablet = useMediaQuery(MQ.tablet)
 	const reduced = useMediaQuery(MQ.reduced)
+	// Меню и док соцсетей — порталы в body, их нет в пререндеренном HTML: появляются после гидратации
+	const client = useIsClient()
 	const [scrolled, setScrolled] = useState(false)
 	const [menuOpen, setMenuOpen] = useState(false)
 	const toggleRef = useRef<HTMLButtonElement>(null)
 	const panelRef = useRef<HTMLDivElement>(null)
 	const showMenu = tablet && menuOpen
-	const isActive = (to: string) => (to === HOME ? pathname === HOME : pathname.startsWith(to))
+	const isActive = (to: string) => (to === homePath ? pathname === homePath : pathname.startsWith(to))
 
 	// Состояние «после прокрутки» по window.scroll через rAF: Lenis двигает нативный скролл, так что событие общее для обоих режимов
 	useEffect(() => {
@@ -133,23 +147,23 @@ export default function TopHeader() {
 	}, [showMenu])
 
 	const closeMenu = () => setMenuOpen(false)
-	const menuItems = [{ label: 'Главная', to: HOME }, ...NAV]
+	const menuItems = [{ label: ui.header.home, to: homePath }, ...navItems]
 	const cn = ['topHeader', scrolled ? 'topHeader--scrolled' : '', showMenu ? 'topHeader--open' : ''].filter(Boolean).join(' ')
 
 	return (
 		<>
 			<a className='skipLink' href='#main'>
-				К содержанию
+				{ui.header.skip}
 			</a>
 			<header className={cn}>
 				<div className='topHeader__in'>
-					<Link to={HOME} className='topHeader__logo' aria-label={`${WORDMARK}, на главную`} {...intro(0)}>
+					<Link to={homePath} className='topHeader__logo' aria-label={ui.header.toHome(home.wordmark)} {...intro(0)}>
 						<Logo />
 					</Link>
 
-					<nav className='topHeader__nav' aria-label='Основное меню'>
+					<nav className='topHeader__nav' aria-label={ui.header.nav}>
 						<ul>
-							{NAV.map((item, i) => (
+							{navItems.map((item, i) => (
 								<li key={item.to}>
 									<NavLink
 										to={item.to}
@@ -165,12 +179,15 @@ export default function TopHeader() {
 					</nav>
 
 					<div className='topHeader__actions'>
-						<span className='topHeader__theme' {...intro(NAV.length + 1)}>
+						<span className='topHeader__locale' {...intro(navItems.length + 1)}>
+							<LocaleSwitch />
+						</span>
+						<span className='topHeader__theme' {...intro(navItems.length + 1)}>
 							<ThemeToggle />
 						</span>
-						<span className='topHeader__ctaWrap' {...intro(NAV.length + 2)}>
+						<span className='topHeader__ctaWrap' {...intro(navItems.length + 2)}>
 							<Button variant='secondary' className='topHeader__cta' onClick={() => openModal()}>
-								{HEADER_CTA}
+								{home.headerCta}
 							</Button>
 						</span>
 						<button
@@ -179,9 +196,9 @@ export default function TopHeader() {
 							className='topHeader__toggle'
 							aria-expanded={showMenu}
 							aria-controls='menu-overlay'
-							aria-label={showMenu ? 'Закрыть меню' : 'Открыть меню'}
+							aria-label={showMenu ? ui.header.closeMenu : ui.header.openMenu}
 							onClick={() => setMenuOpen(v => !v)}
-							{...intro(NAV.length + 2)}
+							{...intro(navItems.length + 2)}
 						>
 							<span className='topHeader__dots' aria-hidden='true'>
 								<i />
@@ -194,67 +211,72 @@ export default function TopHeader() {
 				</div>
 			</header>
 
-			{createPortal(
-				<AnimatePresence>
-					{showMenu && (
-						<motion.div
-							ref={panelRef}
-							id='menu-overlay'
-							className='topMenu'
-							role='dialog'
-							aria-modal='true'
-							aria-label='Меню'
-							initial={{ opacity: 0 }}
-							animate={{ opacity: 1 }}
-							exit={{ opacity: 0, transition: { duration: 0.18 } }}
-							transition={{ duration: 0.24, ease: EASE }}
-						>
-							<ol className='topMenu__list'>
-								{menuItems.map((item, i) => (
-									<motion.li
-										key={item.to}
-										initial={reduced ? { opacity: 0 } : { opacity: 0, y: 16 }}
-										animate={{ opacity: 1, y: 0 }}
-										transition={reduced ? { duration: 0.24 } : { duration: 0.36, delay: i * 0.04, ease: EASE }}
-									>
-										<span className='topMenu__num' aria-hidden='true'>
-											{String(i + 1).padStart(2, '0')}
-										</span>
-										<Link
-											to={item.to}
-											className={isActive(item.to) ? 'is-active' : undefined}
-											aria-current={isActive(item.to) ? 'page' : undefined}
-											onClick={closeMenu}
-										>
-											{item.label}
-										</Link>
-									</motion.li>
-								))}
-							</ol>
+			{client &&
+				createPortal(
+					<AnimatePresence>
+						{showMenu && (
 							<motion.div
-								className='topMenu__row'
+								ref={panelRef}
+								id='menu-overlay'
+								className='topMenu'
+								role='dialog'
+								aria-modal='true'
+								aria-label={ui.header.menu}
 								initial={{ opacity: 0 }}
 								animate={{ opacity: 1 }}
-								transition={{ duration: 0.24, delay: reduced ? 0 : menuItems.length * 0.04 }}
+								exit={{ opacity: 0, transition: { duration: 0.18 } }}
+								transition={{ duration: 0.24, ease: EASE }}
 							>
-								<span className='topHeader__theme'>
-									<ThemeToggle />
-								</span>
-								<a href={CONTACT_LINKS.email}>{CONTACTS.email}</a>
-								<a href={CONTACT_LINKS.telegram} target='_blank' rel='noopener noreferrer'>
-									@{CONTACTS.telegram}
-								</a>
+								<ol className='topMenu__list'>
+									{menuItems.map((item, i) => (
+										<motion.li
+											key={item.to}
+											initial={reduced ? { opacity: 0 } : { opacity: 0, y: 16 }}
+											animate={{ opacity: 1, y: 0 }}
+											transition={reduced ? { duration: 0.24 } : { duration: 0.36, delay: i * 0.04, ease: EASE }}
+										>
+											<span className='topMenu__num' aria-hidden='true'>
+												{String(i + 1).padStart(2, '0')}
+											</span>
+											<Link
+												to={item.to}
+												className={isActive(item.to) ? 'is-active' : undefined}
+												aria-current={isActive(item.to) ? 'page' : undefined}
+												onClick={closeMenu}
+											>
+												{item.label}
+											</Link>
+										</motion.li>
+									))}
+								</ol>
+								<motion.div
+									className='topMenu__row'
+									initial={{ opacity: 0 }}
+									animate={{ opacity: 1 }}
+									transition={{ duration: 0.24, delay: reduced ? 0 : menuItems.length * 0.04 }}
+								>
+									<span className='topHeader__theme'>
+										<ThemeToggle />
+									</span>
+									<span className='topHeader__locale'>
+										<LocaleSwitch />
+									</span>
+									<a href={CONTACT_LINKS.email}>{CONTACTS.email}</a>
+									<a href={CONTACT_LINKS.telegram} target='_blank' rel='noopener noreferrer'>
+										@{CONTACTS.telegram}
+									</a>
+								</motion.div>
 							</motion.div>
-						</motion.div>
-					)}
-				</AnimatePresence>,
-				document.body
-			)}
+						)}
+					</AnimatePresence>,
+					document.body
+				)}
 
-			{SOCIAL.length > 0 &&
+			{client &&
+				home.social.length > 0 &&
 				createPortal(
-					<ul className={showMenu ? 'socialDock socialDock--hidden' : 'socialDock'} aria-label='Соцсети'>
-						{SOCIAL.map(key => {
+					<ul className={showMenu ? 'socialDock socialDock--hidden' : 'socialDock'} aria-label={ui.header.social}>
+						{home.social.map(key => {
 							// mailto: открывает почтовую программу — новая вкладка ему не нужна
 							const external = CONTACT_LINKS[key].startsWith('http')
 							return (
@@ -263,7 +285,7 @@ export default function TopHeader() {
 										href={CONTACT_LINKS[key]}
 										target={external ? '_blank' : undefined}
 										rel={external ? 'noopener noreferrer' : undefined}
-										aria-label={SOCIAL_LABELS[key]}
+										aria-label={socialLabels[key]}
 									>
 										{ICONS[key]}
 									</a>

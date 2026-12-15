@@ -102,6 +102,11 @@
 		padding-top: 12px;
 	}
 
+	// Карточка без цены (английская главная): в нижней строке только круг со стрелкой — справа
+	&__foot--end {
+		justify-content: flex-end;
+	}
+
 	&__priceCol {
 		display: flex;
 		flex-direction: column;

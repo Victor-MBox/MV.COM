@@ -43,6 +43,15 @@
       document.body.classList.add(theme)
       document.documentElement.style.colorScheme = theme
     })()
+    // Интро шапки на главной (/ и /en) — тоже до первой отрисовки: в пререндеренном HTML шапка видна сразу, и класс, поставленный
+    // после загрузки JS, спрятал бы её и показал заново. Ключ и правило «раз за сессию» — INTRO_KEY в src/pages/home/HomePage.tsx
+    ;(function () {
+      if (!/^\/(en\/?)?$/.test(location.pathname)) return
+      try {
+        if (sessionStorage.getItem('home-intro-played') === '1') return
+      } catch (e) {}
+      document.body.classList.add('home-intro')
+    })()
   </script>
   <div id="root"></div>
   <script type="module" src="/src/main.tsx"></script>

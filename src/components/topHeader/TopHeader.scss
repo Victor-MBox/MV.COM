@@ -196,8 +196,9 @@
 	@media (max-width: 992px) {
 		&__nav,
 		&__ctaWrap,
-		&__actions &__theme {
-			display: none; // переключатель темы живёт в мобильном меню
+		&__actions &__theme,
+		&__actions &__locale {
+			display: none; // переключатели темы и языка живут в мобильном меню
 		}
 
 		&__toggle {
@@ -206,8 +207,10 @@
 	}
 }
 
-// Переключатель темы в шапке и в мобильном меню (§4.1): ThemeToggle — круг 40px на стекле, одна иконка currentColor
-.topHeader__theme {
+// Переключатели темы и языка в шапке и в мобильном меню (§4.1): ThemeToggle — круг 40px на стекле, одна иконка
+// currentColor; LocaleSwitch — пилюля «RU / EN» той же высоты
+.topHeader__theme,
+.topHeader__locale {
 	display: inline-flex;
 }
 
@@ -273,7 +276,7 @@
 		align-items: center;
 		gap: 16px 24px;
 
-		a {
+		> a {
 			font-family: var(--font-mono);
 			font-size: 14px;
 			line-height: 1.4;

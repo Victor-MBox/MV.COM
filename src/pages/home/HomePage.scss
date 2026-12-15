@@ -213,6 +213,21 @@
 }
 
 // ---------- Кратко о разработчике ----------
+// «Как я работаю» — только английская главная (sections/WorkFormat.tsx): колонки — классы ProcessSteps, здесь три
+// вместо четырёх, под ними языки на разделителе, как условие под шагами процесса
+.homeFormat {
+	&__grid.processSteps__grid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	// Языки (components/languageList) на разделителе под колонками
+	&__languages {
+		margin-top: 40px;
+		padding-top: 24px;
+		border-top: 1px solid var(--border);
+	}
+}
+
 .homeAbout {
 	&__grid {
 		display: grid;
@@ -358,6 +373,22 @@
 				mask-image: linear-gradient(to bottom, #000 50%, transparent 74%);
 				-webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent 74%);
 			}
+		}
+	}
+
+	// Три колонки формата работы — столбиком, разделитель сверху у каждой следующей
+	.homeFormat__grid.processSteps__grid {
+		grid-template-columns: 1fr;
+
+		> * {
+			padding: 0;
+			border-left: 0;
+		}
+
+		> * + * {
+			margin-top: 24px;
+			padding-top: 24px;
+			border-top: 1px solid var(--border);
 		}
 	}
 

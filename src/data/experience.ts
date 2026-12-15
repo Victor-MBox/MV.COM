@@ -79,7 +79,9 @@ export function formatPeriod({ from, to }: Pick<Experience, 'from' | 'to'>) {
  * Redis, TypeScript и другие технологии без подтверждения не выводятся, пока владелец их не подтвердит; стек кейсов
  * и package.json сюда не переносится
  */
-export const STACK_GROUPS = [
+export type StackGroup = { title: string; items: string[] }
+
+export const STACK_GROUPS: StackGroup[] = [
 	{ title: 'Серверная часть и данные', items: ['PHP', 'Laravel', 'MySQL', 'REST API'] },
 	{ title: 'Интерфейсы и анимации', items: ['JavaScript', 'React', 'HTML', 'CSS / SCSS', 'GSAP'] },
 	{ title: 'Системы управления сайтом', items: ['WordPress', '1С-Битрикс'] },

@@ -7,6 +7,8 @@ import { XHUMAN_TIMELINE, XHUMAN_VIDEO } from '../data/caseVideoXhuman'
 import { PROJECTS, getProject, isPublic } from '../data/projects'
 import { PROOF } from '../data/home'
 import { NBSP, RANGE_DASH, formatStat, parseStat } from '../components/stat/formatStat'
+import { UI_RU } from '../i18n/ui.ru'
+import { UI_EN } from '../i18n/ui.en'
 import {
 	chapterAt,
 	chapterHeight,
@@ -143,6 +145,10 @@ describe.each(CASES)('видео-рассказ $slug: данные', ({ slug, v
 		expect(video.pace.max).toBe(220)
 	})
 })
+
+
+/** Единицы оставшегося времени русской версии — из словаря, как в CaseVideo */
+const RU_UNITS = UI_RU.caseVideo.units
 
 describe('видео-рассказ NoRandoms: своё', () => {
 	it('важнее старого сюжета; CaseStory остаётся в данных для сравнения', () => {
@@ -437,17 +443,20 @@ describe('видео-рассказ: загрузка ролика', () => {
 	})
 
 	it('время по-русски: секунды вверх до минуты, дальше минуты с шагом 10 с; число не отрывается от единицы', () => {
-		expect(formatEta(0.2)).toBe(`1${NBSP}с`)
-		expect(formatEta(7.1)).toBe(`8${NBSP}с`)
-		expect(formatEta(59)).toBe(`59${NBSP}с`)
-		expect(formatEta(60)).toBe(`1${NBSP}мин`)
-		expect(formatEta(73)).toBe(`1${NBSP}мин 20${NBSP}с`)
-		expect(formatEta(179)).toBe(`3${NBSP}мин`)
+		expect(formatEta(0.2, RU_UNITS)).toBe(`1${NBSP}с`)
+		expect(formatEta(7.1, RU_UNITS)).toBe(`8${NBSP}с`)
+		expect(formatEta(59, RU_UNITS)).toBe(`59${NBSP}с`)
+		expect(formatEta(60, RU_UNITS)).toBe(`1${NBSP}мин`)
+		expect(formatEta(73, RU_UNITS)).toBe(`1${NBSP}мин 20${NBSP}с`)
+		expect(formatEta(179, RU_UNITS)).toBe(`3${NBSP}мин`)
+		// Английская версия — те же правила со своими единицами
+		expect(formatEta(73, UI_EN.caseVideo.units)).toBe(`1${NBSP}min 20${NBSP}s`)
 	})
 
 	it('мегабайты: до 10 — с десятыми через запятую, дальше целые; доля — в пределах 0…1', () => {
-		expect(formatMb(4.27 * 1024 * 1024)).toBe('4,2')
-		expect(formatMb(25.5 * 1024 * 1024)).toBe('25')
+		expect(formatMb(4.27 * 1024 * 1024, ',')).toBe('4,2')
+		expect(formatMb(25.5 * 1024 * 1024, ',')).toBe('25')
+		expect(formatMb(4.27 * 1024 * 1024, UI_EN.caseVideo.decimal)).toBe('4.2')
 		expect(loadShare(5, 0)).toBe(0)
 		expect(loadShare(5, 10)).toBe(0.5)
 		expect(loadShare(12, 10)).toBe(1)

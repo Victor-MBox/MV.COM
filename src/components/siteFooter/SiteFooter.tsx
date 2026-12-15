@@ -1,7 +1,6 @@
 import { Link, useLocation } from 'react-router-dom'
 import { openCookieSettings } from '../../consent/privacyNotice'
 import { CONTACT_LINKS } from '../../data/contacts'
-import { FOOTER } from '../../data/home'
 import { FORM_COPY } from '../../data/leadForm'
 import { COOKIE_SETTINGS_ENABLED, COOKIE_SETTINGS_LABEL, LEGAL_LINKS, getLegalDoc } from '../../data/legal'
 import { OFFERS, offerPath } from '../../data/offers'
@@ -9,6 +8,9 @@ import { PROMOTION } from '../../data/promotion'
 import SplitLines from '../splitLines/SplitLines'
 import Reveal from '../reveal/Reveal'
 import FooterForm from './FooterForm'
+import DirectContactsList from '../directContacts/DirectContactsList'
+import { useI18n } from '../../i18n/I18nContext'
+import { basePath } from '../../i18n/locale'
 import './SiteFooter.scss'
 
 // С 22.10.2026 по просьбе владельца — GitHub и LinkedIn (Telegram есть в соцпанели, форме и на /contacts)
@@ -31,27 +33,33 @@ function topicFor(pathname: string) {
  * и ссылки (мета-ряд «Работаю удалённо · Частный веб-разработчик» убран 22.10.2026 по просьбе владельца), под ними строка документов (ТЗ «документы, согласия, cookie» от 22.10.2026, §3: политика,
  * согласие, cookie — настоящие маршруты из data/legal.ts — и кнопка «Настройки cookie»). Бегущей строки офферов нет
  * с 21.10.2026 (повторяла каталог услуг). На /contacts своя форма, на страницах документов форма не нужна — там только
- * нижние строки. Города и часов нет (решение владельца от 20.10.2026)
+ * нижние строки. Города и часов нет (решение владельца от 20.10.2026). В английской версии вместо формы — прямые
+ * контакты (bundle.direct), строки документов нет: русские документы туда не ведут (docs/en-version-plan.md §6);
+ * на /en/contacts блока контактов тоже нет — он уже на странице
  */
 export default function SiteFooter() {
 	const { pathname } = useLocation()
-	const withForm = pathname !== '/contacts' && !getLegalDoc(pathname)
+	const { ui, home, direct } = useI18n()
+	// /contacts и /en/contacts — путь без префикса языка: на странице контактов блок не повторяется в обеих версиях.
+	// Документы есть только по-русски: /en/privacy — страница 404, ей нужен обычный футер
+	const withForm = basePath(pathname) !== '/contacts' && !getLegalDoc(pathname)
 
 	return (
 		<footer className={`siteFooter${withForm ? '' : ' siteFooter--bare'}`} id={withForm ? 'contact' : undefined}>
 			{withForm && (
 				<>
 					<div className='container siteFooter__main'>
-						<SplitLines as='h2' className='siteFooter__title' text={FOOTER.title} />
+						<SplitLines as='h2' className='siteFooter__title' text={home.footer.title} />
 						<div className='siteFooter__grid'>
 							<Reveal className='siteFooter__intro'>
 								<p className='siteFooter__label'>
-									<span aria-hidden='true'>//</span> {FOOTER.label}
+									<span aria-hidden='true'>//</span> {home.footer.label}
 								</p>
-								<p className='siteFooter__heading'>{FORM_COPY.title}</p>
+								<p className='siteFooter__heading'>{direct ? direct.title : FORM_COPY.title}</p>
+								{direct && <p className='siteFooter__lead'>{direct.lead}</p>}
 							</Reveal>
 							<Reveal className='siteFooter__form' delay={0.08}>
-								<FooterForm topic={topicFor(pathname)} />
+								{direct ? <DirectContactsList contacts={direct} /> : <FooterForm topic={topicFor(pathname)} />}
 							</Reveal>
 						</div>
 					</div>
@@ -59,7 +67,11 @@ export default function SiteFooter() {
 			)}
 			<div className='siteFooter__bottom'>
 				<div className='siteFooter__bar'>
-					<p>© {new Date().getFullYear()} Виктор Мацаков</p>
+					{/* Год пререндера и год у посетителя расходятся после Нового года до следующей сборки — это не ошибка гидратации */}
+					<p suppressHydrationWarning>
+						© {new Date().getFullYear()}
+						{` ${ui.footer.owner}`}
+					</p>
 					<ul>
 						{LINKS.map(l => (
 							<li key={l.label}>
@@ -70,20 +82,22 @@ export default function SiteFooter() {
 						))}
 					</ul>
 				</div>
-				<nav className='siteFooter__legal' aria-label='Документы'>
-					<ul>
-						{LEGAL_LINKS.map(doc => (
-							<li key={doc.path}>
-								<Link to={doc.path}>{doc.footerLabel}</Link>
-							</li>
-						))}
-					</ul>
-					{COOKIE_SETTINGS_ENABLED && (
-						<button type='button' className='siteFooter__settings' onClick={openCookieSettings}>
-							{COOKIE_SETTINGS_LABEL}
-						</button>
-					)}
-				</nav>
+				{!direct && (
+					<nav className='siteFooter__legal' aria-label={ui.footer.legal}>
+						<ul>
+							{LEGAL_LINKS.map(doc => (
+								<li key={doc.path}>
+									<Link to={doc.path}>{doc.footerLabel}</Link>
+								</li>
+							))}
+						</ul>
+						{COOKIE_SETTINGS_ENABLED && (
+							<button type='button' className='siteFooter__settings' onClick={openCookieSettings}>
+								{COOKIE_SETTINGS_LABEL}
+							</button>
+						)}
+					</nav>
+				)}
 			</div>
 		</footer>
 	)

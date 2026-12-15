@@ -1,5 +1,8 @@
 import type { Headline } from '../components/sectionHead/SectionHead'
 import { AGENCIES_KEY, offerPath } from './offers'
+import { EXPERIENCE, STACK_COPY, STACK_GROUPS, formatPeriod } from './experience'
+import type { Experience, StackGroup } from './experience'
+import type { WorkFormat } from './home'
 
 /**
  * Страница «Обо мне» (ТЗ владельца от 21.10.2026 «реальный опыт» и правка того же дня; источник фактов — резюме
@@ -64,4 +67,45 @@ export const ABOUT_TEAMS = {
 	topic: 'Для агентств и команд',
 	github: 'GitHub',
 	agencies: { label: 'Условия для агентств', to: offerPath({ key: AGENCIES_KEY }) },
+}
+
+/**
+ * Всё содержание «Обо мне» одной версии сайта (i18n/bundle.ts): русская — ABOUT ниже, из тех же констант, что и раньше
+ * (тесты читают их напрямую), английская — ABOUT_EN (about.en.ts) того же типа. Ссылки (`to`) — русские пути, страница
+ * переводит их в свою версию (useLocalePath); ссылку на страницу без перевода она прячет
+ */
+export type AboutContent = {
+	intro: {
+		label: string
+		title: string
+		role: string
+		text: string
+		/**
+		 * Резюме на языке версии — первая кнопка, PDF в новой вкладке (русское — файл владельца, английское — CV из
+		 * данных сайта, `npm run cv:en`, data/cv.ts). Без резюме первая кнопка открывает окно связи с подписью `contact`
+		 */
+		resume?: { label: string; href: string }
+		contact?: string
+		works: { label: string; to: string }
+		photoAlt: string
+	}
+	sections: typeof ABOUT_SECTIONS
+	areas: { title: string; text: string }[]
+	experience: Experience[]
+	/** Период работы для строки под названием: «Март 2025 — настоящее время» */
+	period: (e: Pick<Experience, 'from' | 'to'>) => string
+	stack: { lead: string; also: string; groups: StackGroup[] }
+	teams: typeof ABOUT_TEAMS
+	/** Языки и уровень — только английская версия (план §4 «Подача»: уровень английского честно, на «Обо мне») */
+	languages?: WorkFormat['languages']
+}
+
+export const ABOUT: AboutContent = {
+	intro: ABOUT_INTRO,
+	sections: ABOUT_SECTIONS,
+	areas: ABOUT_AREAS,
+	experience: EXPERIENCE,
+	period: formatPeriod,
+	stack: { ...STACK_COPY, groups: STACK_GROUPS },
+	teams: ABOUT_TEAMS,
 }

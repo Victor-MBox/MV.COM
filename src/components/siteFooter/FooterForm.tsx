@@ -10,18 +10,15 @@ import Checkbox from '../checkbox/Checkbox'
 import FormFallback from '../leadForm/FormFallback'
 import TrapField from '../leadForm/TrapField'
 import { ConsentLabel, PolicyLine, TopicLine } from '../leadForm/ConsentNote'
+import { useI18n } from '../../i18n/I18nContext'
 
 type Props = {
 	/** Контекст обращения: название оффера на его странице, иначе пусто */
 	topic: string
 }
 
-const BUTTON_LABEL: Record<LeadStatus, string> = {
-	idle: FORM_COPY.submit,
-	error: FORM_COPY.submit,
-	sending: FORM_COPY.sending,
-	sent: 'Отправлено',
-}
+const buttonLabel = (status: LeadStatus, sent: string) =>
+	({ idle: FORM_COPY.submit, error: FORM_COPY.submit, sending: FORM_COPY.sending, sent })[status]
 
 /**
  * Форма футера (макет «Футер - форма»): поля первого обращения LEAD_FIELDS строками «номер · подпись · поле» на
@@ -39,6 +36,7 @@ function FooterFormFields({ topic }: Props) {
 	const uid = useId()
 	const id = (key: string) => `${uid}-${key}`
 	const { values, consent, trap, errors, status, requestId, setField, setConsent, setTrap, submit } = useLeadForm(topic, 'footer')
+	const { ui } = useI18n()
 
 	const handleSubmit = async (e: FormEvent) => {
 		e.preventDefault()
@@ -131,7 +129,7 @@ function FooterFormFields({ topic }: Props) {
 					</div>
 				)}
 				<Button type='submit' className='footerForm__submit' disabled={status === 'sending' || status === 'sent'}>
-					{BUTTON_LABEL[status]}
+					{buttonLabel(status, ui.form.sent)}
 				</Button>
 			</div>
 

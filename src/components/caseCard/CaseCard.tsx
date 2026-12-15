@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
-import { isPublic } from '../../data/projects'
+import { isPublic, withCopy } from '../../data/projects'
 import type { Project } from '../../data/projects'
 import { parseStat } from '../stat/formatStat'
 import { MQ, useMediaQuery } from '../../hooks/useMediaQuery'
@@ -8,6 +8,7 @@ import Box from '../box/Box'
 import Chip from '../chip/Chip'
 import Stat from '../stat/Stat'
 import FloatingPreview from '../floatingPreview/FloatingPreview'
+import { useI18n, useLocalePath } from '../../i18n/I18nContext'
 import './CaseCard.scss'
 
 type Props = {
@@ -31,7 +32,13 @@ const MAX_TAGS = 4
  * на главной и в портфолио (28.10.2026); иначе скриншот `cover`, который мягко смещается при скролле (только
  * pointer: fine, без reduced-motion).
  */
-export default function CaseCard({ project, wide: wideProp, teaser }: Props) {
+export default function CaseCard({ project: source, wide: wideProp, teaser }: Props) {
+	const { ui, projects, locale } = useI18n()
+	const paths = useLocalePath()
+	// Тексты карточки — версии сайта (у русской те же); страницы кейса без перевода — русская с пометкой «in Russian»
+	const project = withCopy(source, projects[source.slug])
+	const path = `/portfolio/${project.slug}`
+	const translated = paths.has(path)
 	const wide = wideProp || teaser
 	const stage = !!project.preview
 	const coverRef = useRef<HTMLDivElement>(null)
@@ -43,19 +50,22 @@ export default function CaseCard({ project, wide: wideProp, teaser }: Props) {
 	const y = useTransform(scrollYProgress, [0, 1], [-12, 12])
 	const parallax = wide && !stage && hoverable && !coarse && !reduced
 
+	// Строка моно «год · срок · клиент»: у русской версии — строчными; английские данные записаны как в строке, с заглавными
+	// у имён собственных («Rosgosstrakh», «February») — projects.en.ts
+	const inline = (s: string) => (locale === 'ru' ? s.toLowerCase() : s)
 	const meta = teaser
 		? project.kind
-		: [project.year, project.duration?.split(',')[0].toLowerCase(), project.client.toLowerCase()].filter(Boolean).join(' · ')
+		: [project.year, project.duration && inline(project.duration.split(',')[0]), inline(project.client)].filter(Boolean).join(' · ')
 	const stats = teaser ? [] : (project.highlights ?? []).filter(isPublic).slice(0, wide ? 2 : 1)
 	const tags = project.stack.slice(0, MAX_TAGS)
 	const rest = project.stack.length - tags.length
 
 	return (
 		<Box
-			to={`/portfolio/${project.slug}`}
+			to={paths.to(path)}
 			className={['caseCard', wide ? 'caseCard--wide' : '', teaser ? 'caseCard--teaser' : ''].filter(Boolean).join(' ')}
 			glow
-			cursor='смотреть'
+			cursor={ui.cursor.view}
 		>
 			<div className='caseCard__body'>
 				<p className='caseCard__meta'>{meta}</p>
@@ -63,7 +73,12 @@ export default function CaseCard({ project, wide: wideProp, teaser }: Props) {
 				<p className='caseCard__line'>{teaser ? project.summary : project.line}</p>
 				{teaser && (
 					<span className='caseCard__more'>
-						Посмотреть кейс
+						{ui.caseCard.more}
+						{!translated && (
+							<span className='caseCard__lang'>
+								{ui.caseCard.inRussian}
+							</span>
+						)}
 						<span aria-hidden='true'>→</span>
 					</span>
 				)}
@@ -96,7 +111,7 @@ export default function CaseCard({ project, wide: wideProp, teaser }: Props) {
 					) : (
 						<motion.img
 							src={project.cover}
-							alt={teaser ? `${project.title}: скриншот` : ''}
+							alt={teaser ? ui.caseCard.screenshot(project.title) : ''}
 							width={1680}
 							height={720}
 							fetchPriority='high'

@@ -1,6 +1,7 @@
 import CountUp from '../countUp/CountUp'
 import { MQ, useMediaQuery } from '../../hooks/useMediaQuery'
-import { NBSP, RANGE_DASH, formatStat } from './formatStat'
+import { RANGE_DASH, formatStat, groupSeparator } from './formatStat'
+import { useI18n } from '../../i18n/I18nContext'
 import type { StatRange } from './formatStat'
 import './Stat.scss'
 
@@ -32,10 +33,11 @@ type Props = StatItem & {
  */
 export default function Stat({ value, suffix = '', label, size = 'hero', accent, delay = 0, animate = true, className }: Props) {
 	const reduced = useMediaQuery(MQ.reduced)
+	const { locale } = useI18n()
 	const numeric = typeof value !== 'string'
-	const final = numeric ? formatStat(value) : value
+	const final = numeric ? formatStat(value, locale) : value
 	const counting = numeric && animate && !reduced
-	const count = (to: number) => <CountUp to={to} duration={1.2} delay={delay} separator={NBSP} inViewAmount={0.3} ease='power2.out' />
+	const count = (to: number) => <CountUp to={to} duration={1.2} delay={delay} separator={groupSeparator(locale)} inViewAmount={0.3} ease='power2.out' />
 	const cn = ['stat', `stat--${size}`, accent ? 'stat--accent' : '', className ?? ''].filter(Boolean).join(' ')
 
 	return (

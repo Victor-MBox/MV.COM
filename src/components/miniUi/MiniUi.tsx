@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import type { MiniUiVariant } from './variants'
+import { useI18n } from '../../i18n/I18nContext'
 import './MiniUi.scss'
 
 type Props = {
@@ -23,6 +24,7 @@ const CHART = [40, 65, 50, 80, 60, 100]
  */
 export default function MiniUi({ variant, loop, className }: Props) {
 	const cn = ['miniUi', `miniUi--${variant}`, loop ? 'miniUi--loop' : '', className ?? ''].filter(Boolean).join(' ')
+	const { ui } = useI18n()
 
 	if (variant === 'web-service') {
 		return (
@@ -57,7 +59,7 @@ export default function MiniUi({ variant, loop, className }: Props) {
 						{/* Цена товара — полосой, без цифр: число на карточке услуги читалось бы как стоимость разработки */}
 						<i className='miniUi__price' />
 						<span className='miniUi__buy'>
-							<b className='miniUi__button'>В корзину</b>
+							<b className='miniUi__button'>{ui.miniUi.cart}</b>
 							<span className='miniUi__plus'>+1</span>
 						</span>
 					</div>
@@ -204,11 +206,11 @@ export default function MiniUi({ variant, loop, className }: Props) {
 		return (
 			<div className={cn} aria-hidden='true'>
 				<div className='miniUi__ad'>
-					<span className='miniUi__adLabel'>Реклама</span>
+					<span className='miniUi__adLabel'>{ui.miniUi.ad}</span>
 					<i className='miniUi__bar' />
 					<i className='miniUi__bar miniUi__bar--mid' />
 					<span className='miniUi__buy'>
-						<b className='miniUi__button'>Перейти</b>
+						<b className='miniUi__button'>{ui.miniUi.go}</b>
 						<span className='miniUi__plus'>+1</span>
 					</span>
 				</div>
@@ -236,14 +238,14 @@ export default function MiniUi({ variant, loop, className }: Props) {
 		return (
 			<div className={cn} aria-hidden='true'>
 				<div className='miniUi__col'>
-					<span className='miniUi__colLabel'>вы</span>
+					<span className='miniUi__colLabel'>{ui.miniUi.you}</span>
 					<i className='miniUi__bar' />
 					<i className='miniUi__bar miniUi__bar--short' />
 					<i className='miniUi__bar miniUi__bar--mid' />
 				</div>
 				<span className='miniUi__arrow'>→</span>
 				<div className='miniUi__col'>
-					<span className='miniUi__colLabel'>я</span>
+					<span className='miniUi__colLabel'>{ui.miniUi.me}</span>
 					<i className='miniUi__bar miniUi__bar--mid' />
 					<i className='miniUi__bar' />
 					<i className='miniUi__bar miniUi__bar--short' />
@@ -255,7 +257,7 @@ export default function MiniUi({ variant, loop, className }: Props) {
 	return (
 		<div className={cn} aria-hidden='true'>
 			<span className='miniUi__node' style={n(0)}>
-				Форма
+				{ui.miniUi.form}
 			</span>
 			<i className='miniUi__link' />
 			<span className='miniUi__node' style={n(1)}>

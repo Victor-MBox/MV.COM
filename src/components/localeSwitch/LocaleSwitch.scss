@@ -1,0 +1,38 @@
+// Переключатель RU / EN: пилюля 40px на стекле, как переключатель темы рядом; текущая версия — основным цветом
+.localeSwitch {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	gap: 6px;
+	height: 40px;
+	padding: 0 14px;
+	border: 1px solid var(--glass-border);
+	border-radius: 999px;
+	background: var(--glass);
+	font-family: var(--font-mono);
+	font-size: 13px;
+	line-height: 1;
+	letter-spacing: 0.04em;
+	color: var(--text-muted);
+	transition:
+		border-color var(--d-mid) var(--ease-out),
+		color var(--d-fast);
+
+	.is-current {
+		color: var(--text);
+	}
+
+	&__sep {
+		opacity: 0.6;
+	}
+
+	&:hover {
+		border-color: var(--border-strong);
+		color: var(--text);
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 4px;
+	}
+}

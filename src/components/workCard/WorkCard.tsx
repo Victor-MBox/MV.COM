@@ -3,6 +3,7 @@ import { parseStat } from '../stat/formatStat'
 import Box from '../box/Box'
 import Chip from '../chip/Chip'
 import Stat from '../stat/Stat'
+import { useI18n } from '../../i18n/I18nContext'
 import './WorkCard.scss'
 
 /** Данные карточки работы. Project из data/projects.ts подходит структурно (cover, highlights) */
@@ -31,12 +32,13 @@ type Props = {
  */
 export default function WorkCard({ item, className }: Props) {
 	const { slug, title, client, line, cover, highlights = [], to = `/portfolio/${slug}` } = item
+	const { ui } = useI18n()
 
 	return (
-		<Box to={to} className={['workCard', className ?? ''].filter(Boolean).join(' ')} glow cursor='смотреть'>
+		<Box to={to} className={['workCard', className ?? ''].filter(Boolean).join(' ')} glow cursor={ui.cursor.view}>
 			<Chip className='workCard__chip'>{client}</Chip>
 			<p className='workCard__line'>{line}</p>
-			<img className='workCard__cover' src={cover} alt={`${title}: обложка кейса`} width={1680} height={720} loading='lazy' draggable={false} />
+			<img className='workCard__cover' src={cover} alt={ui.workCard.cover(title)} width={1680} height={720} loading='lazy' draggable={false} />
 			{highlights.length > 0 && (
 				<div className='workCard__facts'>
 					{highlights.map(h => {

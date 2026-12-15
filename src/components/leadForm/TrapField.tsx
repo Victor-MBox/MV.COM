@@ -1,3 +1,5 @@
+import { useI18n } from '../../i18n/I18nContext'
+
 type Props = {
 	id: string
 	value: string
@@ -10,9 +12,10 @@ type Props = {
  * parseLead). Общее для LeadForm и FooterForm, состояние — useLeadForm().trap
  */
 export default function TrapField({ id, value, onChange }: Props) {
+	const { ui } = useI18n()
 	return (
 		<div className='srOnly' aria-hidden='true'>
-			<label htmlFor={id}>Не заполняйте это поле</label>
+			<label htmlFor={id}>{ui.form.trap}</label>
 			<input id={id} name='website' type='text' tabIndex={-1} autoComplete='off' value={value} onChange={e => onChange(e.target.value)} />
 		</div>
 	)

@@ -1,0 +1,227 @@
+import type { Headline } from '../components/sectionHead/SectionHead'
+import type { Ui } from './ui.ru'
+
+/**
+ * Строки интерфейса английской версии — пара ui.ru.ts того же типа `Ui` (TypeScript не соберёт набор без строки).
+ * Американский английский, коротко (docs/en-version-plan.md §4). Портфолио и кейсы переведены 14.12.2026, услуги — тоже
+ * 14.12.2026 (каталог и шесть страниц; вопросы на них не выводятся). Строки обзора продвижения (directions, startLabel) —
+ * пара для типа Ui: этой страницы в /en нет
+ */
+
+const enPlural = new Intl.PluralRules('en')
+
+export const UI_EN: Ui = {
+	header: {
+		skip: 'Skip to content',
+		home: 'Home',
+		toHome: (wordmark: string) => `${wordmark}, home`,
+		nav: 'Main menu',
+		menu: 'Menu',
+		openMenu: 'Open menu',
+		closeMenu: 'Close menu',
+		social: 'Contacts',
+		email: 'Email',
+		locale: { label: 'Русская версия', lang: 'ru' },
+	},
+	languageBanner: {
+		label: 'Language',
+		text: 'This site is available in English.',
+		link: 'Switch to English',
+		close: 'Close',
+	},
+	theme: {
+		toLight: 'Switch to light theme',
+		toDark: 'Switch to dark theme',
+		light: 'Light theme',
+		dark: 'Dark theme',
+	},
+	footer: {
+		owner: 'Victor Matsakov',
+		legal: 'Legal',
+	},
+	modal: {
+		close: 'Close',
+	},
+	form: {
+		close: 'Close',
+		trap: 'Leave this field empty',
+		sent: 'Sent',
+	},
+	cursor: {
+		view: 'view',
+		open: 'open',
+	},
+	caseCard: {
+		more: 'View case',
+		inRussian: 'in Russian',
+		screenshot: (title: string) => `${title}: screenshot`,
+	},
+	workCard: {
+		cover: (title: string) => `${title}: case cover`,
+	},
+	caseVideo: {
+		section: (title: string) => `How ${title} works`,
+		stack: 'Stack',
+		markers: 'On screen',
+		counters: 'Results in numbers',
+		openSite: 'Visit site',
+		discuss: 'Discuss a similar project',
+		loading: 'Loading video',
+		counting: 'estimating time…',
+		ready: 'Video ready',
+		left: (eta: string) => `about ${eta} left`,
+		mb: (mb: string) => `${mb} MB`,
+		of: (loaded: string, total: string) => `${loaded} of ${total} MB`,
+		units: { s: 's', min: 'min' },
+		decimal: '.',
+	},
+	miniUi: {
+		cart: 'Add to cart',
+		ad: 'Ad',
+		go: 'Visit',
+		you: 'you',
+		me: 'me',
+		form: 'Form',
+	},
+	offerGrid: {
+		label: 'Services',
+		term: 'Timeline',
+	},
+	discussRow: {
+		links: 'related services',
+	},
+	pricing: {
+		label: 'pricing',
+	},
+	process: {
+		label: 'process',
+	},
+	home: {
+		projects: 'projects',
+		allProjects: 'All projects',
+		services: 'services',
+		allServices: 'All services',
+		about: 'about',
+		faq: 'questions',
+		moreFaq: 'More questions',
+	},
+	notFound: {
+		lines: ['Page', 'not found.'],
+		text: 'The link may be outdated, or there is a typo in the address.',
+		home: 'Home',
+		services: 'Services',
+	},
+	// Страница /en/contacts (14.12.2026): формы нет — шапка, прямые контакты, языки, GitHub (ContactsPage, DirectContactsPage).
+	// Строки формы, вопросов и подписи каналов MAX и телефона в английской версии не выводятся — пара для типа Ui
+	// TODO (владелец): H1, вступление и заголовок каналов
+	contacts: {
+		label: 'contact',
+		title: { text: 'Let’s discuss your project', accent: 'your project' } as Headline,
+		leadWithForm: 'Message me on Telegram or send a note through the form.',
+		leadNoForm: 'Message me on Telegram or by email.',
+		status: 'Open to projects',
+		place: 'Working remotely',
+		channelsLabel: 'channels',
+		channels: { text: 'How to reach me' } as Headline,
+		formLabel: 'request',
+		faqLabel: 'questions',
+		faq: { text: 'Questions before we start', muted: 'before we start' } as Headline,
+		moreFaq: 'More questions',
+		code: 'Code —',
+		copy: (label: string) => `Copy ${label}`,
+		copied: (label: string) => `${label} copied`,
+		max: { value: 'Open chat', hint: 'The fastest way' },
+		email: { label: 'Email', hint: 'For the brief and files' },
+		telegram: { hint: 'If you prefer Telegram' },
+		phone: { label: 'Phone', hint: 'For calls' },
+	},
+	portfolio: {
+		label: 'work',
+		title: { text: 'Projects and my role in them', muted: 'and my role in them' } as Headline,
+		lead: 'What had to be done, which problems I solved and what came out of it.',
+		all: 'All',
+		projects: 'Projects',
+		filter: 'Filter by category',
+	},
+	project: {
+		label: 'case',
+		portfolio: 'Portfolio',
+		role: 'My role: ',
+		openSite: 'Visit site',
+		// Пометка у ссылки на русский сайт клиента — оставлена решением владельца 14.12.2026 (пустая строка — без пометки)
+		siteNote: 'in Russian',
+		discuss: 'Discuss a similar project',
+		more: 'More projects',
+		prev: '← Previous',
+		next: 'Next →',
+		cover: (title: string) => `${title} project cover`,
+		metrics: 'Cover and results in numbers',
+		briefLabel: 'summary',
+		stackLabel: 'tech',
+		stackList: 'Project stack',
+		brief: { text: 'Problem, solution and result', muted: 'and result' } as Headline,
+		stack: { text: 'What it is built with' } as Headline,
+		task: 'problem',
+		solution: 'what I did',
+		result: 'result',
+	},
+	// TODO (владелец): H1 и лид каталога услуг
+	services: {
+		label: 'services',
+		title: { text: 'Web apps, websites and integrations', accent: 'integrations' } as Headline,
+		lead: 'I build web apps, websites and interactive projects and connect them to the services you already use. Pick a service to see what’s included, what it costs and how we work together.',
+		index: 'Catalog sections',
+		indexLabel: 'in the catalog',
+		count: (n: number) => `${n} ${enPlural.select(n) === 'one' ? 'service' : 'services'}`,
+		faqLabel: 'questions',
+		faq: { text: 'Questions before we start', accent: 'before we start' } as Headline,
+	},
+	offer: {
+		label: (n: string) => `service ${n}`,
+		home: 'Home',
+		services: 'Services',
+		all: 'All services',
+		price: 'price',
+		term: 'timeline',
+		// TODO (владелец): заголовки разделов страницы услуги
+		h2: {
+			fit: { text: 'When it’s a good fit', muted: 'a good fit' },
+			outcomes: { text: 'What the project includes', muted: 'includes' },
+			price: { text: 'Pricing and extra work', muted: 'and extra work' },
+			packages: { text: 'Support plans', muted: 'plans' },
+			examples: { text: 'Projects of this kind', muted: 'of this kind' },
+			process: { text: 'How development works', muted: 'works' },
+			faq: { text: 'Questions before you order', muted: 'before you order' },
+			tech: { text: 'How it works under the hood', muted: 'under the hood' },
+		},
+		labels: {
+			fit: 'who it’s for',
+			outcomes: 'scope',
+			price: 'pricing',
+			packages: 'plans',
+			examples: 'examples',
+			faq: 'questions',
+			tech: 'tech',
+		},
+		fits: 'good fit',
+		notFor: 'not a fit',
+		rate: 'rate',
+		formats: 'options',
+		start: 'starting price',
+		factors: 'what the estimate depends on',
+		notIncluded: 'not included',
+		payment: 'payment',
+		afterLaunch: 'after launch',
+		paymentText: 'A fixed estimate paid in stages, or hourly — depending on how clear the scope is before we start.',
+		perMonth: (price: string) => `${price} / month`,
+		discussPackage: 'Discuss this plan',
+		packageTerms: 'Plan terms',
+		allWorks: 'All projects',
+		stack: 'Stack',
+		more: 'What else I do in this area',
+		hosting: 'Hosting and handover',
+		stackDetails: 'Stack and details',
+		directions: 'Ways to promote',
+		startLabel: 'where to start',
+	},
+}

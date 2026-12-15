@@ -60,6 +60,39 @@
 		min-width: 0;
 	}
 
+	// ---------- Английская версия без формы (DirectContactsPage): слева заголовок, языки и GitHub, справа — прямые
+	// контакты на месте формы; на ≤992 одной колонкой в порядке разметки — список сразу после заголовка ----------
+	&__direct {
+		display: grid;
+		grid-template-columns: 5fr 7fr;
+		grid-template-rows: auto auto 1fr;
+		grid-template-areas:
+			'head list'
+			'langs list'
+			'code list';
+		column-gap: 48px;
+		align-items: start;
+	}
+
+	&__directHead {
+		grid-area: head;
+	}
+
+	&__directList {
+		grid-area: list;
+		min-width: 0;
+	}
+
+	&__languages {
+		grid-area: langs;
+		padding-top: 24px;
+		border-top: 1px solid var(--border);
+	}
+
+	&__directCode {
+		grid-area: code;
+	}
+
 	&__list {
 		border-top: 1px solid var(--border);
 	}
@@ -187,6 +220,10 @@
 			gap: 32px;
 		}
 
+		&__direct {
+			column-gap: 32px;
+		}
+
 		&__faq {
 			max-width: none;
 		}
@@ -207,6 +244,16 @@
 		// На планшете и телефоне форма идёт первой
 		&__panel {
 			order: -1;
+		}
+
+		&__direct {
+			display: flex;
+			flex-direction: column;
+			align-items: stretch;
+		}
+
+		&__directList {
+			margin-bottom: 40px;
 		}
 	}
 

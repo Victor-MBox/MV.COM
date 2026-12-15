@@ -5,20 +5,18 @@ import CaseCard from '../../components/caseCard/CaseCard'
 import CaseStack from '../../components/caseStack/CaseStack'
 import { PROJECTS, PROJECT_CATEGORIES } from '../../data/projects'
 import type { Project } from '../../data/projects'
-import { SITE_META } from '../../data/meta'
 import { useDocumentMeta } from '../../hooks/useDocumentMeta'
+import { useI18n } from '../../i18n/I18nContext'
 import './PortfolioPage.scss'
 
-const ALL = 'Все'
-/** Фильтры по категориям появляются, когда проектов достаточно, чтобы их было по чему фильтровать (§9) */
+/** Фильтр «все категории» — отдельное значение, а не подпись: подпись берётся из словаря версии */
+const ALL = ''
+/**
+ * Фильтры по категориям появляются, когда проектов достаточно, чтобы их было по чему фильтровать (§9). Подписи
+ * фильтров — названия категорий из PROJECTS, по-русски: в английской версии их нужно перевести, когда проектов станет восемь
+ */
 const FILTERS_FROM = 8
 const EASE_OUT = [0.2, 0.7, 0.2, 1] as const
-
-// H1 и лид — ТЗ от 21.10.2026, §6 (карточки ведут на внутренние кейсы, поэтому без обещания «ссылки на работающие сайты»)
-const HEAD = {
-	title: { text: 'Проекты и моя роль в них', muted: 'и моя роль в них' },
-	lead: 'Что нужно было сделать, какие задачи я решал и что получилось в результате.',
-}
 
 /** Широкая карточка — у главного кейса и у проектов с живой обложкой (`preview`): узкая карточка обложку не показывает */
 const isWide = (p: Project) => !!p.featured || !!p.preview
@@ -32,7 +30,9 @@ const isWide = (p: Project) => !!p.featured || !!p.preview
  */
 export default function PortfolioPage() {
 	const [category, setCategory] = useState(ALL)
-	useDocumentMeta(SITE_META.portfolio)
+	const { ui, meta } = useI18n()
+	const t = ui.portfolio
+	useDocumentMeta(meta.portfolio)
 	const showFilters = PROJECTS.length >= FILTERS_FROM
 
 	const projects = useMemo(
@@ -44,12 +44,12 @@ export default function PortfolioPage() {
 
 	return (
 		<div className='portfolioPage'>
-			<PageHead label='работы' title={HEAD.title} lead={HEAD.lead} />
+			<PageHead label={t.label} title={t.title} lead={t.lead} />
 
-			<section className='section' id='projects' aria-label='Проекты'>
+			<section className='section' id='projects' aria-label={t.projects}>
 				<div className='container'>
 					{showFilters && (
-						<ul className='portfolioPage__filters' role='tablist' aria-label='Фильтр по категории'>
+						<ul className='portfolioPage__filters' role='tablist' aria-label={t.filter}>
 							{[ALL, ...PROJECT_CATEGORIES].map(c => {
 								const isActive = c === category
 								return (
@@ -61,7 +61,7 @@ export default function PortfolioPage() {
 											className={`portfolioPage__filter${isActive ? ' is-active' : ''}`}
 											onClick={() => setCategory(c)}
 										>
-											{c}
+											{c || t.all}
 										</button>
 									</li>
 								)

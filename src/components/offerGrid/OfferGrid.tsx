@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { CATALOG_COPY } from '../../data/home'
-import { AGENCIES_KEY, CATALOG, MORE_OFFERS, getOffer, offerNumber, offerPath } from '../../data/offers'
+import { AGENCIES_KEY, CATALOG, MORE_OFFERS, offerPath } from '../../data/offers'
 import type { Offer } from '../../data/offers'
+import type { ServiceCard } from '../../data/home'
+import { offerNumberIn } from '../../data/catalog'
 import Box from '../box/Box'
 import Button from '../button/Button'
 import MiniUi from '../miniUi/MiniUi'
@@ -10,6 +12,7 @@ import { miniUiVariant } from '../miniUi/variants'
 import type { MiniUiVariant } from '../miniUi/variants'
 import Reveal from '../reveal/Reveal'
 import { MQ, useMediaQuery } from '../../hooks/useMediaQuery'
+import { useI18n, useLocalePath } from '../../i18n/I18nContext'
 import './OfferGrid.scss'
 
 type Props = {
@@ -24,8 +27,6 @@ type Props = {
 /** Длительность сцены мини-интерфейса (самая длинная — два пульса статуса по 1.6 с) и сдвиг соседних колонок */
 const SCENE_MS = 3400
 const COLUMN_DELAY_MS = 300
-
-const AGENCIES = getOffer(AGENCIES_KEY)
 
 /** Слова с дефисом не рвутся на нём: «Личный кабинет или веб-/сервис» переносится целым словом */
 const keepHyphenated = (text: string) =>
@@ -88,6 +89,7 @@ function OfferScene({ variant, column }: { variant: MiniUiVariant; column: numbe
  * prices (SEO: только ежемесячный тариф). Под ценой — cardFoot («Рекламный бюджет оплачивается отдельно»)
  */
 function OfferPrice({ offer }: { offer: Offer }) {
+	const { ui } = useI18n()
 	const single = offer.cardPrice ?? (offer.prices ? undefined : offer.priceFrom)
 	if (single) {
 		const tail = offer.cardNote ?? (offer.hideTermOnCard ? undefined : offer.term)
@@ -108,7 +110,7 @@ function OfferPrice({ offer }: { offer: Offer }) {
 			))}
 			{!offer.hideTermOnCard && (
 				<div>
-					<dt>{offer.termLabel ?? 'Срок'}</dt>
+					<dt>{offer.termLabel ?? ui.offerGrid.term}</dt>
 					<dd className='offerGrid__term'>{offer.term}</dd>
 				</div>
 			)}
@@ -121,20 +123,22 @@ function OfferPrice({ offer }: { offer: Offer }) {
  * (offerNumber, один и тот же в шапке её страницы) в одной строке с названием (правка владельца от 22.10.2026), описание, цена и условия видны сразу, без ховера и
  * переключателей, иллюстрация услуги, круг со стрелкой. Вся карточка — ссылка на страницу услуги, внутри нет других
  * интерактивных элементов. Сетка 3 → 2 (≤1200) → 1 (≤640, иллюстрации скрыты). Оговорка и строка для агентств под
- * сеткой — CatalogFooter
+ * сеткой — CatalogFooter. Номер — по каталогу версии (bundle.catalog.offers), ссылка — адрес страницы в этой версии
  */
-export default function OfferGrid({ offers = CATALOG, spacious = false, label = 'Услуги' }: Props) {
+export default function OfferGrid({ offers = CATALOG, spacious = false, label }: Props) {
+	const { ui, catalog } = useI18n()
+	const paths = useLocalePath()
 	return (
-		<ul className={`offerGrid__list${spacious ? ' offerGrid__list--spacious' : ''}`} aria-label={label}>
+		<ul className={`offerGrid__list${spacious ? ' offerGrid__list--spacious' : ''}`} aria-label={label ?? ui.offerGrid.label}>
 			{offers.map((offer, i) => {
 				const variant = miniUiVariant(offer.key)
 				return (
 					<Reveal as='li' key={offer.key} index={i}>
-						<Box to={offerPath(offer)} className='offerGrid__card' glow cursor='открыть'>
+						<Box to={paths.to(offerPath(offer))} className='offerGrid__card' glow cursor={ui.cursor.open}>
 							{variant && <OfferScene variant={variant} column={i % 3} />}
 							<div className='offerGrid__head'>
 								<span className='offerGrid__num' aria-hidden='true'>
-									{offerNumber(offer)}
+									{offerNumberIn(catalog.offers, offer)}
 								</span>
 								<h3 className='offerGrid__title'>{keepHyphenated(offer.title)}</h3>
 							</div>
@@ -156,6 +160,70 @@ export default function OfferGrid({ offers = CATALOG, spacious = false, label = 
 	)
 }
 
+/**
+ * Строка для агентств под сеткой (CatalogFooter и карточки главной /en): текст и ссылка на страницу оффера агентств в
+ * этой версии; нет страницы в версии — только текст
+ */
+function AgenciesRow({ text }: { text: string }) {
+	const { catalog } = useI18n()
+	const paths = useLocalePath()
+	const agencies = catalog.offers.find(o => o.key === AGENCIES_KEY)
+	const to = agencies && offerPath(agencies)
+	return (
+		<div className='offerGrid__agencies'>
+			<p>{text}</p>
+			{to && paths.has(to) && (
+				<Button variant='text' to={paths.to(to)}>
+					{catalog.copy.agenciesLink}
+				</Button>
+			)}
+		</div>
+	)
+}
+
+/**
+ * Карточки услуг без цены (английская главная, HomeContent.services; набор утверждён владельцем 14.12.2026): номер,
+ * название, описание и иллюстрация — та же сетка и сцена, что у каталога. Карточка ведёт на страницу услуги, если она
+ * есть в этой версии (с 14.12.2026 — все пять), иначе это просто карточка. Под сеткой — строка для агентств
+ */
+export function ServiceCards({ cards, agencies }: { cards: ServiceCard[]; agencies: string }) {
+	const { ui } = useI18n()
+	const paths = useLocalePath()
+	return (
+		<>
+			<ul className='offerGrid__list' aria-label={ui.offerGrid.label}>
+				{cards.map((card, i) => {
+					const to = paths.has(card.to) ? paths.to(card.to) : undefined
+					return (
+						<Reveal as='li' key={card.key} index={i}>
+							<Box to={to} className='offerGrid__card' glow cursor={to && ui.cursor.open}>
+								<OfferScene variant={card.visual} column={i % 3} />
+								<div className='offerGrid__head'>
+									<span className='offerGrid__num' aria-hidden='true'>
+										{String(i + 1).padStart(2, '0')}
+									</span>
+									<h3 className='offerGrid__title'>{card.title}</h3>
+								</div>
+								<p className='offerGrid__line'>{card.line}</p>
+								{to && (
+									<div className='offerGrid__foot offerGrid__foot--end'>
+										<span className='offerGrid__arrow' aria-hidden='true'>
+											↗
+										</span>
+									</div>
+								)}
+							</Box>
+						</Reveal>
+					)
+				})}
+			</ul>
+			<div className='offerGrid__tail'>
+				<AgenciesRow text={agencies} />
+			</div>
+		</>
+	)
+}
+
 /** «Также могу помочь» (главная, ТЗ от 22.10.2026, §4): пять новых услуг обычными ссылками, без второго каталога */
 export function MoreOffers() {
 	return (
@@ -174,20 +242,17 @@ export function MoreOffers() {
 	)
 }
 
-/** Под сеткой каталога: оговорка про ориентиры, слот (ссылки «Также могу помочь» на главной) и строка для агентств */
+/**
+ * Под сеткой каталога: оговорка про ориентиры, слот (ссылки «Также могу помочь» на главной) и строка для агентств —
+ * тексты каталога версии
+ */
 export function CatalogFooter({ children }: { children?: ReactNode }) {
+	const { catalog } = useI18n()
 	return (
 		<div className='offerGrid__tail'>
-			<p className='offerGrid__note'>{CATALOG_COPY.note}</p>
+			<p className='offerGrid__note'>{catalog.copy.note}</p>
 			{children}
-			{AGENCIES && (
-				<div className='offerGrid__agencies'>
-					<p>{CATALOG_COPY.agencies}</p>
-					<Button variant='text' to={offerPath(AGENCIES)}>
-						{CATALOG_COPY.agenciesLink}
-					</Button>
-				</div>
-			)}
+			<AgenciesRow text={catalog.copy.agencies} />
 		</div>
 	)
 }
