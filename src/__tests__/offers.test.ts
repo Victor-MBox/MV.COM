@@ -185,12 +185,12 @@ describe('offers', () => {
 			return o && [o.priceFrom, o.term]
 		}
 		expect(card('corporate')).toEqual(['от 150 000 ₽', '4–6 недель'])
-		expect(card('landing')).toEqual(['от 80 000 ₽', '2–3 недели'])
-		expect(card('ecommerce')).toEqual(['от 280 000 ₽', '6–8 недель'])
+		expect(card('landing')).toEqual(['от 50 000 ₽', '2–3 недели'])
+		expect(card('ecommerce')).toEqual(['от 180 000 ₽', '6–8 недель'])
 		expect(card('integrations')).toEqual(['от 28 000 ₽', '1–2 недели'])
-		expect(getOffer('support')?.prices).toEqual([{ label: 'Разовая задача', price: 'от 7 000 ₽' }])
+		expect(getOffer('support')?.prices).toEqual([{ label: 'Разовая задача', price: 'от 3 000 ₽' }])
 		expect(getOffer('support')?.hideTermOnCard).toBe(true)
-		expect(getOffer('agencies')?.priceFrom).toBe('3 500 ₽ / час')
+		expect(getOffer('agencies')?.priceFrom).toBe('1 800 ₽ / час')
 	})
 
 	it('цены новых услуг — линейка ТЗ от 22.10.2026, §3, с условиями базового объёма рядом с ценой', () => {
@@ -390,7 +390,7 @@ describe('pricing', () => {
 	it('три формата с предметными кнопками, «что согласуем» из пяти пунктов и область почасовой ставки', () => {
 		expect(PRICING_MODELS.map(m => [m.label, m.price, m.cta])).toEqual([
 			['Проект по смете', 'По согласованному составу работ', 'Обсудить проект'],
-			['Доработки', '3 500 ₽ / час', 'Обсудить доработку'],
+			['Доработки', '2 500 ₽ / час', 'Обсудить доработку'],
 			['Техническое обслуживание', 'от 3 000 ₽ / месяц', 'Посмотреть пакеты'],
 		])
 		// первые два открывают форму, третий ведёт к пакетам на странице поддержки
@@ -426,7 +426,7 @@ describe('pricing', () => {
 	it('формулировки пакетов по ТЗ и одно пояснение к стартовой цене — «до начала работ» для разработки и продвижения', () => {
 		expect(SUPPORT_PACKAGES[0].text).toMatch(/до 30 минут планового обслуживания в месяц/)
 		expect(SUPPORT_TERMS).toContain(
-			'Часы на доработки — сверх времени базового обслуживания. Диагностика расходует эти часы. Превышение — 3 500 ₽/час после согласования.'
+			'Часы на доработки — сверх времени базового обслуживания. Диагностика расходует эти часы. Превышение — 2 500 ₽/час после согласования.'
 		)
 		;[...SUPPORT_PACKAGES.map(p => p.text), ...SUPPORT_TERMS, ...PRICING.factors].forEach(t =>
 			expect(t).not.toMatch(/ручных регламентных|базовому регламенту|уникальных/)
